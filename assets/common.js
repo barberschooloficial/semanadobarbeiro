@@ -27,7 +27,10 @@
   function token() {
     const t = qs('t');
     if (t && /^[a-f0-9]{20,64}$/.test(t)) { store.set('sdb_token', t); return t; }
-    return store.get('sdb_token');
+    const saved = store.get('sdb_token');
+    if (saved && /^[a-f0-9]{20,64}$/.test(saved)) return saved;
+    if (saved !== null) store.del('sdb_token');
+    return null;
   }
 
   function maskWhats(el) {
@@ -61,11 +64,19 @@
 
   function brl(v) { return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 
-  // Meta Pixel opcional
+  // Meta Pixel + GA4 (via GTM/gtag)
+  const GA4_MAP = { Lead: 'generate_lead', InitiateCheckout: 'begin_checkout', ViewContent: 'view_item' };
   function pixel(ev, params, eventID) {
     if (/^\/admin/.test(location.pathname)) return; // painel não entra na medição
     // Tag Manager: o mesmo evento vai para o dataLayer (ex.: sdb_Lead, sdb_InitiateCheckout), com o mesmo event_id
     if (ev && window.dataLayer) window.dataLayer.push({ event: 'sdb_' + ev, sdb_event_id: eventID || null, ...(params || {}) });
+    if (ev && typeof window.gtag === 'function') {
+      const gaEv = GA4_MAP[ev] || ('sdb_' + ev);
+      const gaP = { currency: params?.currency || 'BRL', value: Number(params?.value || 0), transport_type: 'beacon' };
+      if (params?.content_name) gaP.items = [{ item_name: params.content_name }];
+      if (eventID) gaP.event_id = eventID;
+      window.gtag('event', gaEv, gaP);
+    }
     if (!C.PIXEL_ID) return;
     if (!window.fbq) {
       !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
@@ -103,13 +114,18 @@
     if (a && !document.getElementById('kpis')) { const n = comUtm(a.href, a.dataset.trackDetalhe || a.dataset.track || caminho()); if (n !== a.href) a.href = n; }
   }, true);
 
-  // Número do suporte: vem do painel (aba Configurações); o do config-publico.js é só reserva
+  // Número do suporte (Principal da roleta): vem do painel; o do config-publico.js é só reserva
   let numeroSuporte = null;
+  let suportePromessa = null;
   async function suporte() {
     if (numeroSuporte) return numeroSuporte;
-    try { const r = await fetch('/api/t?cfg=1'); const d = await r.json(); numeroSuporte = d.whatsapp || C.WHATSAPP_NUMERO; }
-    catch { numeroSuporte = C.WHATSAPP_NUMERO; }
-    return numeroSuporte;
+    if (!suportePromessa) {
+      suportePromessa = fetch('/api/t?cfg=1', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(d => { numeroSuporte = d.whatsapp || C.WHATSAPP_NUMERO; return numeroSuporte; })
+        .catch(() => { numeroSuporte = C.WHATSAPP_NUMERO; return numeroSuporte; });
+    }
+    return suportePromessa;
   }
   async function whatsLink(msg) {
     return `https://wa.me/${await suporte()}?text=${encodeURIComponent(msg || C.WHATSAPP_PALAVRA || 'SEMANA')}`;
@@ -121,8 +137,23 @@
   setTimeout(() => ligarSuporte(), 0);
 
   // ---------- Rastreio (api/t): sessão anônima + campanha de origem ----------
+  function limpaUtm(v) {
+    if (!v) return null;
+    let s = String(v).trim();
+    if (/%[0-9a-f]{2}|\+\[|\]\+/i.test(s)) {
+      s = s.replace(/\+/g, ' ');
+      for (let i = 0; i < 2 && /%[0-9a-f]{2}/i.test(s); i++) {
+        try { const d = decodeURIComponent(s); if (d === s) break; s = d; } catch { break; }
+      }
+    }
+    return s.replace(/\s+/g, ' ').trim() || null;
+  }
   const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
-  UTM.concat('origem').forEach(k => { const v = qs(k); if (v && !store.get('sdb_' + k)) store.set('sdb_' + k, v); }); // primeira campanha que trouxe a pessoa
+  UTM.concat('origem').forEach(k => {
+    const v = limpaUtm(qs(k));
+    const ant = store.get('sdb_' + k);
+    if (v && (!ant || /%[0-9a-f]{2}|\+\[/i.test(ant))) store.set('sdb_' + k, v);
+  }); // primeira campanha que trouxe a pessoa (e corrige se ficou codificada no navegador)
   // Sem UTM no link: deduz a origem pelo link curto do canal (/ig, /dm, /zap...), pelo clique de anúncio (gclid/fbclid)
   // ou pelo site de onde a pessoa veio. Só na primeira visita (não sobrescreve uma origem já guardada).
   const CURTOS = { '/ig': ['instagram', 'bio'], '/dm': ['instagram', 'dm'], '/stories': ['instagram', 'stories'], '/yt': ['youtube', 'organico'], '/tt': ['tiktok', 'organico'], '/zap': ['whatsapp', 'grupo'], '/email': ['email', 'organico'] };
@@ -154,9 +185,12 @@
     try {
       if (document.getElementById('kpis')) return; // painel admin não entra no rastreio
       if (window.dataLayer) window.dataLayer.push({ event: 'sdb_' + tipo, sdb_detalhe: detalhe || null }); // Tag Manager (ex.: sdb_cta_clique)
+      if (tipo !== 'visita' && typeof window.gtag === 'function') {
+        window.gtag('event', 'sdb_' + tipo, { detail: detalhe || undefined, page_path: caminho(), transport_type: 'beacon' });
+      }
       const area = document.getElementById('modAulas') || document.getElementById('fLogin') ? 'app' : 'site';
       const corpo = { tipo, sessao: sessao(), pagina: area + caminho(), detalhe: detalhe || null, token: store.get('sdb_token'), ref: document.referrer ? new URL(document.referrer).host : null };
-      UTM.forEach(k => { corpo[k] = qs(k) || store.get('sdb_' + k); });
+      UTM.forEach(k => { corpo[k] = limpaUtm(qs(k) || store.get('sdb_' + k)); });
       const json = JSON.stringify(corpo);
       if (!DEMO && navigator.sendBeacon) navigator.sendBeacon('/api/t', new Blob([json], { type: 'application/json' }));
       else fetch('/api/t', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: json, keepalive: true }).catch(() => {});
@@ -179,6 +213,25 @@
     const fim = p && Date.parse(p.ate);
     return p && p.nome && Number.isFinite(fim) && Date.now() < fim ? String(p.nome) : null;
   }
+
+  // Banner discreto de consentimento de cookies apenas nas páginas públicas (/site)
+  (function initCookieBanner() {
+    if (DEMO || store.get('sdb_cookies_ok') === '1') return;
+    if (/^\/(app|admin)/.test(caminho())) return;
+    const montar = () => {
+      if (!document.body || document.getElementById('kpis') || document.getElementById('modAulas') || document.getElementById('fLogin')) return;
+      if (document.querySelector('.cookie-bar')) return;
+      const bar = document.createElement('div');
+      bar.className = 'cookie-bar';
+      bar.setAttribute('role', 'dialog');
+      bar.setAttribute('aria-label', 'Aviso de cookies');
+      bar.innerHTML = '<span>Usamos cookies e identificadores de medição para melhorar sua experiência e acompanhar sua inscrição, conforme nossa <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a> e <a href="/termos" target="_blank" rel="noopener">Termos de uso</a>.</span><button type="button" class="btn">Entendi</button>';
+      bar.querySelector('button').onclick = () => { store.set('sdb_cookies_ok', '1'); bar.remove(); };
+      document.body.appendChild(bar);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar, { once: true });
+    else setTimeout(montar, 0);
+  })();
 
   window.sdb = { turma, track, cookieMeta, comUtm, api, store, qs, ir, caminho, DEMO, token, maskWhats, maskCpf, toast, esc, quando, brl, pixel, whatsLink, ligarSuporte, promo, C };
 })();
