@@ -1,3 +1,11 @@
 LEIA-ME.md
 COPIES.md
 supabase
+node_modules
+local
+COLOCAR-NO-AR.txt
+COLOCAR-NO-AR.command
+INICIAR-LOCAL.txt
+INICIAR-LOCAL.command
+.env.example
+.gitignore

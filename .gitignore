@@ -1,0 +1,8 @@
+COLOCAR-NO-AR.txt
+COLOCAR-NO-AR.command
+INICIAR-LOCAL.txt
+INICIAR-LOCAL.command
+.env
+.env.local
+node_modules
+local/dados-local.json
