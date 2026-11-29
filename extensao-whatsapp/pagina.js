@@ -17,7 +17,9 @@
     ouvindo = true;
     W.on('group.participant_changed', async (e) => {
       try {
-        if (!e || !['add', 'join'].includes(e.action)) return;
+        if (!e) return;
+        const tipo = ['add', 'join'].includes(e.action) ? 'entrou' : ['leave', 'remove'].includes(e.action) ? 'saiu' : null;
+        if (!tipo) return;
         const participantes = [];
         for (const id of (e.participants || []).slice(0, 50)) {
           let pn = '', nome = '';
@@ -29,14 +31,15 @@
           try { const c = await W.contact.get(id); nome = c?.pushname || c?.verifiedName || ''; } catch {}
           participantes.push({ id, pn, nome });
         }
-        if (participantes.length) document.dispatchEvent(new CustomEvent('sdb-avisos-evento', { detail: JSON.stringify({ tipo: 'entrou', grupo_id: e.groupId, participantes }) }));
+        if (participantes.length) document.dispatchEvent(new CustomEvent('sdb-avisos-evento', { detail: JSON.stringify({ tipo, grupo_id: e.groupId, participantes }) }));
       } catch {}
     });
   }
 
-  // Alguém mandou "SEMANA - quero receber as aulas" no privado (botão da página de obrigado):
-  // avisa o painel, que põe a resposta da Bia na fila. Só mensagens novas de pessoas (nada de grupo, canal ou status).
-  const PEDIDO = /^\s*\*?semana\b|quero receber as aulas/i;
+  // Alguém mandou "SEMANA - quero receber as aulas" no privado (botão da página de obrigado)
+  // ou pediu para sair ("SAIR", "PARAR", "CANCELAR"): avisa o painel. Só mensagens novas de pessoas.
+  const PEDIDO = /^\s*\*?(semana|link)\b|quero receber as aulas|quero meu acesso|manda.*link|link das aulas/i;
+  const OPTOUT = /^\s*(sair|parar|stop|cancelar|nao quero|não quero|descadastrar)\s*[.!]?\s*$/i;
   let ouvindoMsg = false;
   async function pnDe(id) {
     if (/@c\.us$/.test(id)) return id.split('@')[0];
@@ -52,12 +55,14 @@
         const de = idDe(m.from);
         if (!/@(c\.us|lid)$/.test(de)) return; // grupo, canal, status: ignora
         const texto = String(m.body || '');
-        if (texto.length > 300 || !PEDIDO.test(texto)) return;
+        if (texto.length > 300) return;
+        const tipo = OPTOUT.test(texto) ? 'optout' : PEDIDO.test(texto) ? 'palavra' : '';
+        if (!tipo) return;
         if (m.t && Date.now() / 1000 - m.t > 86400) return; // mensagem antiga sincronizada agora
         const pn = await pnDe(de);
         let nome = m.notifyName || '';
         try { if (!nome) { const c = await W.contact.get(de); nome = c?.pushname || c?.verifiedName || ''; } } catch {}
-        document.dispatchEvent(new CustomEvent('sdb-avisos-evento', { detail: JSON.stringify({ tipo: 'palavra', de, pn, nome, texto: texto.slice(0, 120) }) }));
+        document.dispatchEvent(new CustomEvent('sdb-avisos-evento', { detail: JSON.stringify({ tipo, de, pn, nome, texto: texto.slice(0, 120) }) }));
       } catch {}
     });
   }

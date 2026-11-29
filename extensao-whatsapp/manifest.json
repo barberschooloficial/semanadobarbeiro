@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Avisos Semana do Barbeiro",
-  "version": "1.4.0",
-  "description": "Envia os avisos programados no painel da Semana do Barbeiro para os grupos, comunidades e canal do WhatsApp Web, e a boas-vindas no privado para quem entra nos grupos.",
+  "version": "1.4.5",
+  "description": "Envia os avisos programados no painel da Semana do Barbeiro para os grupos, comunidades e canal do WhatsApp Web, e mensagens no privado para quem entra ou sai dos grupos.",
   "icons": {
     "16": "icone16.png",
     "48": "icone48.png",
