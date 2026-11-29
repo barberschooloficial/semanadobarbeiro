@@ -5,12 +5,14 @@
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MCJXCLHW');
 window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <!-- End Google Tag Manager -->
+<!-- Microsoft Clarity -->
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zjhvbjorkp");</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Confirme sua vaga — Semana do Barbeiro</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=20261129a">
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -26,18 +28,31 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     <p class="erro" id="erro"></p>
   </div>
 </div>
-<script src="/assets/config-publico.js"></script>
-<script src="/assets/common.js"></script>
+<footer><div class="wrap" style="display:grid;gap:14px">
+  <a class="brand" href="https://www.barberschool.com.br" target="_blank" rel="noopener"><img src="/assets/img/logo.png" alt="" width="46" height="46" style="background:#fff;border-radius:50%"><span><b>Barber School</b><small style="color:#b9ac96">@barberschooloficial</small></span></a>
+  <div><b>Semana do Barbeiro by BarberSchool - Uma empresa da Hubimobi</b><br><a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a> · <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> · <a href="/suporte" target="_blank" rel="noopener">Suporte</a></div>
+  <div class="footer-legal">© 2026 Hubimobi Soluções — Marketing Digital. CNPJ 2.386.609/0001-44. A Hubimobi é uma agência independente e não é afiliada à Meta ou ao Google. Meta, Facebook, Instagram, WhatsApp, Google e Google Ads são marcas de seus respectivos proprietários. Números e casos citados são resultados acumulados e específicos de clientes atendidos, não promessa de desempenho: o resultado de cada operação depende de produto, praça, oferta, investimento e da atuação comercial de cada cliente.</div>
+</div></footer>
+<script src="/assets/config-publico.js?v=20261129a"></script>
+<script src="/assets/common.js?v=20261129a"></script>
 <script>
 (() => {
   const { api, token } = sdb;
   const t = token();
   if (!t) { sdb.ir('/'); return; }
+  sdb.track('quiz_inicio');
 
+  // Mesmas perguntas de api/_lib/quiz-def.js. `se`: só aparece se alguma condição bater; `tipo: 'texto'`: resposta escrita.
   const Q = [
     { k: 'experiencia', p: 'Você já cortou cabelo?', a: 'Assim o professor Cris Aita sabe por onde começar com você.', o: [
       ['nunca_cortei', 'Nunca peguei numa máquina'], ['corto_amigos', 'Já corto amigos e família'],
-      ['trabalho_barbearia', 'Trabalho em barbearia'], ['tenho_barbearia', 'Tenho minha barbearia'] ] },
+      ['trabalho_barbearia', 'Já sou barbeiro'], ['tenho_barbearia', 'Tenho minha barbearia'] ] },
+    { k: 'trabalho', p: 'Como você trabalha hoje?', a: '', se: [{ k: 'experiencia', v: ['trabalho_barbearia'] }], o: [
+      ['autonomo', 'Autônomo (atendo por conta própria)'], ['barbearia', 'Em uma barbearia'] ] },
+    { k: 'barbearia_nome', p: 'Qual o nome da barbearia?', a: '', tipo: 'texto', ph: 'Ex.: Barbearia do Zé',
+      se: [{ k: 'trabalho', v: ['barbearia'] }, { k: 'experiencia', v: ['tenho_barbearia'] }] },
+    { k: 'app_agenda', p: 'Você usa algum app para a agenda da barbearia?', a: 'Agendamento, lembrete, caixa...', se: [{ k: 'experiencia', v: ['tenho_barbearia'] }], o: [
+      ['sim', 'Sim, já uso'], ['nao', 'Não uso'], ['quero_usar', 'Não, mas quero usar'], ['quero_trocar', 'Uso, mas quero trocar'] ] },
     { k: 'objetivo', p: 'O que você quer com a barbearia?', a: '', o: [
       ['nova_profissao', 'Uma nova profissão'], ['renda_extra', 'Uma renda extra'],
       ['melhorar_tecnica', 'Melhorar minha técnica'], ['abrir_barbearia', 'Abrir minha barbearia'] ] },
@@ -50,29 +65,70 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   ];
   const resp = {}; let i = 0;
   const el = (id) => document.getElementById(id);
+  const aplica = (q) => !q.se || q.se.some(c => c.v.includes(resp[c.k]));
+  // Próxima pergunta que vale para as respostas dadas até aqui
+  const proxima = (de) => { for (let j = de + 1; j < Q.length; j++) if (aplica(Q[j])) return j; return -1; };
+  // Total de perguntas para esta pessoa (as condicionais entram conforme ela responde)
+  const total = () => Q.filter(aplica).length;
+  const posicao = () => Q.slice(0, i + 1).filter(aplica).length;
+
+  function responder(q, v) {
+    resp[q.k] = v;
+    // Mudou uma resposta que abre perguntas? Some com as que deixaram de valer
+    Q.forEach(x => { if (x.se && !aplica(x)) delete resp[x.k]; });
+    sdb.track('quiz_passo', `${Q.indexOf(q) + 1}_${q.k}`);
+    setTimeout(next, 180);
+  }
 
   function render() {
     const q = Q[i];
-    el('passo').textContent = `${i + 1} de ${Q.length}`;
-    el('bar').style.width = `${(i / Q.length) * 100}%`;
-    el('pergunta').textContent = q.p; el('ajuda').textContent = q.a;
+    el('passo').textContent = `${posicao()} de ${total()}`;
+    el('bar').style.width = `${((posicao() - 1) / total()) * 100}%`;
+    el('pergunta').textContent = q.p; el('ajuda').textContent = q.a || '';
+    el('erro').textContent = '';
     el('opts').innerHTML = '';
+    if (q.tipo === 'texto') {
+      const f = document.createElement('form'); f.className = 'field'; f.style.display = 'grid'; f.style.gap = '10px';
+      f.innerHTML = '<input type="text" id="resp" maxlength="80" autocomplete="organization" required><button class="btn" type="submit">Continuar</button>';
+      el('opts').appendChild(f);
+      const inp = el('resp'); inp.placeholder = q.ph || ''; inp.value = resp[q.k] || ''; setTimeout(() => inp.focus(), 50);
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        const v = inp.value.replace(/\s+/g, ' ').trim();
+        if (v.length < 2) { el('erro').textContent = 'Escreva o nome da barbearia.'; return; }
+        responder(q, v);
+      };
+      return;
+    }
     q.o.forEach(([v, txt]) => {
       const b = document.createElement('button'); b.className = 'opt'; b.type = 'button'; b.textContent = txt;
-      b.onclick = () => { b.classList.add('on'); resp[q.k] = v; setTimeout(next, 180); };
+      b.onclick = () => { b.classList.add('on'); responder(q, v); };
       el('opts').appendChild(b);
     });
   }
   async function next() {
-    if (i < Q.length - 1) { i++; render(); return; }
+    const j = proxima(i);
+    if (j >= 0) { i = j; render(); return; }
     el('bar').style.width = '100%';
     el('opts').innerHTML = '<p class="muted">Confirmando sua vaga...</p>';
     try {
       await api('quiz', { method: 'POST', body: { token: t, respostas: resp } });
+      sdb.track('quiz_fim');
       sdb.ir('/certificado?t=' + t);
     } catch (e) {
       el('erro').textContent = e.message;
-      el('opts').innerHTML = ''; const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Tentar de novo'; b.onclick = next; el('opts').appendChild(b);
+      el('opts').innerHTML = '';
+      const b = document.createElement('button');
+      b.className = 'btn';
+      if (e.status === 401) {
+        sdb.store.del('sdb_token');
+        b.textContent = 'Fazer cadastro de novo';
+        b.onclick = () => sdb.ir('/');
+      } else {
+        b.textContent = 'Tentar de novo';
+        b.onclick = next;
+      }
+      el('opts').appendChild(b);
     }
   }
   render();

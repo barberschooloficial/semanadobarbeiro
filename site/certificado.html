@@ -5,12 +5,14 @@
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MCJXCLHW');
 window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <!-- End Google Tag Manager -->
+<!-- Microsoft Clarity -->
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zjhvbjorkp");</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Certificado — Semana do Barbeiro</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=20261129a">
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -30,15 +32,23 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     </ul>
   </div>
 
-  <div class="opcional-divisor"><span>Opcional</span></div>
+  <div class="player" id="vslBox" hidden style="margin:18px 0 6px">
+    <div class="video" id="vslVideo"></div>
+  </div>
 
-  <div class="card">
+  <div class="opcional-divisor" id="certDivisor"><span>Opcional</span></div>
+
+  <div class="card" id="certCard">
+    <img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado da Semana do Barbeiro" width="842" height="595">
     <h3 style="margin-bottom:4px">Quer também um certificado?</h3>
     <p class="small muted">Só se você quiser comprovar que fez a Semana do Barbeiro. As aulas continuam grátis com ou sem ele.</p>
-    <div class="cert-linha">
-      <div><span class="tag cheia" id="tagPromo" style="margin-bottom:8px" hidden></span><div class="rotulo">Certificado de Participação</div><div class="price" style="font-size:2.4rem" id="preco">R$ 19,70</div><div class="small muted" id="precoSub">pagamento único · Pix na hora ou cartão</div></div>
+    <p class="small" id="certUnica" style="background:#fbf3df;border-left:4px solid var(--bronze);padding:10px 12px;border-radius:4px;margin:8px 0 12px"><b>Oportunidade única:</b> esta é a única oportunidade de comprar o certificado por esse valor promocional. Se não garantir agora, o botão fica disponível por apenas 24 horas e depois sai do ar.</p>
+    <div class="cert-bf-box" id="certBfBox">
+      <div class="cert-bf-top"><span class="bf-pill" id="tagPromo" hidden></span><span class="rotulo">Certificado de Participação</span></div>
+      <div class="price" id="preco">R$ 19,70</div>
+      <div class="small" id="precoSub">pagamento único · Pix na hora ou cartão</div>
+      <div class="countdown" id="cdCert" style="margin:10px 0 0" hidden></div>
     </div>
-    <div class="countdown claro" id="cdCert" style="margin:10px 0 0" hidden></div>
     <ul class="list-ok" style="margin-top:12px">
       <li>Certificado digital com o seu nome, emitido pela Barber School</li>
       <li>Lista das 10 aulas e a carga horária da semana</li>
@@ -61,10 +71,20 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     <p class="small muted" style="margin:6px 0 0">Certificado de participação em curso livre. Não substitui a formação completa da Barber School.</p>
   </div>
 
-  <a class="btn" id="nao" href="/obrigado" style="margin-top:14px">Não quero, só as aulas grátis</a>
+  <div class="card" id="certExpirado" hidden>
+    <h3 style="margin-bottom:4px">Oferta de certificado encerrada</h3>
+    <p class="small muted" style="margin:0">O prazo de 24 horas para garantir o certificado nesta turma terminou. Suas 10 aulas seguem 100% grátis no app.</p>
+  </div>
+
+  <a class="btn" id="nao" data-track="cert_recusou" href="/obrigado" style="margin-top:14px">Não quero, só as aulas grátis</a>
 </div>
-<script src="/assets/config-publico.js"></script>
-<script src="/assets/common.js"></script>
+<footer><div class="wrap" style="display:grid;gap:14px">
+  <a class="brand" href="https://www.barberschool.com.br" target="_blank" rel="noopener"><img src="/assets/img/logo.png" alt="" width="46" height="46" style="background:#fff;border-radius:50%"><span><b>Barber School</b><small style="color:#b9ac96">@barberschooloficial</small></span></a>
+  <div><b>Semana do Barbeiro by BarberSchool - Uma empresa da Hubimobi</b><br><a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a> · <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> · <a href="/suporte" target="_blank" rel="noopener">Suporte</a></div>
+  <div class="footer-legal">© 2026 Hubimobi Soluções — Marketing Digital. CNPJ 2.386.609/0001-44. A Hubimobi é uma agência independente e não é afiliada à Meta ou ao Google. Meta, Facebook, Instagram, WhatsApp, Google e Google Ads são marcas de seus respectivos proprietários. Números e casos citados são resultados acumulados e específicos de clientes atendidos, não promessa de desempenho: o resultado de cada operação depende de produto, praça, oferta, investimento e da atuação comercial de cada cliente.</div>
+</div></footer>
+<script src="/assets/config-publico.js?v=20261129a"></script>
+<script src="/assets/common.js?v=20261129a"></script>
 <script>
 (() => {
   const { api, token, maskCpf, pixel } = sdb;
@@ -77,15 +97,24 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   let preco = null, textoBtn = '';
   // Preço atual: de R$ 47,70 por R$ 19,70 nas primeiras 24 h do cadastro (Pix ou cartão), com contagem regressiva
-  function pintaPreco(p) {
+  function pintaPreco(p, status) {
     if (!p) return; preco = p;
+    if (!p.promo && status !== 'pendente') {
+      $('certCard').hidden = true;
+      $('certDivisor').hidden = true;
+      $('certExpirado').hidden = false;
+      $('nao').textContent = 'Continuar para as aulas grátis';
+      return;
+    }
+    $('certCard').hidden = false; $('certDivisor').hidden = false; $('certExpirado').hidden = true;
     document.querySelectorAll('[data-preco]').forEach(e => { e.textContent = brl(p.valor); });
     $('preco').innerHTML = p.promo ? `<s style="font-size:1.4rem;opacity:.55;margin-right:8px">${brl(p.cheio)}</s>${brl(p.valor)}` : brl(p.valor);
     // Black Friday (assets/config-publico.js → PROMO_SAZONAL): só dá nome ao desconto das 24 h; some sozinha no fim do prazo
     const bf = p.promo && p.fase !== 'ultima' ? promoNome() : null;
-    $('tagPromo').hidden = !bf; if (bf) $('tagPromo').textContent = bf;
+    $('tagPromo').hidden = !p.promo;
+    $('tagPromo').textContent = bf || 'OFERTA 24H';
     $('precoSub').textContent = p.promo
-      ? `pagamento único · ${bf ? `desconto de ${bf} nas primeiras 24 horas do seu cadastro` : 'preço das primeiras 24 horas'} · Pix ou cartão · depois ${brl(p.cheio)}`
+      ? `pagamento único · ${bf ? `desconto de ${bf} nas primeiras 24 horas` : 'única oportunidade por esse valor (válido por 24h)'} · Pix ou cartão · depois sai do ar`
       : 'pagamento único · Pix na hora ou cartão';
     $('btn').textContent = textoBtn = `Quero o certificado por ${brl(p.valor)}`;
     const cd = $('cdCert');
@@ -97,7 +126,14 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       const tc = setInterval(pinta, 1000); pinta();
     } else cd.hidden = true;
   }
-  api('certificado?t=' + t).then(r => { if (r.status === 'pago') return sdb.ir('/obrigado?t=' + t + '&pago=1'); pintaPreco(r.preco); }).catch(() => {});
+  api('certificado?t=' + t).then(r => {
+    if (r.status === 'pago') return sdb.ir('/obrigado?t=' + t + '&pago=1');
+    if (r.vsl_youtube_id) {
+      $('vslVideo').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.vsl_youtube_id)}?rel=0&modestbranding=1&playsinline=1" title="Boas-vindas — Semana do Barbeiro" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      $('vslBox').hidden = false;
+    }
+    pintaPreco(r.preco, r.status);
+  }).catch(() => {});
 
   // Contador até o Pix vencer (o Asaas devolve "AAAA-MM-DD HH:MM:SS" no horário de Brasília)
   let tempoTimer = null;
@@ -145,6 +181,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   const btn = document.getElementById('btn'), erro = document.getElementById('erro');
   document.getElementById('form').addEventListener('submit', async (e) => {
     e.preventDefault(); erro.textContent = ''; btn.disabled = true; btn.textContent = 'Gerando pagamento...';
+    sdb.track('cert_iniciar', cpf.value ? 'com_cpf' : 'sem_cpf');
     try {
       const r = await api('certificado', { method: 'POST', body: { token: t, cpf: cpf.value } });
       pixel('InitiateCheckout', { value: Number(r.preco?.valor || preco?.valor || 19.7), currency: 'BRL', content_name: 'Certificado Semana do Barbeiro' });
@@ -152,7 +189,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       if (!r.pix) { location.href = r.invoiceUrl; return; } // conta sem chave Pix (ou cartão): vai para a página de pagamento do Asaas
       mostrarPix(r);
     } catch (err) {
-      erro.textContent = err.message; btn.disabled = false; btn.textContent = textoBtn || 'Quero o certificado';
+      erro.textContent = err.message; sdb.track('form_erro', 'cert: ' + err.message); btn.disabled = false; btn.textContent = textoBtn || 'Quero o certificado';
     }
   });
 })();
