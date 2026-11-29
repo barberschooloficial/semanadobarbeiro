@@ -5,13 +5,15 @@
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MCJXCLHW');
 window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <!-- End Google Tag Manager -->
+<!-- Microsoft Clarity -->
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zjhvbjorkp");</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minhas aulas — Semana do Barbeiro</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f0d0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=20261129a">
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -62,26 +64,74 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       <div class="abas" role="tablist" id="abas"></div>
       <div id="modCab"></div>
       <div id="player"></div>
+      <div id="roletaChamada"></div>
       <div id="modAulas"></div>
       <div id="saibaMais"></div>
     </div>
     <aside class="lateral">
       <div class="card premios" id="premiosBox" hidden></div>
       <div class="card" id="certBox"></div>
-      <div class="card">
+      <div class="card live-card" id="liveCard">
         <span class="rotulo">Ao vivo</span>
         <h3 style="margin-top:6px">Lives com o professor Cris Aita</h3>
         <p class="small muted" style="margin-bottom:6px"><b id="liveHora">Segunda e sexta, das 19h às 20h</b>, no Instagram, para tirar as dúvidas das aulas.</p>
         <p class="small" id="liveProx" style="margin:0 0 12px"></p>
-        <a class="btn ghost" id="liveLink" target="_blank" rel="noopener">Ir para a live</a>
+        <a class="btn" id="liveLink" target="_blank" rel="noopener">Ir para a live</a>
       </div>
-      <div class="card" id="grupoBox" hidden>
-        <h3>Avisos no WhatsApp</h3>
-        <a class="btn green" id="grupoLink" data-track="grupo_clique" target="_blank" rel="noopener">Entrar no grupo de avisos</a>
+      <div class="card grupo-card" id="grupoBox" hidden>
+        <span class="rotulo">WhatsApp</span>
+        <h3 style="margin-top:6px">Avisos no WhatsApp</h3>
+        <p class="small muted" style="margin-bottom:12px">Receba o aviso direto no celular assim que cada módulo liberar.</p>
+        <a class="btn wa-grupo pulsa-cta" id="grupoLink" data-track="grupo_clique" target="_blank" rel="noopener">Entrar no grupo de avisos</a>
       </div>
     </aside>
   </div>
-  <p class="small muted center" style="margin:26px 0 0">Dúvida de acesso ou pagamento? <a href="#" data-suporte="Preciso de ajuda com a Semana do Barbeiro" data-track="whatsapp_clique" data-track-detalhe="suporte app">Fale com o suporte no WhatsApp</a></p>
+</div>
+
+<!-- Rodapé do app -->
+<footer class="app-footer" id="appFooter" hidden>
+  <div class="wrap app-footer-in">
+    <p class="small" style="margin:0">Dúvida de acesso ou pagamento? <a href="#" data-suporte="Preciso de ajuda com a Semana do Barbeiro" data-track="whatsapp_clique" data-track-detalhe="suporte app">Fale com o suporte no WhatsApp</a><span id="bvReverWrap" hidden> · <a href="#" id="btnBvRever">Ver vídeo de boas-vindas</a></span> · <a href="#" id="btnSairRodape">Sair da conta</a></p>
+    <p class="small" style="margin:8px 0 0;opacity:.75">Semana do Barbeiro by BarberSchool - Uma empresa da Hubimobi · <a href="https://semanadobarbeiro.com.br/privacidade" target="_blank" rel="noopener">Privacidade</a> · <a href="https://semanadobarbeiro.com.br/termos" target="_blank" rel="noopener">Termos</a></p>
+  </div>
+</footer>
+
+<!-- Roleta do dia (pop-up animado após concluir as 2 aulas) -->
+<div class="modal modal-roleta" id="mRoleta" role="dialog" aria-modal="true" aria-labelledby="roletaTitulo">
+  <div class="box roleta-pop">
+    <button class="x roleta-x" id="roletaFechar" type="button" aria-label="Fechar">×</button>
+    <div id="roletaPopConteudo"></div>
+  </div>
+</div>
+
+<!-- Estado e cidade (primeira entrada no app, antes das aulas) -->
+<div class="modal" id="mLocal" role="dialog" aria-modal="true" aria-labelledby="localTitulo">
+  <div class="box sm">
+    <span class="rotulo">Antes de começar</span>
+    <h3 id="localTitulo" style="margin:4px 0 6px">Onde você mora?</h3>
+    <p class="small muted" style="margin:0 0 14px">Assim o professor Cris Aita conhece a turma e avisa quando tiver encontro de barbeiros perto de você.</p>
+    <form id="localForm">
+      <div class="field"><label for="localUf">Estado</label><select id="localUf" required><option value="">Escolha o estado</option></select></div>
+      <div class="field"><label for="localCidade">Cidade</label><input id="localCidade" type="text" list="localCidades" autocomplete="address-level2" maxlength="60" required placeholder="Escolha o estado primeiro" disabled><datalist id="localCidades"></datalist></div>
+      <p class="erro" id="localErro"></p>
+      <button class="btn green" id="localSalvar" type="submit" style="width:100%">Liberar minhas aulas</button>
+    </form>
+  </div>
+</div>
+
+<!-- Vídeo de boas-vindas (primeira abertura) -->
+<div class="modal" id="mBv" role="dialog" aria-modal="true" aria-labelledby="bvTitulo">
+  <div class="box">
+    <div class="foot" style="border-bottom:1px solid var(--linha)">
+      <div><span class="rotulo">Boas-vindas</span><h3 id="bvTitulo" style="margin:2px 0 0">Como funciona a Semana do Barbeiro</h3></div>
+      <button class="x" id="bvFechar" type="button" aria-label="Fechar">×</button>
+    </div>
+    <div class="video" id="bvVideo"></div>
+    <div class="foot">
+      <span class="small muted" id="bvAviso">Assista a este vídeo rápido antes de começar.</span>
+      <button class="btn green inline" id="bvFecharBtn" type="button">Ir para as aulas</button>
+    </div>
+  </div>
 </div>
 
 <!-- CPF (certificado / Barbeearia) -->
@@ -106,8 +156,8 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   </div>
 </div>
 
-<script src="/assets/config-publico.js"></script>
-<script src="/assets/common.js"></script>
-<script src="/assets/app.js"></script>
+<script src="/assets/config-publico.js?v=20261129a"></script>
+<script src="/assets/common.js?v=20261129a"></script>
+<script src="/assets/app.js?v=20261129a"></script>
 </body>
 </html>

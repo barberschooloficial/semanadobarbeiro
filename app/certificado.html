@@ -5,51 +5,80 @@
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MCJXCLHW');
 window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <!-- End Google Tag Manager -->
+<!-- Microsoft Clarity -->
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zjhvbjorkp");</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Certificado — Semana do Barbeiro</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=20261129a">
 <style>
   @page { size: A4 landscape; margin: 0; }
-  .cert { background: #fbf6ec; color: #1b160e; width: 100%; max-width: 1050px; aspect-ratio: 297/210; margin: 20px auto; position: relative; padding: 4.5% 6%; border: 14px solid #1b160e; outline: 3px solid #b98b30; outline-offset: -26px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
-  .cert h1 { font-size: clamp(2rem, 6vw, 4.2rem); color: #1b160e; margin: 0; }
-  .cert .sub { letter-spacing: .3em; text-transform: uppercase; font-size: clamp(.6rem, 1.4vw, .9rem); color: #7a6136; }
-  .cert .nome { font-family: 'Great Vibes', cursive; font-size: clamp(2.2rem, 7vw, 4.6rem); color: #8a6420; margin: .1em 0; line-height: 1.1; }
-  .cert p { font-size: clamp(.7rem, 1.6vw, 1rem); margin: 0 auto; max-width: 80%; }
-  .cert .aulas { font-size: clamp(.55rem, 1.2vw, .78rem); color: #4b3f2c; max-width: 90%; margin: 0 auto; }
-  .cert .ass { display: flex; justify-content: space-around; align-items: end; font-size: clamp(.6rem, 1.3vw, .85rem); }
-  .cert .ass div { border-top: 1px solid #1b160e; padding-top: 6px; min-width: 30%; }
-  .cert .pole { position: absolute; left: 0; right: 0; top: 0; }
-  @media print { body { background: #fff; } .cert { margin: 0; max-width: none; width: 297mm; height: 210mm; border-width: 10mm; } }
+  .cert { background: #f6f1e7; color: #15120e; width: 100%; max-width: 1050px; aspect-ratio: 297/210; margin: 16px auto 32px; position: relative; overflow: hidden; box-shadow: 0 24px 50px -24px rgba(21,18,14,.45); }
+  .cert-bg { position: absolute; inset: 0; background: url('/assets/img/bancada.jpg') center/cover no-repeat; opacity: .16; filter: sepia(.35); }
+  .cert-wash { position: absolute; inset: 0; background: rgba(247,242,233,.68); }
+  .cert-waves { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .cert-logo { position: absolute; left: 4.5%; top: 4.5%; width: 10.5%; aspect-ratio: 1; border-radius: 50%; background: #fff; padding: 2px; box-shadow: 0 4px 12px rgba(0,0,0,.18); z-index: 3; }
+  .cert-logo img { width: 100%; height: 100%; display: block; }
+  .cert-body { position: relative; z-index: 2; height: 100%; padding: 14% 8.5% 16%; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .cert .sub { letter-spacing: .24em; text-transform: uppercase; font-size: clamp(.55rem, 1.3vw, .85rem); font-weight: 800; color: #8a6730; }
+  .cert h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 3.6rem); color: #15120e; margin: 4px 0 6px; line-height: 1; }
+  .cert-rule { width: 24%; height: 2px; background: #b8874b; margin: 0 auto; }
+  .cert .nome { font-family: var(--f-script); font-size: clamp(1.8rem, 5.4vw, 3.8rem); color: #15120e; margin: .08em auto .14em; line-height: 1.15; padding: 0 4% 4px; border-bottom: 1.5px solid #c7b89c; min-width: 48%; display: inline-block; }
+  .cert p { font-size: clamp(.68rem, 1.5vw, 1rem); margin: 0 auto; max-width: 82%; color: #2b241c; line-height: 1.45; }
+  .cert .aulas { font-size: clamp(.5rem, 1.05vw, .72rem); color: #6f6556; max-width: 86%; margin: 0 auto; line-height: 1.35; }
+  .cert .ass { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 20px; font-size: clamp(.55rem, 1.2vw, .82rem); padding-inline: 3%; }
+  .cert .ass-sig { font-family: var(--f-script); font-size: clamp(1rem, 2.5vw, 1.75rem); color: #15120e; margin-bottom: 2px; }
+  .cert .ass-line { border-top: 1.5px solid #15120e; padding-top: 5px; }
+  .cert .ass-seal img { width: clamp(26px, 4.5vw, 42px); height: auto; margin: 0 auto 4px; opacity: .88; }
+  .cert-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media print { body { background: #fff; } .cert { margin: 0; max-width: none; width: 297mm; height: 210mm; box-shadow: none; } }
 </style>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<div class="wrap no-print" style="display:flex;gap:10px;justify-content:space-between;align-items:center;padding:14px 16px">
+<div class="wrap no-print" style="display:flex;gap:10px;justify-content:space-between;align-items:center;padding:14px 16px;flex-wrap:wrap">
   <a class="brand" href="/"><img src="/assets/img/logo.png" alt="Barber School" width="46" height="46"><span><b>Semana do Barbeiro</b><small>Barber School</small></span></a>
-  <button class="btn sm" id="btnPrint" hidden onclick="window.print()">Salvar em PDF / imprimir</button>
+  <div class="cert-acoes" id="certAcoes" hidden>
+    <a class="btn sm green" id="btnBaixarPdf" href="#">Baixar PDF</a>
+    <button class="btn sm" id="btnPrint" onclick="window.print()">Imprimir</button>
+  </div>
 </div>
 <div id="aviso" class="wrap narrow card no-print" hidden></div>
 <div class="cert" id="cert" hidden>
-  <div class="pole"></div>
-  <div>
-    <div class="sub">Barber School · Semana do Barbeiro <span id="ano"></span></div>
-    <h1>Certificado de Participação</h1>
-  </div>
-  <div>
-    <p>Certificamos que</p>
-    <div class="nome" id="nome"></div>
-    <p>participou da <b>Semana do Barbeiro</b>, realizada <span id="periodo"></span>, concluindo as <b id="qtd">10</b> aulas abaixo, com carga horária total de <b id="horas"></b>.</p>
-  </div>
-  <div class="aulas" id="aulas"></div>
-  <div class="ass">
-    <div>Cris Aita<br><span style="color:#7a6136">Fundador da Barber School</span></div>
-    <div id="data"></div>
+  <div class="cert-bg"></div><div class="cert-wash"></div>
+  <svg class="cert-waves" viewBox="0 0 842 595" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="gt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#784421"/><stop offset=".35" stop-color="#cf8f5b"/><stop offset=".65" stop-color="#e8be94"/><stop offset="1" stop-color="#844e29"/></linearGradient>
+      <linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#844e29"/><stop offset=".38" stop-color="#e8be94"/><stop offset=".7" stop-color="#cf8f5b"/><stop offset="1" stop-color="#784421"/></linearGradient>
+    </defs>
+    <path d="M0,0 L842,0 L842,82 C572,128 286,18 0,102 Z" fill="url(#gt)"/>
+    <path d="M0,0 L842,0 L842,56 C556,104 270,4 0,74 Z" fill="#14110e"/>
+    <path d="M0,595 L842,595 L842,501 C572,573 270,469 0,523 Z" fill="url(#gb)"/>
+    <path d="M0,595 L842,595 L842,531 C556,599 270,493 0,549 Z" fill="#14110e"/>
+  </svg>
+  <div class="cert-logo"><img src="/assets/img/logo.png" alt="Barber School"></div>
+  <div class="cert-body">
+    <div>
+      <div class="sub">Barber School · Semana do Barbeiro <span id="ano"></span></div>
+      <h1>Certificado de Participação</h1>
+      <div class="cert-rule"></div>
+    </div>
+    <div>
+      <p>Certificamos por meio deste que</p>
+      <div class="nome" id="nome"></div>
+      <p>participou da <b>Semana do Barbeiro</b>, realizada <span id="periodo"></span>, concluindo as <b id="qtd">10</b> aulas do evento online da Barber School com carga horária total de <b id="horas"></b>.</p>
+    </div>
+    <div class="aulas" id="aulas"></div>
+    <div class="ass">
+      <div><div class="ass-sig">Cris Aita</div><div class="ass-line"><b>Cris Aita</b><br><span style="color:#6f6556">Fundador da Barber School</span></div></div>
+      <div class="ass-seal"><img src="/assets/img/logo.png" alt=""><div id="data" style="color:#6f6556"></div></div>
+      <div><div class="ass-sig">Luciano Leal</div><div class="ass-line"><b>Luciano Leal</b><br><span style="color:#6f6556">Diretor · Barber School</span></div></div>
+    </div>
   </div>
 </div>
-<script src="/assets/config-publico.js"></script>
-<script src="/assets/common.js"></script>
+<script src="/assets/config-publico.js?v=20261129a"></script>
+<script src="/assets/common.js?v=20261129a"></script>
 <script>
 (async () => {
   const { api, token, esc } = sdb;
@@ -60,7 +89,6 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     const s = await api('me', { token: t });
     if (!s.certificado.liberado) return aviso(`O certificado libera quando o pagamento estiver confirmado e você concluir as 10 aulas (${s.progresso.assistidas}/${s.progresso.total}). <a href="/">Voltar às aulas</a>`);
     document.getElementById('nome').textContent = s.aluno.nome;
-    // Período da turma do aluno (segunda a sexta)
     const ini = new Date(`${s.turma.inicio}T12:00:00-03:00`), fim = new Date(ini.getTime() + 4 * 864e5);
     const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     const d2 = (d) => String(d.getUTCDate()).padStart(2, '0');
@@ -69,12 +97,16 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       ? `de ${d2(ini)} a ${d2(fim)} de ${MES[fim.getUTCMonth()]} de ${fim.getUTCFullYear()}`
       : `de ${d2(ini)} de ${MES[ini.getUTCMonth()]} a ${d2(fim)} de ${MES[fim.getUTCMonth()]} de ${fim.getUTCFullYear()}`;
     document.getElementById('qtd').textContent = s.aulas.length;
-    const min = s.aulas.reduce((t, a) => t + (a.duracao_min || 0), 0);
-    document.getElementById('horas').textContent = `${Math.max(1, Math.round(min / 60))} horas`;
+    const min = s.aulas.reduce((acc, a) => acc + (a.duracao_min || 0), 0);
+    const h = Math.floor(min / 60), m = min % 60;
+    document.getElementById('horas').textContent = h ? (m ? `${h}h${String(m).padStart(2, '0')}` : `${h} ${h === 1 ? 'hora' : 'horas'}`) : `${min} minutos`;
     document.getElementById('aulas').innerHTML = s.aulas.map(a => `${a.ordem}. ${esc(a.titulo)}`).join(' · ');
-    document.getElementById('data').innerHTML = `${new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}<br><span style="color:#7a6136">Data de emissão</span>`;
+    document.getElementById('data').textContent = `Emitido em ${new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`;
     document.getElementById('cert').hidden = false;
-    document.getElementById('btnPrint').hidden = !!sdb.DEMO;
+    if (!sdb.DEMO) {
+      document.getElementById('certAcoes').hidden = false;
+      document.getElementById('btnBaixarPdf').href = `/api/certificado?t=${encodeURIComponent(t)}&pdf=1`;
+    }
   } catch (e) { aviso(esc(e.message) + ' <a href="/">Voltar</a>'); }
 })();
 </script>
