@@ -5,12 +5,20 @@ const FATIAS = ['barbeearia', 'nada', 'clube', 'vitalicio', 'curso', 'nada'];
 // Prêmio de cada dia da semana
 const PREMIO_DO_DIA = { 1: 'barbeearia', 2: 'nada', 3: 'clube', 4: 'vitalicio', 5: 'curso' };
 
+const BARBEEARIA_PADRAO = 'https://barbeearia.com.br/semanadobarbeiro';
+
+function urlBarbeearia(raw) {
+  const v = String(raw || '').trim();
+  if (!v || /^(https?:\/\/)?(www\.)?barbeearia\.com\.br\/?$/i.test(v)) return BARBEEARIA_PADRAO;
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+}
+
 function premio(codigo, cfg) {
   const p = {
     barbeearia: {
       titulo: '30 dias grátis na Barbeearia',
       descricao: 'O sistema de gestão para barbearia: agenda online, clientes e caixa. Use por 30 dias sem pagar.',
-      acao: 'Ativar meus 30 dias', url: cfg.premio_barbeearia_url || 'https://barbeearia.com.br',
+      acao: 'Ativar meus 30 dias', url: urlBarbeearia(cfg.premio_barbeearia_url),
     },
     nada: {
       titulo: 'Não foi dessa vez',

@@ -31,10 +31,10 @@ function seed() {
     curso_parcelas: 'ou parcelado em até 12x no cartão',
     hotmart_checkout_url: process.env.SDB_HOTMART_DEMO_URL || 'http://localhost:3000/_simulador/hotmart?off=147',
     cert_preco: '19.70', barberhub_preco: '37.00', barberhub_ciclo: 'MONTHLY',
-    premio_barbeearia_url: 'https://barbeearia.com.br', premio_clube_url: 'https://clube.barberschool.com.br', premio_vitalicio_cupom: 'VITALICIO',
+    premio_barbeearia_url: 'https://barbeearia.com.br/semanadobarbeiro', premio_clube_url: 'https://clube.barberschool.com.br', premio_vitalicio_cupom: 'VITALICIO',
     mc_flow_modulo_1: '', mc_flow_modulo_2: '', mc_flow_modulo_3: '', mc_flow_modulo_4: '', mc_flow_modulo_5: '', mc_flow_lembrete: '', mc_flow_oferta: '', mc_flow_ultima: '', whatsapp_custo_usd: '0.0718',
     aula_hora: '08:00', live_dias: '1,5', live_inicio: '19:00', live_fim: '20:00', disparos_auto: '1', curso_site_url: 'https://www.barberschool.com.br', mc_flow_live: '', mc_flow_convite: '', mc_flow_barbeearia: '', barbeearia_convite_url: 'https://barbeearia.com.br/cadastro?codigo=ALUNOBS30',
-    grupo_whatsapp_url: '', live_url: 'https://www.instagram.com/barberschooloficial/', live_horario: '20h', grupos_auto: '1', whatsapp_suporte: '', wa_limite_dia: '4', wa_intervalo_min: '20', wa_intervalo_max: '90',
+    grupo_whatsapp_url: '', live_url: 'https://www.instagram.com/barberschooloficial/', live_horario: '20h', grupos_auto: '1', whatsapp_suporte: '', wa_limite_dia: '4', wa_intervalo_min: '20', wa_intervalo_max: '90', vsl_obrigado_url: '', video_boas_vindas_url: '',
   };
   return {
     sdb_leads: [], sdb_progresso: [], sdb_eventos: [], sdb_roleta: [], sdb_disparos: [], sdb_disparo_envios: [], sdb_trilha: [], sdb_contatos: [], sdb_contato_envios: [], sdb_wa_destinos: [], sdb_wa_avisos: [], sdb_wa_aviso_envios: [],

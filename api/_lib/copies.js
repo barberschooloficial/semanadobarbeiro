@@ -29,7 +29,7 @@ Toque no botão abaixo. Se pedir login, entre com o WhatsApp **{{whatsapp}}** e 
 **Cronograma da sua turma**
 {{cronograma}}
 
-As aulas ficam no ar até {{fim}}, às 23h59. Antes da primeira aula de cada dia você gira a roleta e pode ganhar prêmios.
+As aulas ficam no ar até {{fim}}, às 23h59. Depois de concluir as 2 aulas de cada dia você gira a roleta e pode ganhar prêmios.
 
 **Lives comigo no Instagram:** {{lives}}, no @barberschooloficial. Traga suas dúvidas!
 
@@ -45,7 +45,7 @@ Um conselho que eu sempre dou: **não parem de buscar evoluir, nunca!**` },
     assunto: 'Amanhã às 8h começa',
     texto: `{{nome}}, amanhã às 8h eu libero o Módulo 1: o Corte Mid Fade com Pompadour e as minhas dicas sobre tesouras.
 
-Antes da primeira aula você gira uma roleta. No primeiro dia todo mundo ganha um prêmio.
+Depois de assistir às 2 aulas você gira uma roleta. No primeiro dia todo mundo ganha um prêmio.
 
 [Abrir meu app de aulas]({{app_link}})
 
@@ -58,7 +58,7 @@ Na segunda e na sexta, das 19h às 20h, tem live comigo no Instagram para tirar 
 
 ${txt}
 
-Gire a roleta antes da primeira aula: cada dia tem um prêmio diferente.
+Conclua as 2 aulas do dia para girar a roleta: cada dia tem um prêmio diferente.
 
 ${BTN}${i === 0 || i === 4 ? '\n\nHoje das 19h às 20h tem live comigo no Instagram para tirar as dúvidas.' : ''}`,
   })),
@@ -96,9 +96,9 @@ No curso você aprende do básico ao avançado, em mais de 40 horas de aula, com
 
 Para quem fez a Semana, o curso sai de R$ 297 por **R$ 147**. E tem 7 dias de garantia: se não gostar, devolvemos seu dinheiro.
 
-[Ver meu desconto]({{app_link}})
+[Ver meu desconto]({{oferta_link}})
 
-Vale até domingo às 23h59.` },
+Vale até {{prazo}}.` },
 
   { id: 'wa_oferta', canal: 'whatsapp', titulo: 'WhatsApp: oferta aberta (sexta)', quando: { dia: 4, hora: '12:00' }, filtro: { sem_curso: true },
     flow_cfg: 'mc_flow_oferta', resumo: 'Template sdb_oferta_aberta.' },
@@ -115,9 +115,28 @@ Vale até domingo às 23h59.` },
 
 **Tem certificado e garantia?** Tem certificado de conclusão e 7 dias de garantia.
 
-[Garantir por R$ 147]({{app_link}})
+[Garantir por R$ 147]({{oferta_link}})
 
-A condição vai até amanhã às 23h59.` },
+A condição vai até {{prazo}}.` },
+
+  { id: 'email_dores_curso', canal: 'email', titulo: 'Oferta personalizada pelas respostas do formulário (quem não comprou)', quando: { dia: 5, hora: '18:00' }, filtro: { sem_curso: true },
+    dica: 'Personaliza automaticamente com as dores e respostas do 1º formulário ({{dor_personalizada}}), inclui o link direto de desconto por tempo limitado ({{desconto_link}}) e o vídeo de abertura ({{video_abertura_url}}).',
+    assunto: '{{nome}}, sobre o que você me respondeu na Semana do Barbeiro',
+    texto: `Olá, {{nome}}! Aqui é o professor Cris Aita, da Barber School.
+
+{{dor_personalizada}}
+
+Por isso eu abri uma condição especial para você entrar no **curso completo da Barber School** — com mais de 40 horas de aulas passo a passo (do zero ao avançado), certificado de conclusão e o grupo exclusivo de alunos — saindo de R$ {{preco_de}} por **R$ {{preco_por}}**.
+
+**Atenção:** essa condição com desconto é **por tempo limitado** ({{fim_oferta}}). Depois disso o valor volta para R$ {{preco_de}}.
+
+[Garantir meu desconto por tempo limitado]({{desconto_link}})
+
+E se você quiser conhecer ainda mais a nossa escola antes de garantir a sua vaga, assista ao **vídeo de abertura do canal da Barber School no YouTube**:
+
+[Assistir ao vídeo de abertura no YouTube]({{video_abertura_url}})
+
+Qualquer dúvida, estou por aqui. Te espero do lado de dentro!` },
 
   { id: 'email_comunidade', canal: 'email', titulo: 'Comunidade (domingo de manhã)', quando: { dia: 6, hora: '10:00' }, filtro: { sem_curso: true },
     assunto: 'O conselho que mais me fez crescer',
@@ -125,9 +144,9 @@ A condição vai até amanhã às 23h59.` },
 
 Por isso os alunos da Barber School têm um grupo exclusivo: lá eles mostram a evolução dos cortes, tiram dúvidas e trocam experiência com barbeiros do Brasil inteiro.
 
-[Quero fazer parte]({{app_link}})
+[Quero fazer parte]({{oferta_link}})
 
-A condição da Semana vai até hoje às 23h59.` },
+A condição da Semana vai até {{prazo}}.` },
 
   { id: 'email_ultima', canal: 'email', titulo: 'Última chamada (domingo)', quando: { dia: 6, hora: '18:00' }, filtro: { sem_curso: true },
     assunto: 'Hoje às 23h59 acaba',
@@ -135,7 +154,7 @@ A condição da Semana vai até hoje às 23h59.` },
 
 Se você quer ser barbeiro profissional, este é o melhor momento para começar.
 
-[Garantir minha vaga]({{app_link}})` },
+[Garantir minha vaga]({{oferta_link}})` },
 
   { id: 'wa_ultima_18', canal: 'whatsapp', titulo: 'WhatsApp: última chamada 18h', quando: { dia: 6, hora: '18:00' }, filtro: { sem_curso: true },
     flow_cfg: 'mc_flow_ultima', resumo: 'Template sdb_ultima_chamada.' },

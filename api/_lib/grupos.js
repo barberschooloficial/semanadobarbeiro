@@ -12,6 +12,7 @@ const { em, rotulo, segundaDa } = require('./turma');
 const { COPIES_GRUPO } = require('./copies-grupo');
 const { ajustar } = require('./copies');
 const BV = require('./grupos-bv');
+const roletaWa = require('./roleta-wa');
 
 const TIPOS = new Set(['grupo', 'comunidade', 'canal']);
 const CATEGORIAS = { semana: 'Semana do Barbeiro', alunos_bs: 'Alunos Barber School', comunidade: 'Comunidade', canal: 'Canal', outro: 'Outro', nenhuma: 'Sem categoria' };
@@ -129,6 +130,11 @@ async function extensao(acao, req, res, b) {
   if (acao === 'wa_fila') {
     await semanaAuto();
     const cfg = await config();
+    const numExt = txt(new URL(req.url, 'http://x').searchParams.get('numero') || b.numero || cfg.wa_ext_numero || '', 30).replace(/\D/g, '');
+    const perm = roletaWa.numeroPodeEnviarExtensao(numExt, cfg);
+    if (!perm.ok) {
+      return send(res, 200, { aviso: null, dm: null, pausado_roleta: true, motivo: perm.motivo });
+    }
     const agoraT = agoraIso();
     const fila = await db.select('sdb_wa_avisos', `select=*&status=in.(agendado,enviando)&agendar_em=lte.${encodeURIComponent(agoraT)}&order=agendar_em.asc&limit=5`);
     for (const a of fila) {
@@ -153,7 +159,9 @@ async function extensao(acao, req, res, b) {
   }
 
   if (acao === 'wa_entrou') return send(res, 200, await BV.entrou(b));
+  if (acao === 'wa_saiu') return send(res, 200, await BV.saiu(b));
   if (acao === 'wa_palavra') return send(res, 200, await BV.palavra(b));
+  if (acao === 'wa_optout') return send(res, 200, await BV.optout(b));
   if (acao === 'wa_dm_resultado') return send(res, 200, await BV.resultado(b));
 
   if (acao === 'wa_resumo') return send(res, 200, await resumo());
@@ -243,10 +251,16 @@ async function painel(acao, req, res, b) {
     const turma = /^\d{4}-\d{2}-\d{2}$/.test(b.turma || '') ? b.turma : segundaDa(agora());
     return send(res, 200, { ok: true, turma, ...(await garantirCalendario(turma, { folgaMs: 0 })) });
   }
+
+  if (acao === 'wa_desconectar') {
+    await cfgSet('wa_ext_visto', '');
+    await cfgSet('wa_ext_numero', '');
+    return send(res, 200, { ok: true });
+  }
   return send(res, 400, { erro: 'Ação inválida' });
 }
 
-const EXT = new Set(['wa_sync', 'wa_fila', 'wa_resultado', 'wa_resumo', 'wa_entrou', 'wa_palavra', 'wa_dm_resultado']);
-const PAINEL = new Set(['wa_painel', 'wa_destino', 'wa_criar', 'wa_cancelar', 'wa_envios', 'wa_semana']);
+const EXT = new Set(['wa_sync', 'wa_fila', 'wa_resultado', 'wa_resumo', 'wa_entrou', 'wa_saiu', 'wa_palavra', 'wa_optout', 'wa_dm_resultado']);
+const PAINEL = new Set(['wa_painel', 'wa_destino', 'wa_criar', 'wa_cancelar', 'wa_envios', 'wa_semana', 'wa_desconectar']);
 
 module.exports = { EXT, PAINEL, extensao, painel, garantirCalendario, CATEGORIAS, extOk, cfgSet };

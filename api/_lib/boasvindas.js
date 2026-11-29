@@ -38,7 +38,7 @@ async function enviar(lead, cfg) {
   cfg = cfg || await config();
   const c = ajustar(COPIES, cfg).find(x => x.id === 'email_boas_vindas');
   const v = vars(lead, cfg);
-  const r = await mailer.enviarLote([{ ref: lead.id, para: lead.email, assunto: mailer.preencher(c.assunto, v), texto: mailer.preencher(c.texto, v), descadastro: `${SITE_URL()}/api/disparos?acao=descadastro&t=${lead.token}` }]);
+  const r = await mailer.enviarLote([{ ref: lead.id, para: lead.email, assunto: mailer.preencher(c.assunto, v), texto: mailer.preencher(c.texto, v), descadastro: `${SITE_URL()}/api/disparos?acao=descadastro&t=${lead.token}` }], 'boasvindas');
   if (r.ok.length) await logEvento('email_boas_vindas', { lead_id: lead.id });
   // problema geral (chave, domínio, limite do Resend) não conta como falha do endereço
   else await logEvento(r.parar ? 'email_sistema_falha' : 'email_boas_vindas_falha', { lead_id: lead.id, payload: { erro: r.falhas[0]?.erro || 'falhou' } });
