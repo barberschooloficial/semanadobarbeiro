@@ -6,11 +6,11 @@ const mailer = require('./_lib/email');
 const { COPIES, ajustar } = require('./_lib/copies');
 const { limpaTexto, normalizaWhats, normalizaEmail } = require('./_lib/valida');
 const manychat = require('./_lib/manychat');
-const { comTimeout, agora } = require('./_lib/util');
+const { comTimeout, agora, decUtm } = require('./_lib/util');
 
 module.exports = handler(['POST'], async (req, res) => {
   const b = await readJson(req);
-  if (b.site) return send(res, 200, { ok: true }); // honeypot anti-robô
+  if (b.hp_conf) return send(res, 200, { ok: true }); // honeypot anti-robô
 
   const nome = limpaTexto(b.nome, 80);
   const whatsapp = normalizaWhats(b.whatsapp);
@@ -20,7 +20,7 @@ module.exports = handler(['POST'], async (req, res) => {
   if (!email) throw fail(400, 'E-mail inválido.');
   if (!b.lgpd) throw fail(400, 'Marque a autorização para receber as aulas.');
 
-  const utm = (k) => limpaTexto(b[k], 100) || null;
+  const utm = (k) => limpaTexto(decUtm(b[k]), 100) || null;
   const cfg = await config();
   const t = agora();
   // Mesmo WhatsApp ou mesmo e-mail = mesma pessoa

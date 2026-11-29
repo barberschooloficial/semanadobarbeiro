@@ -6,7 +6,7 @@ const { readJson, send, handler, fail, SITE_URL, APP_URL } = require('./_lib/htt
 const { cpfValido } = require('./_lib/valida');
 const asaas = require('./_lib/asaas');
 const manychat = require('./_lib/manychat');
-const { comTimeout, agora } = require('./_lib/util');
+const { comTimeout, agora, youtubeId } = require('./_lib/util');
 const { precoCert, publico } = require('./_lib/cert-preco');
 const { marcarPago, expirarSePreciso } = require('./_lib/cert-conferir');
 
@@ -26,16 +26,34 @@ const ymdBR = (ms) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
 module.exports = handler(['GET', 'POST'], async (req, res) => {
   const cfg = await config();
   if (req.method === 'GET') {
-    const t = new URL(req.url, 'http://x').searchParams.get('t');
+    const u = new URL(req.url, 'http://x');
+    const t = u.searchParams.get('t');
     let l = await leadByToken(t);
     if (!l) throw fail(401, 'Cadastro não encontrado.');
     l = await expirarSePreciso(l, cfg);
+    if (u.searchParams.get('pdf') === '1') {
+      if (l.cert_status !== 'pago') throw fail(403, 'Certificado ainda não pago.');
+      const [aulas, prog] = await Promise.all([
+        db.select('sdb_aulas', 'ativo=eq.true&select=id,ordem,dia,titulo,duracao_min&order=ordem.asc'),
+        db.select('sdb_progresso', `lead_id=eq.${l.id}&select=aula_id`),
+      ]);
+      const vistas = new Set(prog.map(p => p.aula_id));
+      if (!aulas.length || aulas.some(a => !vistas.has(a.id))) throw fail(403, 'Conclua todas as aulas para baixar o certificado.');
+      const { gerarCertificadoPdf } = require('./_lib/cert-pdf');
+      const pdf = await gerarCertificadoPdf({ nome: l.nome, turmaInicio: l.turma_inicio, aulas });
+      const slug = String(l.nome || 'aluno').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'aluno';
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="certificado-${slug}.pdf"`);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.end(pdf);
+    }
     // Pendente: confere no Asaas (o webhook pode atrasar ou não estar configurado)
     if (l.cert_status === 'pendente' && l.cert_payment_id && podeConsultar(l.cert_payment_id)) {
       const s = await comTimeout(asaas.situacao(l.cert_payment_id), 6000).catch(() => null);
       if (s?.pago) { await marcarPago(l, s.status, cfg, s.forma); return send(res, 200, { status: 'pago' }); }
     }
-    return send(res, 200, { status: l.cert_status || null, forma: l.cert_forma || null, expira: l.cert_expira_em || null, preco: publico(await precoCert(l, cfg)) });
+    return send(res, 200, { status: l.cert_status || null, forma: l.cert_forma || null, expira: l.cert_expira_em || null, preco: publico(await precoCert(l, cfg)), vsl_youtube_id: youtubeId(cfg.vsl_obrigado_url) });
   }
 
   const b = await readJson(req);

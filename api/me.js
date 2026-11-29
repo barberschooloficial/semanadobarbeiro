@@ -2,10 +2,11 @@
 const { db, config, leadByToken } = require('./_lib/db');
 const { send, bearer, handler, fail } = require('./_lib/http');
 const { primeiroNome } = require('./_lib/valida');
-const { agora: relogio } = require('./_lib/util');
+const { agora: relogio, youtubeId, sincronizarDuracoesAulas } = require('./_lib/util');
 const { premio } = require('./_lib/premios');
 const { turmaDo, janela, textoLives } = require('./_lib/turma');
 const { precoCert, abrirUltima, publico } = require('./_lib/cert-preco');
+const { localDe } = require('./_lib/regiao');
 
 module.exports = handler(['GET'], async (req, res) => {
   const lead = await leadByToken(bearer(req));
@@ -13,18 +14,27 @@ module.exports = handler(['GET'], async (req, res) => {
   // Link da última chance (mandado pela Bia): abrir começa a contar os 10 min do preço promocional
   if (new URL(req.url, 'http://x').searchParams.get('oferta') === '1' && lead.cert_status !== 'pago') await abrirUltima(lead).catch(() => {});
 
-  const [cfg, aulas, prog, giros] = await Promise.all([
+  const [cfg, aulasRaw, prog, giros, dmBv, grupoTrilha] = await Promise.all([
     config(),
     db.select('sdb_aulas', 'ativo=eq.true&select=id,ordem,dia,titulo,descricao,youtube_id,duracao_min,libera_em&order=ordem.asc'),
     db.select('sdb_progresso', `lead_id=eq.${lead.id}&select=aula_id`),
     db.select('sdb_roleta', `lead_id=eq.${lead.id}&select=dia,premio,fatia&order=dia.asc`),
+    db.one('sdb_wa_dm', `select=id&tipo=eq.bv&lead_id=eq.${lead.id}`).catch(() => null),
+    db.one('sdb_trilha', `select=id&tipo=eq.grupo_clique&lead_id=eq.${lead.id}`).catch(() => null),
   ]);
+  const aulas = await sincronizarDuracoesAulas(db, cfg, aulasRaw).catch(() => aulasRaw);
   const roleta = Object.fromEntries(giros.map(g => [g.dia, { fatia: g.fatia, premio: premio(g.premio, cfg) }]));
   const agora = relogio();
   const j = janela(turmaDo(lead, cfg), cfg);
   const expirou = agora > j.fim;
   const comprou = lead.curso_status === 'pago';
   const vistas = new Set(prog.map(p => p.aula_id));
+  // Etapas antes da 1ª aula: (1) estado e cidade, na primeira entrada no app;
+  // (2) vídeo de explicação, se estiver ligado no painel, antes de assistir à primeira aula.
+  const introYt = youtubeId(cfg.video_boas_vindas_url);
+  const introObrigatorio = !!introYt && cfg.video_boas_vindas_obrigatorio !== '0';
+  const etapa = (!lead.uf || !lead.cidade) ? 'local'
+    : (introObrigatorio && !lead.intro_vista_em && !vistas.size && !comprou) ? 'intro' : null;
 
   const lista = aulas.map(a => {
     const libera = j.libera(a.dia);
@@ -32,15 +42,16 @@ module.exports = handler(['GET'], async (req, res) => {
     return {
       id: a.id, ordem: a.ordem, dia: a.dia, titulo: a.titulo, descricao: a.descricao,
       duracao_min: a.duracao_min, libera_em: new Date(libera).toISOString(), liberada,
-      youtube_id: liberada ? a.youtube_id : null,   // vídeo bloqueado nunca sai do servidor
+      youtube_id: liberada && !etapa ? a.youtube_id : null,   // vídeo bloqueado (ou etapa pendente) nunca sai do servidor
       assistida: vistas.has(a.id),
     };
   });
 
   const abre = j.ofertaAbre, fecha = j.fim;
   const proximaLive = j.lives.find(l => l.fim > agora);
-  // A oferta aparece no 5º dia, depois que a pessoa gira a roleta do módulo 5
-  const ofertaAberta = agora >= abre && agora <= fecha && !!roleta[5];
+  // A oferta abre para a turma inteira no 5º dia (antes dependia de girar a roleta do módulo 5:
+  // quem não chegava ao módulo 5 nunca via a oferta, nem vindo pelo e-mail da oferta)
+  const ofertaAberta = agora >= abre && agora <= fecha;
   const sck = `sdb_${lead.id}`;
   const checkout = (() => {
     try {
@@ -61,7 +72,8 @@ module.exports = handler(['GET'], async (req, res) => {
   await db.update('sdb_leads', `id=eq.${lead.id}`, { last_seen_at: new Date().toISOString() }).catch(() => {});
 
   send(res, 200, {
-    aluno: { nome: lead.nome, primeiro_nome: primeiroNome(lead.nome), perfil: lead.perfil, quiz_ok: !!lead.quiz_at },
+    aluno: { nome: lead.nome, primeiro_nome: primeiroNome(lead.nome), perfil: lead.perfil, quiz_ok: !!lead.quiz_at, uf: lead.uf || null, cidade: lead.cidade || null, uf_sugerida: localDe(lead.whatsapp).uf || null },
+    etapa, // 'local' | 'intro' | null: o que falta antes de liberar os vídeos das aulas
     aulas: lista,
     roleta,
     progresso: { total, assistidas },
@@ -69,8 +81,9 @@ module.exports = handler(['GET'], async (req, res) => {
     agora: new Date(agora).toISOString(),
     oferta: {
       abre_em: new Date(abre).toISOString(), fecha_em: new Date(fecha).toISOString(),
-      aberta: ofertaAberta, preco_de: cfg.curso_preco_de, preco_por: cfg.curso_preco_por,
+      aberta: ofertaAberta, prorrogada: !!j.prorrogada, preco_de: cfg.curso_preco_de, preco_por: cfg.curso_preco_por,
       parcelas: cfg.curso_parcelas, checkout: ofertaAberta ? checkout : null,
+      desconto_url: agora >= abre && agora <= fecha ? checkout : null,
     },
     certificado: {
       status: lead.cert_status, ...(() => { const p = precoPub; return { preco: p.valor, preco_cheio: p.cheio, promo: p.promo, promo_fase: p.fase, promo_ate: p.ate }; })(), expira: lead.cert_status === 'pendente' ? lead.cert_expira_em || null : null,
@@ -85,5 +98,9 @@ module.exports = handler(['GET'], async (req, res) => {
       proxima: proximaLive ? { inicio: new Date(proximaLive.inicio).toISOString(), fim: new Date(proximaLive.fim).toISOString(), ao_vivo: agora >= proximaLive.inicio } : null,
     },
     grupo_whatsapp_url: cfg.grupo_whatsapp_url || null,
+    entrou_grupo: !!(dmBv || grupoTrilha),
+    boas_vindas_youtube_id: introYt,
+    boas_vindas_obrigatorio: introObrigatorio && !lead.intro_vista_em && !vistas.size && !comprou,
+    app_v: '20261129a',
   });
 });
