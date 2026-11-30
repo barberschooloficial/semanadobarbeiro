@@ -109,6 +109,10 @@
       "destination": "/site/certificado.html"
     },
     {
+      "source": "/checkout",
+      "destination": "/site/checkout.html"
+    },
+    {
       "source": "/obrigado",
       "destination": "/site/obrigado.html"
     },
