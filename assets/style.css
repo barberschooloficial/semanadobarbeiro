@@ -646,3 +646,21 @@ footer { border-top: 1px solid #2c251d; }
 .cert-bf-box .countdown div { background: rgba(255,255,255,.07); border-color: rgba(232,217,184,.32); min-width: 54px; padding: 7px 8px; }
 .cert-bf-box .countdown b { color: #fff; font-size: 1.55rem; }
 .cert-bf-box .countdown span { color: var(--bronze-claro); }
+
+/* ===== Grupo de avisos dentro do módulo trancado ===== */
+.grupo-destaque { margin: 16px auto 4px; max-width: 420px; padding: 16px; border-radius: 12px; background: #fff; border: 1.5px solid #25a55d; text-align: center; }
+.grupo-destaque b { display: block; font-size: 1rem; }
+.grupo-destaque p { margin: 6px 0 12px; color: var(--tinta-2); }
+.grupo-destaque .btn { width: 100%; }
+.grupo-destaque.forte { background: #eefaf2; border-width: 2px; box-shadow: 0 14px 30px -20px rgba(19,92,51,.8); }
+.grupo-destaque.forte b { font-size: 1.12rem; }
+
+/* ===== Tela só do Pix ===== */
+.pix-tela { position: fixed; inset: 0; z-index: 80; background: var(--papel, #f6f1e7); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 16px 32px; }
+.pix-tela[hidden] { display: none; }
+.pix-tela-in { max-width: 440px; margin: 0 auto; text-align: center; }
+.pix-tela-tit { margin: 4px 0 6px; font-size: 1.6rem; }
+.pix-tela .pix { margin-top: 14px; }
+.pix-tela-voltar { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--muted); font: 600 .9rem var(--f-texto); text-decoration: underline; cursor: pointer; padding: 6px; }
+body.com-pix-tela { overflow: hidden; }
+body.com-pix-tela .cookie-bar { display: none; }

@@ -47,7 +47,7 @@
       estado = await api(querOferta ? 'me?oferta=1' : 'me', { token: T }); // ?oferta=1: link da última chance (Bia)
       querOferta = false;
       desvio = Date.parse(estado.agora) - Date.now();
-      if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261129a') {
+      if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261129b') {
         const rk = 'sdb_v_' + estado.app_v;
         if (!sessionStorage.getItem(rk)) { sessionStorage.setItem(rk, '1'); location.reload(); return; }
       }
@@ -89,6 +89,17 @@
     btn.textContent = aoVivo ? 'Ir para live' : 'Ir para o Instagram ↗';
   }
 
+  const grupoKey = 'sdb_grupo_entrou_' + (T ? T.slice(0, 12) : '1');
+  const entrouGrupo = (s) => !!(s.entrou_grupo || store.get(grupoKey));
+  // Convite para o grupo de avisos dentro do módulo trancado (no 1º dia, antes de liberar, vem em destaque)
+  function grupoTrancado(s, nadaLiberado) {
+    if (!s.grupo_whatsapp_url || (!nadaLiberado && entrouGrupo(s))) return '';
+    return `<div class="grupo-destaque${nadaLiberado ? ' forte' : ''}">
+      <b>${nadaLiberado ? 'Enquanto as aulas não liberam, entre no grupo de avisos' : 'Receba o aviso quando este módulo abrir'}</b>
+      <p class="small">É por lá que chega o aviso de cada módulo, o link das lives com o professor Cris Aita e os recados da turma.</p>
+      <a class="btn wa-grupo pulsa-cta" id="grupoTrancadoLink" href="${esc(s.grupo_whatsapp_url)}" target="_blank" rel="noopener" data-track="grupo_clique" data-track-detalhe="modulo trancado">Entrar no grupo do WhatsApp</a></div>`;
+  }
+
   function render() {
     const s = estado;
     $('ola').innerHTML = `<div class="ola-nome"><span>Olá,</span><b>${esc(s.aluno.primeiro_nome)}</b></div><button class="sair-btn" id="btnSair" type="button" aria-label="Sair da conta">Sair</button>`;
@@ -98,8 +109,7 @@
     $('liveHora').textContent = (s.live.horario || 'segunda e sexta, das 19h às 20h').replace(/^./, c => c.toUpperCase());
     renderLive(s);
 
-    const grupoKey = 'sdb_grupo_entrou_' + (T ? T.slice(0, 12) : '1');
-    const jaEntrouGrupo = !!(s.entrou_grupo || store.get(grupoKey));
+    const jaEntrouGrupo = entrouGrupo(s);
     if (s.grupo_whatsapp_url && !jaEntrouGrupo) {
       $('grupoBox').hidden = false;
       $('grupoLink').href = s.grupo_whatsapp_url;
@@ -296,9 +306,12 @@
     if (!m.liberado) {
       renderPlayer(null);
       $('roletaChamada').innerHTML = '';
+      const nadaLiberado = !liberados.length;
       $('modAulas').innerHTML = `<div class="trancado-box"><div class="cadeado">🔒</div><b>Este módulo abre ${esc(quando(m.abre))}</b>
-        <p class="small muted" style="margin:6px 0 0">Você recebe o aviso no WhatsApp assim que ele for liberado.</p>
+        ${grupoTrancado(s, nadaLiberado)}
         <ul>${m.aulas.map(a => `<li>Aula ${a.ordem} · ${esc(a.titulo)}</li>`).join('')}</ul></div>`;
+      const gl = $('grupoTrancadoLink');
+      if (gl) gl.addEventListener('click', () => { store.set(grupoKey, '1'); if (!nadaLiberado) setTimeout(() => renderModulos(estado), 300); });
       return;
     }
     // Depois de concluir as 2 aulas do módulo: mostra o convite pulsante e abre o pop-up animado da roleta
@@ -849,9 +862,12 @@
     };
     pinta(); tempoTimer = setInterval(pinta, 1000);
   }
+  // Tela só do Pix: fecha o pop-up do CPF e cobre o app até a pessoa pagar ou voltar
+  const abrirTelaPix = () => { $('mCpf').classList.remove('on'); $('pixTela').hidden = false; document.body.classList.add('com-pix-tela'); $('pixTela').scrollTop = 0; };
+  const fecharTelaPix = () => { $('pixTela').hidden = true; document.body.classList.remove('com-pix-tela'); };
   function mostrarPix(r) {
     $('cpfForm').hidden = true; $('pixBox').hidden = false;
-    $('cpfTexto').textContent = 'Abra o app do seu banco e pague com Pix. Assim que o pagamento cair, o certificado fica marcado como pago aqui.';
+    abrirTelaPix();
     $('pixValor').textContent = `Pague ${brl(estado?.certificado?.preco || 19.7)} pelo app do seu banco`;
     $('pixQr').src = 'data:image/png;base64,' + r.pix.qr;
     $('pixCopia').textContent = r.pix.copia;
@@ -872,12 +888,22 @@
     pararPix();
     let conferindo = false;
     const conferir = async () => {
-      if (conferindo || !pixTimer) return; conferindo = true;
+      if (conferindo || !pixTimer) return false; conferindo = true;
       try {
         const s = await api('certificado?t=' + T);
-        if (s.status === 'pago') { pararPix(); document.removeEventListener('visibilitychange', aoVoltar); $('mCpf').classList.remove('on'); toast('Pagamento recebido! Certificado pago ✓', 6000); carregar(); }
+        if (s.status === 'pago') { pararPix(); document.removeEventListener('visibilitychange', aoVoltar); $('mCpf').classList.remove('on'); fecharTelaPix(); toast('Pagamento recebido! Certificado pago ✓', 6000); carregar(); return true; }
       } catch {} finally { conferindo = false; }
+      return false;
     };
+    // "Já paguei": confere na hora; se ainda não caiu, volta para as aulas e segue conferindo por trás
+    $('pixPaguei').disabled = false; $('pixPaguei').textContent = 'Já paguei, voltar para as aulas';
+    $('pixPaguei').onclick = async () => {
+      const b = $('pixPaguei'); b.disabled = true; b.textContent = 'Conferindo o pagamento...';
+      const ok = await conferir();
+      b.disabled = false; b.textContent = 'Já paguei, voltar para as aulas';
+      if (!ok) { fecharTelaPix(); toast('Ainda não recebemos a confirmação do banco. Assim que cair, o certificado fica marcado como pago aqui.', 7000); }
+    };
+    $('pixVoltar').onclick = () => fecharTelaPix();
     // volta do app do banco: confere na hora, sem esperar o próximo ciclo
     const aoVoltar = () => { if (!document.hidden) conferir(); };
     document.addEventListener('visibilitychange', aoVoltar);
