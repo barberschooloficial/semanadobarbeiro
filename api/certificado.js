@@ -22,6 +22,16 @@ function podeConsultar(id) {
 }
 
 const ymdBR = (ms) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
+const dig = (v) => String(v ?? '').replace(/\D/g, '');
+// Número de cartão válido pelo algoritmo de Luhn (evita mandar ao Asaas um número digitado errado)
+function luhn(n) {
+  if (!/^\d{13,19}$/.test(n)) return false;
+  let soma = 0;
+  for (let i = 0; i < n.length; i++) { let d = Number(n[n.length - 1 - i]); if (i % 2) { d *= 2; if (d > 9) d -= 9; } soma += d; }
+  return soma % 10 === 0;
+}
+const ipDe = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || '';
+const mascaraWhats = (w) => { const d = dig(w).replace(/^55/, ''); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : d; };
 
 module.exports = handler(['GET', 'POST'], async (req, res) => {
   const cfg = await config();
@@ -53,7 +63,8 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
       const s = await comTimeout(asaas.situacao(l.cert_payment_id), 6000).catch(() => null);
       if (s?.pago) { await marcarPago(l, s.status, cfg, s.forma); return send(res, 200, { status: 'pago' }); }
     }
-    return send(res, 200, { status: l.cert_status || null, forma: l.cert_forma || null, expira: l.cert_expira_em || null, preco: publico(await precoCert(l, cfg)), vsl_youtube_id: youtubeId(cfg.vsl_obrigado_url) });
+    return send(res, 200, { status: l.cert_status || null, forma: l.cert_forma || null, expira: l.cert_expira_em || null, preco: publico(await precoCert(l, cfg)), vsl_youtube_id: youtubeId(cfg.vsl_obrigado_url),
+      cliente: { nome: l.nome || '', email: l.email || '', whatsapp: mascaraWhats(l.whatsapp), tem_cpf: !!l.cpf } });
   }
 
   const b = await readJson(req);
@@ -63,6 +74,60 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
   lead = await expirarSePreciso(lead, cfg);
   if (lead.cert_status === 'pago') return send(res, 200, { ok: true, pago: true });
   const p = await precoCert(lead, cfg);
+
+  // ===== Cartão digitado no checkout do site (transparente, padrão do Lead Milionário) =====
+  // O cartão vai direto na criação da cobrança no Asaas e não é gravado nem registrado em log.
+  if (b.forma === 'cartao' && b.cartao && typeof b.cartao === 'object') {
+    const erro = (campo, msg) => send(res, 422, { erro: msg, campo });
+    const cpf = cpfValido(b.cpf || lead.cpf);
+    if (!cpf) return erro('cpf', 'CPF inválido. Confira os 11 dígitos.');
+    const c = b.cartao, en = b.endereco && typeof b.endereco === 'object' ? b.endereco : {};
+    const numero = dig(c.numero), cvv = dig(c.cvv), val = dig(c.validade), cep = dig(en.cep);
+    const nomeCartao = String(c.nome || '').replace(/[^\p{L}\s'.-]/gu, '').trim().toUpperCase().slice(0, 60);
+    const numEnd = String(en.numero || '').trim().slice(0, 10);
+    if (!luhn(numero)) return erro('numero', 'Número do cartão inválido.');
+    if (nomeCartao.split(/\s+/).length < 2) return erro('nome_cartao', 'Escreva o nome como está no cartão.');
+    if (val.length !== 4 && val.length !== 6) return erro('validade', 'Validade no formato MM/AA.');
+    const mes = val.slice(0, 2), ano = val.length === 4 ? '20' + val.slice(2) : val.slice(2);
+    const hoje = new Date(agora() - 3 * 3600e3);
+    if (Number(mes) < 1 || Number(mes) > 12) return erro('validade', 'Mês da validade inválido.');
+    if (Number(ano) < hoje.getUTCFullYear() || (Number(ano) === hoje.getUTCFullYear() && Number(mes) < hoje.getUTCMonth() + 1)) return erro('validade', 'Este cartão está vencido.');
+    if (cvv.length < 3 || cvv.length > 4) return erro('cvv', 'Código de segurança inválido.');
+    if (cep.length !== 8) return erro('cep', 'CEP com 8 dígitos.');
+    if (!numEnd) return erro('numero_end', 'Número do endereço da fatura.');
+    // Trava: no máximo 5 tentativas de cartão por cadastro por hora (barra teste de cartões roubados)
+    const desde = new Date(agora() - 3600e3).toISOString();
+    const tentativas = await db.select('sdb_eventos', `select=id&tipo=eq.cert_cartao_tentativa&lead_id=eq.${lead.id}&created_at=gte.${encodeURIComponent(desde)}&limit=6`).catch(() => []);
+    if (tentativas.length >= 5) return send(res, 429, { erro: 'Muitas tentativas no cartão. Pague pelo Pix ou tente de novo em 1 hora.' });
+    await logEvento('cert_cartao_tentativa', { lead_id: lead.id, payload: { final: numero.slice(-4) } }).catch(() => {});
+
+    // Já existe uma cobrança em aberto (Pix): se ela foi paga nesse meio tempo, não cobra o cartão
+    if (lead.cert_status === 'pendente' && lead.cert_payment_id) {
+      const s = await comTimeout(asaas.situacao(lead.cert_payment_id), 6000).catch(() => null);
+      if (s?.pago) { await marcarPago(lead, s.status, cfg, s.forma); return send(res, 200, { ok: true, pago: true }); }
+    }
+    const r = await asaas.cartao({
+      lead, cpf, valor: p.valor, referencia: `cert:${lead.id}`, ip: ipDe(req),
+      descricao: `Certificado de Participação — Semana do Barbeiro (Barber School)${p.promo ? ` · promocional de R$ ${p.cheio.toFixed(2).replace('.', ',')} por R$ ${p.valor.toFixed(2).replace('.', ',')}` : ''}`,
+      cartao: { nome: nomeCartao, numero, mes, ano, cvv },
+      titular: { nome: lead.nome, email: lead.email, cep, numero: numEnd, telefone: dig(lead.whatsapp).replace(/^55/, '') },
+    });
+    if (!r.ok) {
+      await logEvento('cert_cartao_recusado', { lead_id: lead.id, payload: { erro: String(r.erro).slice(0, 160) } }).catch(() => {});
+      return send(res, 402, { erro: r.erro, recusado: true });
+    }
+    // a cobrança Pix antiga sai do caminho (o cartão já foi aceito numa cobrança nova)
+    if (lead.cert_status === 'pendente' && lead.cert_payment_id && lead.cert_payment_id !== r.id) {
+      await asaas.cancelar(lead.cert_payment_id).catch(e => console.error('cert cancelar pix', e.message));
+    }
+    const upd = { cpf, cert_status: 'pendente', cert_payment_id: r.id, cert_invoice_url: r.invoiceUrl, cert_valor: p.valor, cert_expira_em: null, cert_criado_em: new Date().toISOString(), cert_forma: 'CREDIT_CARD' };
+    await db.update('sdb_leads', `id=eq.${lead.id}`, upd);
+    await logEvento('cert_cobranca', { lead_id: lead.id, payload: { payment: r.id, valor: p.valor, fase: p.fase, forma: 'CREDIT_CARD', status: r.status } });
+    if (r.pago) { await marcarPago({ ...lead, ...upd }, r.status, cfg, 'CREDIT_CARD'); return send(res, 200, { ok: true, pago: true }); }
+    // aprovado mas em análise: a página consulta até confirmar
+    await comTimeout(manychat.sync(lead, { tags: ['sdb_cert_pendente'], campos: { cert_link: r.invoiceUrl || '' } }), 4000);
+    return send(res, 200, { ok: true, pago: false, analise: true, preco: publico(p) });
+  }
 
   // Formas aceitas no certificado: Pix (padrão, QR na própria página) ou cartão. Boleto não.
   const forma = b.forma === 'cartao' ? 'CREDIT_CARD' : 'PIX';
