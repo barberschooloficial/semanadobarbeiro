@@ -95,9 +95,35 @@ async function trocarForma(paymentId, forma) {
   return { invoiceUrl: n.invoiceUrl || p.invoiceUrl, forma: n.billingType || forma };
 }
 
+// Cartão direto pela API (checkout transparente, mesmo padrão do Lead Milionário):
+// o cartão vai na própria criação da cobrança e não é guardado em lugar nenhum.
+// Recusa ou erro de dados vêm como 400 do Asaas: devolve { ok:false, erro, recusado } em vez de lançar.
+async function cartao({ lead, cpf, valor, descricao, referencia, cartao: c, titular, ip }) {
+  const customer = await garanteCliente(lead, cpf);
+  try {
+    const p = await asaas('/payments', {
+      method: 'POST',
+      body: {
+        customer, billingType: 'CREDIT_CARD', value: Number(valor), dueDate: hojeMais(0),
+        description: descricao, externalReference: referencia,
+        creditCard: { holderName: c.nome, number: c.numero, expiryMonth: c.mes, expiryYear: c.ano, ccv: c.cvv },
+        creditCardHolderInfo: {
+          name: titular.nome, email: titular.email, cpfCnpj: cpf, postalCode: titular.cep,
+          addressNumber: titular.numero, mobilePhone: titular.telefone, phone: titular.telefone,
+        },
+        remoteIp: ip || undefined,
+      },
+    });
+    const s = String(p?.status || '');
+    return { ok: true, id: p.id, status: s, pago: ['CONFIRMED', 'RECEIVED'].includes(s), invoiceUrl: p.invoiceUrl || null };
+  } catch (e) {
+    return { ok: false, erro: e.publicMessage || 'O cartão não foi aprovado.', recusado: e.httpStatus === 400 };
+  }
+}
+
 // Exclui uma cobrança ainda não paga (preço promocional que venceu). Não é estorno: não mexe em dinheiro recebido.
 async function cancelar(paymentId) {
   return asaas(`/payments/${encodeURIComponent(paymentId)}`, { method: 'DELETE' });
 }
 
-module.exports = { pix, cobranca, assinatura, situacao, cancelar, trocarForma };
+module.exports = { pix, cobranca, cartao, assinatura, situacao, cancelar, trocarForma };
