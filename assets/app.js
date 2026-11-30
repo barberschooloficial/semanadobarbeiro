@@ -22,7 +22,23 @@
     } catch (err) { $('lErro').textContent = err.message; }
   });
 
-  function mostrarLogin() { $('main').hidden = true; $('login').hidden = false; }
+  function mostrarLogin() { $('main').hidden = true; $('appFooter').hidden = true; $('login').hidden = false; }
+
+  function sair() {
+    store.del('sdb_token');
+    T = null; estado = null; modSel = null; aulaSel = null; playerChave = null;
+    window.__roletaAutoDia = null; window.__bvMostrado = false;
+    pararContagem('topo'); pararContagem('oferta'); pararContagem('cert'); pararPix();
+    if ($('mBv').classList.contains('on')) fecharBv();
+    if ($('mRoleta').classList.contains('on')) fecharRoletaPop();
+    $('mCpf').classList.remove('on');
+    $('player').innerHTML = ''; $('modAulas').innerHTML = '';
+    $('lw').value = ''; $('le').value = ''; $('lErro').textContent = '';
+    if (!sdb.DEMO && location.search) history.replaceState(null, '', location.pathname);
+    mostrarLogin();
+    toast('Você saiu da sua conta.');
+  }
+  if ($('btnSairRodape')) $('btnSairRodape').onclick = (e) => { e.preventDefault(); sair(); };
 
   // ---------- Carregar estado ----------
   async function carregar() {
@@ -31,11 +47,15 @@
       estado = await api(querOferta ? 'me?oferta=1' : 'me', { token: T }); // ?oferta=1: link da última chance (Bia)
       querOferta = false;
       desvio = Date.parse(estado.agora) - Date.now();
+      if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261129a') {
+        const rk = 'sdb_v_' + estado.app_v;
+        if (!sessionStorage.getItem(rk)) { sessionStorage.setItem(rk, '1'); location.reload(); return; }
+      }
     } catch (err) {
       if (err.status === 401) { store.del('sdb_token'); T = null; return mostrarLogin(); }
       toast(err.message); return;
     }
-    $('login').hidden = true; $('main').hidden = false;
+    $('login').hidden = true; $('main').hidden = false; $('appFooter').hidden = false;
     render();
   }
 
@@ -54,17 +74,39 @@
   aplicarMini(store.get('sdb_painel_mini') === '1');
   $('btnMini').onclick = () => { const mini = !$('painel').classList.contains('mini'); store.set('sdb_painel_mini', mini ? '1' : '0'); aplicarMini(mini); };
 
+  function renderLive(s) {
+    const lp = s?.live?.proxima;
+    const t = agora();
+    const aoVivo = !!(lp && (t >= Date.parse(lp.inicio) && t < Date.parse(lp.fim)));
+    const card = $('liveCard'), btn = $('liveLink');
+    if (card) card.classList.toggle('ao-vivo', aoVivo);
+    $('liveProx').innerHTML = lp
+      ? (aoVivo ? '<span class="live-badge"><i class="live-dot"></i> Ao vivo agora</span>' : `Próxima: <b>${esc(quando(lp.inicio))}</b>`)
+      : '';
+    btn.href = s?.live?.url || `https://www.instagram.com/${C.INSTAGRAM}/`;
+    btn.dataset.track = 'live_clique';
+    btn.className = aoVivo ? 'btn live-agora pulsa-cta' : 'btn';
+    btn.textContent = aoVivo ? 'Ir para live' : 'Ir para o Instagram ↗';
+  }
+
   function render() {
     const s = estado;
-    $('ola').innerHTML = `Olá,<b>${esc(s.aluno.primeiro_nome)}</b>`;
+    $('ola').innerHTML = `<div class="ola-nome"><span>Olá,</span><b>${esc(s.aluno.primeiro_nome)}</b></div><button class="sair-btn" id="btnSair" type="button" aria-label="Sair da conta">Sair</button>`;
+    $('btnSair').onclick = sair;
     $('progTxt').textContent = `${s.progresso.assistidas} de ${s.progresso.total} aulas`;
     $('progBar').style.width = `${s.progresso.total ? (s.progresso.assistidas / s.progresso.total) * 100 : 0}%`;
     $('liveHora').textContent = (s.live.horario || 'segunda e sexta, das 19h às 20h').replace(/^./, c => c.toUpperCase());
-    const lp = s.live.proxima;
-    $('liveProx').innerHTML = lp ? (lp.ao_vivo ? '<b style="color:var(--vermelho)">● Ao vivo agora</b>' : `Próxima: <b>${esc(quando(lp.inicio))}</b>`) : '';
-    $('liveLink').href = s.live.url || `https://www.instagram.com/${C.INSTAGRAM}/`;
-    $('liveLink').dataset.track = 'live_clique';
-    if (s.grupo_whatsapp_url) { $('grupoBox').hidden = false; $('grupoLink').href = s.grupo_whatsapp_url; }
+    renderLive(s);
+
+    const grupoKey = 'sdb_grupo_entrou_' + (T ? T.slice(0, 12) : '1');
+    const jaEntrouGrupo = !!(s.entrou_grupo || store.get(grupoKey));
+    if (s.grupo_whatsapp_url && !jaEntrouGrupo) {
+      $('grupoBox').hidden = false;
+      $('grupoLink').href = s.grupo_whatsapp_url;
+      $('grupoLink').onclick = () => { store.set(grupoKey, '1'); setTimeout(() => { $('grupoBox').hidden = true; }, 300); };
+    } else {
+      $('grupoBox').hidden = true;
+    }
 
     renderModulos(s);
     renderProxima(s);
@@ -73,6 +115,139 @@
     renderCert(s);
     renderBarberhub(s);
     renderPremios(s);
+    renderBoasVindas(s);
+    if (s.etapa === 'local' && !posHotmart) abrirLocal(s);
+  }
+
+  // ---------- Vídeo de boas-vindas (obrigatório antes da 1ª aula, se ligado no painel) ----------
+  let bvChave = null, bvPlayer = null, bvTimer = null, bvLiberado = false;
+  function carregarYT() {
+    if (window.YT && window.YT.Player) return Promise.resolve(true);
+    if (window.__ytPromessa) return window.__ytPromessa;
+    window.__ytPromessa = new Promise((ok) => {
+      const antes = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (antes) try { antes(); } catch {} ok(true); };
+      const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = () => ok(false);
+      document.head.appendChild(sc);
+      setTimeout(() => ok(!!(window.YT && window.YT.Player)), 8000);
+    });
+    return window.__ytPromessa;
+  }
+  function bvBotao(obrig) {
+    const btn = $('bvFecharBtn');
+    btn.disabled = obrig && !bvLiberado;
+    btn.textContent = obrig && !bvLiberado ? 'Assista até o fim para liberar' : 'Ir para as aulas';
+    $('bvAviso').textContent = obrig && !bvLiberado ? 'Este vídeo libera a sua primeira aula.' : 'Assista a este vídeo rápido antes de começar.';
+  }
+  async function liberarIntro() {
+    if (bvLiberado) return;
+    bvLiberado = true; bvBotao(true);
+    sdb.track('boas_vindas_fim');
+    try { await api('progresso', { method: 'POST', token: T, body: { acao: 'intro' } }); } catch {}
+    toast('Pronto! Sua primeira aula está liberada.');
+  }
+  async function abrirBv(ytId, obrig = false) {
+    if (!ytId) return;
+    bvLiberado = false; bvBotao(obrig);
+    $('mBv').classList.add('on');
+    sdb.track('boas_vindas_video', obrig ? 'obrigatorio' : '');
+    clearInterval(bvTimer);
+    const iframeSimples = () => { $('bvVideo').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0&modestbranding=1&playsinline=1" title="Boas-vindas — Semana do Barbeiro" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`; };
+    if (!obrig) { iframeSimples(); return; }
+    // Obrigatório: precisa do player do YouTube para saber quando o vídeo termina
+    $('bvVideo').innerHTML = '<div id="bvPlayer"></div>';
+    const ok = await carregarYT();
+    if (!ok || !$('bvPlayer')) { // YouTube bloqueado: mostra o vídeo e libera depois de 90 s
+      iframeSimples(); bvTimer = setTimeout(liberarIntro, 90000); return;
+    }
+    bvPlayer = new YT.Player('bvPlayer', {
+      videoId: ytId, host: 'https://www.youtube-nocookie.com',
+      playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+      events: { onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) liberarIntro(); } },
+    });
+    // Também libera quem chegou a 95% (alguns celulares não avisam o fim)
+    bvTimer = setInterval(() => {
+      try { const d = bvPlayer.getDuration(), t = bvPlayer.getCurrentTime(); if (d > 0 && t / d >= 0.95) { clearInterval(bvTimer); liberarIntro(); } } catch {}
+    }, 2000);
+  }
+  function fecharBv() {
+    const eraObrig = estado?.boas_vindas_obrigatorio;
+    $('mBv').classList.remove('on');
+    clearInterval(bvTimer); clearTimeout(bvTimer);
+    try { bvPlayer?.destroy?.(); } catch {}
+    bvPlayer = null;
+    $('bvVideo').innerHTML = '';
+    if (bvChave) store.set(bvChave, '1');
+    if (eraObrig && bvLiberado) carregar(); // recarrega: os vídeos das aulas passam a vir do servidor
+  }
+  $('bvFechar').onclick = fecharBv;
+  $('bvFecharBtn').onclick = () => { if (!$('bvFecharBtn').disabled) fecharBv(); };
+  $('mBv').onclick = (e) => { if (e.target === $('mBv')) fecharBv(); };
+  function renderBoasVindas(s) {
+    const ytId = s.boas_vindas_youtube_id;
+    if (!ytId) { $('bvReverWrap').hidden = true; return; }
+    bvChave = 'sdb_bv_visto_' + (T ? T.slice(0, 12) : '1');
+    $('bvReverWrap').hidden = false;
+    $('btnBvRever').onclick = (e) => { e.preventDefault(); abrirBv(ytId, !!s.boas_vindas_obrigatorio); };
+    if (s.etapa === 'local') return; // primeiro o estado e a cidade
+    if (s.etapa === 'intro' && !window.__bvMostrado && !posHotmart) { window.__bvMostrado = true; abrirBv(ytId, true); return; }
+    if (!store.get(bvChave) && !window.__bvMostrado && !posHotmart) {
+      window.__bvMostrado = true;
+      abrirBv(ytId);
+    }
+  }
+
+  // ---------- Estado e cidade (primeira entrada no app) ----------
+  const UFS = [['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],['SE','Sergipe'],['TO','Tocantins']];
+  const cidadesCache = {};
+  async function carregarCidades(uf) {
+    const inp = $('localCidade');
+    inp.disabled = !uf; inp.placeholder = uf ? 'Digite a sua cidade' : 'Escolha o estado primeiro';
+    $('localCidades').innerHTML = '';
+    if (!uf) return;
+    try {
+      if (!cidadesCache[uf]) {
+        const r = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`);
+        cidadesCache[uf] = r.ok ? (await r.json()).map(c => c.nome) : [];
+      }
+      $('localCidades').innerHTML = cidadesCache[uf].map(n => `<option value="${esc(n)}">`).join('');
+    } catch { /* sem a lista do IBGE a pessoa digita a cidade */ }
+  }
+  function abrirLocal(s) {
+    if ($('mLocal').classList.contains('on')) return;
+    const sel = $('localUf');
+    if (sel.options.length < 2) sel.insertAdjacentHTML('beforeend', UFS.map(([v, n]) => `<option value="${v}">${n}</option>`).join(''));
+    sel.value = s.aluno.uf || s.aluno.uf_sugerida || '';
+    $('localCidade').value = s.aluno.cidade || '';
+    carregarCidades(sel.value);
+    sel.onchange = () => { $('localCidade').value = ''; carregarCidades(sel.value); };
+    $('localErro').textContent = '';
+    $('mLocal').classList.add('on');
+    sdb.track('local_vista');
+  }
+  $('localForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const uf = $('localUf').value, cidade = $('localCidade').value.replace(/\s+/g, ' ').trim();
+    const lista = cidadesCache[uf];
+    if (!uf) { $('localErro').textContent = 'Escolha o seu estado.'; return; }
+    if (cidade.length < 2) { $('localErro').textContent = 'Escreva a sua cidade.'; return; }
+    // Corrige maiúsculas/acentos pela lista do IBGE quando bate (ex.: "sao paulo" → "São Paulo")
+    const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const oficial = lista?.find(n => norm(n) === norm(cidade)) || cidade;
+    const btn = $('localSalvar'); btn.disabled = true;
+    try {
+      await api('progresso', { method: 'POST', token: T, body: { acao: 'local', uf, cidade: oficial } });
+      sdb.track('local_ok', uf);
+      $('mLocal').classList.remove('on');
+      await carregar();
+    } catch (err) { $('localErro').textContent = err.message; }
+    finally { btn.disabled = false; }
+  };
+  // O que falta antes da 1ª aula: abre a etapa pendente
+  function abrirEtapa(s) {
+    if (s.etapa === 'local') { abrirLocal(s); return true; }
+    if (s.etapa === 'intro' && s.boas_vindas_youtube_id) { abrirBv(s.boas_vindas_youtube_id, true); return true; }
+    return false;
   }
 
   // Agrupa as aulas em módulos (um por dia)
@@ -94,11 +269,11 @@
   function renderModulos(s) {
     const mods = modulos(s);
     const liberados = mods.filter(m => m.liberado);
-    if (modSel == null || !mods.find(m => m.dia === modSel)) modSel = (liberados[liberados.length - 1] || mods[0])?.dia;
+    if (modSel == null || !mods.find(m => m.dia === modSel)) modSel = (liberados.find(m => !m.feito) || liberados[0] || mods[0])?.dia;
 
     $('abas').innerHTML = mods.map(m => {
       const estadoAba = m.feito ? 'feito' : m.liberado ? '' : 'trancado';
-      const sub = m.feito ? 'Feito ✓' : m.liberado ? 'Aberto' : dataCurta(m.abre);
+      const sub = m.feito ? 'Concluídas' : m.liberado ? 'Liberadas' : dataCurta(m.abre);
       return `<button class="aba ${estadoAba}" role="tab" aria-selected="${m.dia === modSel}" data-mod="${m.dia}">
         <b>${String(m.dia).padStart(2, '0')}</b><span>${esc(sub)}</span></button>`;
     }).join('');
@@ -111,25 +286,34 @@
       $('abas').innerHTML = '';
       $('modCab').innerHTML = `<div class="trancado-box"><h3>A Semana do Barbeiro terminou</h3><p class="muted small" style="margin:6px 0 0">As aulas grátis da sua turma saíram do ar em ${esc(quando(s.turma.fim))}. Você assistiu ${s.progresso.assistidas} de ${s.progresso.total} aulas. Obrigado por participar!</p>
         <p class="small muted" style="margin:10px 0 0">Quer continuar aprendendo? O curso completo da Barber School tem mais de 40h de aulas, do básico ao avançado, com certificado.</p></div>`;
-      $('modAulas').innerHTML = ''; renderPlayer(null); return;
+      $('roletaChamada').innerHTML = ''; $('modAulas').innerHTML = ''; renderPlayer(null); return;
     }
-    if (!m) { $('modCab').innerHTML = cab; $('modAulas').innerHTML = ''; renderPlayer(null); return; }
+    if (!m) { $('modCab').innerHTML = cab; $('roletaChamada').innerHTML = ''; $('modAulas').innerHTML = ''; renderPlayer(null); return; }
     cab += `<div class="modulo-cab"><div><span class="rotulo">Módulo ${m.dia} · ${esc(dataCurta(m.abre))}</span><h3>${esc(m.aulas[0].titulo)}</h3></div>
       ${m.liberado ? `<span class="pill ${m.feito ? 'ok' : ''}">${m.vistas} de ${m.aulas.length} concluídas</span>` : ''}</div>`;
     $('modCab').innerHTML = cab;
 
     if (!m.liberado) {
       renderPlayer(null);
+      $('roletaChamada').innerHTML = '';
       $('modAulas').innerHTML = `<div class="trancado-box"><div class="cadeado">🔒</div><b>Este módulo abre ${esc(quando(m.abre))}</b>
         <p class="small muted" style="margin:6px 0 0">Você recebe o aviso no WhatsApp assim que ele for liberado.</p>
         <ul>${m.aulas.map(a => `<li>Aula ${a.ordem} · ${esc(a.titulo)}</li>`).join('')}</ul></div>`;
       return;
     }
-    // Antes da primeira aula do módulo: girar a roleta do dia
-    if (!s.roleta[m.dia]) {
-      renderPlayer(null);
-      if (!$('roletaBox') || $('roletaBox').dataset.dia !== String(m.dia)) renderRoleta(m);
-      return;
+    // Depois de concluir as 2 aulas do módulo: mostra o convite pulsante e abre o pop-up animado da roleta
+    if (m.feito && !s.roleta[m.dia]) {
+      $('roletaChamada').innerHTML = `<div class="card gold roleta-aviso">
+        <div><span class="rotulo">Módulo ${m.dia} concluído</span><h3>Sua roleta de prêmios está liberada!</h3></div>
+        <button class="btn green pulsa-cta" id="btnAbrirRoleta" type="button">🎡 Girar roleta de hoje</button>
+      </div>`;
+      $('btnAbrirRoleta').onclick = () => abrirRoletaPop(m);
+      if (window.__roletaAutoDia !== m.dia && !$('mRoleta').classList.contains('on')) {
+        window.__roletaAutoDia = m.dia;
+        abrirRoletaPop(m);
+      }
+    } else {
+      $('roletaChamada').innerHTML = '';
     }
     // aula aberta: a escolhida, senão a primeira não assistida do módulo
     if (!m.aulas.some(a => a.id === aulaSel)) aulaSel = (m.aulas.find(a => !a.assistida && a.liberada) || m.aulas[0]).id;
@@ -191,13 +375,67 @@
     </svg>`;
   }
 
+  // Efeitos sonoros leves via Web Audio API (sem arquivo externo; ignora se bloqueado)
+  let audioCtx = null;
+  function somCtx() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch { return null; }
+  }
+  function somNota(freq, dur, tipo = 'triangle', vol = 0.08, atraso = 0) {
+    try {
+      const ctx = somCtx(); if (!ctx) return;
+      const t0 = ctx.currentTime + atraso;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = tipo; osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    } catch {}
+  }
+  function somAbrirRoleta() { somNota(523.25, 0.14, 'triangle', 0.08, 0); somNota(659.25, 0.18, 'triangle', 0.09, 0.09); somNota(783.99, 0.25, 'triangle', 0.09, 0.18); }
+  function somGiroRoleta() {
+    let t = 0.04;
+    for (let i = 0; i < 26; i++) {
+      const p = i / 25;
+      somNota(950 - p * 380, 0.045, 'square', 0.045, t);
+      t += 0.065 + Math.pow(p, 2.2) * 0.36;
+    }
+  }
+  function somPremioRoleta(ganhou) {
+    if (ganhou) [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => somNota(f, 0.28, 'triangle', 0.1, idx * 0.085));
+    else { somNota(392, 0.16, 'sine', 0.07, 0); somNota(329.6, 0.22, 'sine', 0.06, 0.14); }
+  }
+
+  let roletaRaf = null;
+  function pararRoletaRaf() { if (roletaRaf) { cancelAnimationFrame(roletaRaf); roletaRaf = null; } }
+  function fecharRoletaPop() {
+    pararRoletaRaf();
+    $('mRoleta').classList.remove('on');
+    $('roletaPopConteudo').innerHTML = '';
+  }
+  $('roletaFechar').onclick = fecharRoletaPop;
+  $('mRoleta').onclick = (e) => { if (e.target === $('mRoleta')) fecharRoletaPop(); };
+
+  function abrirRoletaPop(m) {
+    renderRoleta(m);
+    $('mRoleta').classList.add('on');
+    somAbrirRoleta();
+  }
+
   function renderRoleta(m) {
     giro = 0;
-    $('modAulas').innerHTML = `<div class="roleta" id="roletaBox" data-dia="${m.dia}">
+    $('roletaPopConteudo').innerHTML = `<div class="roleta" id="roletaBox" data-dia="${m.dia}">
       <div class="roleta-cab">
         <span class="rotulo-linha">Roleta · Módulo ${String(m.dia).padStart(2, '0')}</span>
-        <h3>Gire e libere<span class="script">as aulas de hoje</span></h3>
-        <p>Um giro por módulo. Cada dia tem um prêmio diferente.</p>
+        <h3 id="roletaTitulo">Gire e pegue<span class="script">seu prêmio de hoje</span></h3>
+        <p>Você concluiu as 2 aulas de hoje! Um giro por módulo — cada dia tem um prêmio diferente.</p>
       </div>
       <div class="roda-area">
         <svg class="ponteiro" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50 4 14A17 17 0 1 1 36 14Z" fill="#b3261e" stroke="#15120e" stroke-width="3"/><circle cx="20" cy="17" r="6" fill="#f3e6c8" stroke="#15120e" stroke-width="2"/></svg>
@@ -205,7 +443,7 @@
       </div>
       <div id="roletaResultado" aria-live="polite"></div>
       <button class="btn btn-girar" id="btnGirar" type="button"><span>Girar a roleta</span></button>
-      <p class="roleta-rodape">${m.aulas.length} aulas esperando por você neste módulo</p>
+      <p class="roleta-rodape">Módulo ${String(m.dia).padStart(2, '0')} concluído · giro liberado</p>
     </div>`;
     sdb.track('roleta_vista', `modulo ${m.dia}`);
     $('btnGirar').onclick = () => girar(m.dia);
@@ -214,26 +452,41 @@
   async function girar(dia) {
     const btn = $('btnGirar'), box = $('roletaBox');
     btn.disabled = true; btn.innerHTML = '<span>Girando...</span>';
+    somCtx();
     let r;
     try { r = await api('roleta', { method: 'POST', token: T, body: { dia } }); }
     catch (e) { toast(e.message); btn.disabled = false; btn.innerHTML = '<span>Girar a roleta</span>'; return; }
     const g = $('giraRoda');
-    const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!g) return;
     // a fatia sorteada para no topo, com uma folga aleatória dentro dela
     const folga = (Math.random() - .5) * PASSO * .5;
-    giro = 360 * (reduzido ? 0 : 6) - r.fatia * PASSO - folga;
+    giro = 360 * 6 - r.fatia * PASSO - folga;
     box.classList.add('girando');
     if (navigator.vibrate) navigator.vibrate(20);
-    g.style.transition = reduzido ? 'none' : 'transform 5.2s cubic-bezier(.12,.66,.08,1)';
-    g.style.transform = `rotate(${giro}deg)`;
+    somGiroRoleta();
     const fim = () => {
+      roletaRaf = null;
+      if (!$('roletaBox')) return;
+      g.setAttribute('transform', `rotate(${giro.toFixed(2)} 200 200)`);
       box.classList.remove('girando'); box.classList.add('parou');
       g.querySelectorAll('.fatia').forEach(f => f.classList.toggle('apaga', Number(f.dataset.i) !== r.fatia));
       if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
-      if (r.premio?.codigo !== 'nada') confete(box);
+      const ganhou = r.premio?.codigo !== 'nada';
+      somPremioRoleta(ganhou);
+      if (ganhou) confete(box);
       mostrarPremio(r);
     };
-    if (reduzido) fim(); else setTimeout(fim, 5300);
+    pararRoletaRaf();
+    const dur = 5000, t0 = performance.now();
+    const passo = (agoraMs) => {
+      if (!$('giraRoda')) { roletaRaf = null; return; }
+      const p = Math.min(1, (agoraMs - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 4);
+      g.setAttribute('transform', `rotate(${(giro * ease).toFixed(2)} 200 200)`);
+      if (p < 1) roletaRaf = requestAnimationFrame(passo);
+      else fim();
+    };
+    roletaRaf = requestAnimationFrame(passo);
   }
 
   function confete(box) {
@@ -248,19 +501,25 @@
     setTimeout(() => camada.remove(), 1800);
   }
 
+  const premioImgHtml = (p) => p.codigo === 'barbeearia'
+    ? '<img class="premio-preview-img" src="/assets/img/barbeearia-30dias.jpg" alt="Barbeearia — 30 dias grátis" width="1024" height="547">'
+    : '';
+
   function mostrarPremio(r) {
     const p = r.premio || {};
     const ganhou = p.codigo !== 'nada';
     $('btnGirar').hidden = true;
     $('roletaResultado').innerHTML = `<div class="bilhete ${ganhou ? 'ganhou' : ''}">
+      ${premioImgHtml(p)}
       <span class="script">${ganhou ? 'Você ganhou!' : 'Não foi dessa vez'}</span>
       <h3>${esc(ganhou ? p.titulo || '' : 'Amanhã tem nova chance')}</h3>
       <p>${esc(p.descricao || '')}</p>
       ${p.cupom ? cupomHtml(p.cupom) : ''}
-      <button class="btn" id="btnLiberar" type="button">Assistir às aulas de hoje</button>
+      ${p.url ? `<a class="btn green" href="${esc(p.url)}" target="_blank" rel="noopener" data-track="premio_clique" data-track-detalhe="${esc(p.codigo || '')}" style="margin-bottom:8px">${esc(p.acao || 'Abrir')}</a>` : ''}
+      <button class="btn ${p.url ? 'ghost' : ''}" id="btnLiberar" type="button">${r.dia === 5 ? 'Ver condição especial' : 'Continuar'}</button>
     </div>`;
     ligarCupom();
-    $('btnLiberar').onclick = () => carregar();
+    $('btnLiberar').onclick = () => { fecharRoletaPop(); carregar(); };
     $('roletaResultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
@@ -280,9 +539,10 @@
     box.hidden = false;
     box.innerHTML = `<span class="rotulo">Roleta</span><h3 style="margin-top:6px">Meus prêmios</h3>
       <div class="premios-lista">${lista.map(p => `<div class="premio-item">
+        ${premioImgHtml(p)}
         <b>${esc(p.titulo)}</b><span class="small muted">Módulo ${p.dia}</span>
         ${p.cupom ? cupomHtml(p.cupom) : ''}
-        ${p.url ? `<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.acao || 'Abrir')}</a>` : ''}
+        ${p.url ? `<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener" data-track="premio_clique" data-track-detalhe="${esc(p.codigo || '')}">${esc(p.acao || 'Abrir')}</a>` : ''}
         ${p.ancora === 'oferta' && s.oferta.aberta ? `<a class="btn sm green" href="#ofertaBox" data-rolar="ofertaBox">${esc(p.acao)}</a>` : ''}
       </div>`).join('')}</div>`;
     ligarCupom();
@@ -295,12 +555,13 @@
     if (!a) { box.innerHTML = ''; playerChave = null; return; }
     const proxima = proximaAula(a);
     const acoes = `
-      ${a.assistida ? '<span class="pill ok">✓ Aula concluída</span>' : '<button class="btn green" id="btnConcluir" type="button">✓ Concluí esta aula</button>'}
+      ${a.assistida ? '<span class="pill ok">✓ Aula concluída</span>' : '<button class="btn green" id="btnConcluir" type="button">✓ Concluir Aula</button>'}
       ${proxima ? `<button class="btn ${a.assistida ? '' : 'ghost'}" id="btnProxima" type="button">Próxima aula →</button>` : ''}`;
-    if (playerChave === a.id) { // mesmo vídeo: só atualiza os botões, sem reiniciar
+    const chave = `${a.id}:${a.youtube_id || ''}`; // o vídeo chega depois do estado/cidade e do vídeo de boas-vindas
+    if (playerChave === chave) { // mesmo vídeo: só atualiza os botões, sem reiniciar
       $('playerAcoes').innerHTML = acoes; ligarAcoes(a, proxima); return;
     }
-    playerChave = a.id;
+    playerChave = chave;
     box.innerHTML = `<div class="player">
       <div class="video" id="video">
         <button class="vposter" id="poster" type="button" style="background-image:${capa(a)}" aria-label="Assistir à aula ${a.ordem}">
@@ -308,7 +569,7 @@
         </button>
       </div>
       <div class="player-info">
-        <span class="rotulo">Aula ${a.ordem} · ${a.duracao_min ? a.duracao_min + ' min' : ''}</span>
+        <span class="rotulo">Aula ${a.ordem}${a.duracao_min ? ' · ' + a.duracao_min + ' min' : ''}</span>
         <h3>${esc(a.titulo)}</h3>
         <p class="small muted" style="margin:0">${esc(a.descricao || '')}</p>
         <div class="player-acoes" id="playerAcoes">${acoes}</div>
@@ -324,6 +585,7 @@
       v.innerHTML = `<div class="video-aviso">Aqui toca o vídeo da aula no site publicado.<br>Na demonstração, marque como concluída para seguir.</div>`;
       return;
     }
+    if (!a.youtube_id && estado?.etapa && abrirEtapa(estado)) return; // falta o estado/cidade ou o vídeo de boas-vindas
     if (!a.youtube_id) { toast('O vídeo desta aula está sendo publicado. Volte em alguns minutos.'); return; }
     v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.youtube_id)}?rel=0&modestbranding=1&playsinline=1&autoplay=1" title="${esc(a.titulo)}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   }
@@ -338,10 +600,19 @@
     const ok = $('btnConcluir');
     if (ok) ok.onclick = async () => {
       ok.disabled = true;
-      try { await api('progresso', { method: 'POST', token: T, body: { aula_id: a.id } }); toast('Aula concluída! 💈'); await carregar();
+      try {
+        await api('progresso', { method: 'POST', token: T, body: { aula_id: a.id } });
+        toast('Aula concluída! 💈');
+        const proxDoDia = estado.aulas.find(x => x.dia === a.dia && x.liberada && x.id !== a.id && !x.assistida);
+        if (proxDoDia) aulaSel = proxDoDia.id;
+        await carregar();
         const pr = estado && estado.progresso;
         evMeta('AulaConcluida', { aula: a.ordem, assistidas: pr ? pr.assistidas : null });
-        if (pr && pr.total && pr.assistidas >= pr.total) evMeta('SemanaConcluida', { aulas: pr.total }); }
+        if (pr && pr.total && pr.assistidas >= pr.total) evMeta('SemanaConcluida', { aulas: pr.total });
+        const red = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        if (proxDoDia && $('player')) $('player').scrollIntoView({ behavior: red, block: 'start' });
+        else if ($('roletaBox')) $('roletaBox').scrollIntoView({ behavior: red, block: 'nearest' });
+      }
       catch (e) { toast(e.message); } finally { if ($('btnConcluir')) $('btnConcluir').disabled = false; }
     };
     const px = $('btnProxima');
@@ -433,16 +704,45 @@
     $('btnCurso').onclick = () => pixel('InitiateCheckout', { value: Number(o.preco_por), currency: 'BRL', content_name: 'Curso Barber School' });
   }
 
-  // Nos outros dias: só um convite discreto no fim da página
+  // Nos dias 1-4: convite compacto; a partir de sexta-feira: copy melhorada, vídeo do curso por dentro e link do desconto
+  const VIDEO_CURSO_YT = 'laX8jsMqZnE';
   function renderSaibaMais(s) {
     const box = $('saibaMais');
-    if (s.curso.status === 'pago' || posHotmart || (s.oferta.aberta && s.oferta.checkout)) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="saiba-mais">
-      <img src="/assets/img/logo.png" alt="" width="72" height="72">
-      <div><span class="rotulo">Barber School</span><h3 style="margin:4px 0 2px">Quer ir além das 10 aulas?</h3>
-        <p class="small muted" style="margin:0">Conheça o curso completo de barbeiro do professor Cris Aita.</p></div>
-      <a class="btn sm" data-track="saiba_mais_clique" data-track-detalhe="app" href="https://www.barberschool.com.br" target="_blank" rel="noopener">Saiba mais</a>
+    if (s.curso.status === 'pago' || posHotmart) { box.innerHTML = ''; return; }
+    const abriu = !!(s.oferta?.abre_em && agora() >= Date.parse(s.oferta.abre_em));
+    if (!abriu) {
+      box.innerHTML = `<div class="saiba-mais">
+        <img src="/assets/img/logo.png" alt="Barber School" width="52" height="52">
+        <div class="saiba-mais-txt"><span class="rotulo">Barber School</span><h3>Quer ir além das 10 aulas?</h3>
+          <p class="small muted">Conheça o curso completo de barbeiro do professor Cris Aita.</p></div>
+        <a class="btn sm green pulsa-cta" data-track="saiba_mais_clique" data-track-detalhe="app" href="https://www.barberschool.com.br" target="_blank" rel="noopener">Saiba mais</a>
+      </div>`;
+      return;
+    }
+    if ($('cursoPorDentroVideo')?.querySelector('iframe')) return;
+    const href = s.oferta?.desconto_url || s.oferta?.checkout || 'https://www.barberschool.com.br';
+    const precoTxt = s.oferta?.preco_por ? ` por ${brl(s.oferta.preco_por)}` : '';
+    box.innerHTML = `<div class="saiba-mais saiba-mais-oferta">
+      <div class="saiba-mais-cab">
+        <img src="/assets/img/logo.png" alt="Barber School" width="52" height="52">
+        <div class="saiba-mais-txt">
+          <span class="rotulo">Barber School · Condição especial</span>
+          <h3>Quer ir muito além das 10 aulas e faturar mais?</h3>
+        </div>
+      </div>
+      <div class="video saiba-mais-video" id="cursoPorDentroVideo">
+        <button class="vposter" id="btnVideoCurso" type="button" style="background-image:url('https://i.ytimg.com/vi/${VIDEO_CURSO_YT}/hqdefault.jpg'), url('/assets/img/bancada.jpg')" aria-label="Assistir ao vídeo sobre o curso completo da Barber School">
+          <span class="play grande"></span><span class="poster-txt">Conheça o curso por dentro</span>
+        </button>
+      </div>
+      <p class="small muted" style="margin:0">Faça como milhares de barbeiros e seja um profissional 100% Certificado pela Barber School.</p>
+      <p class="small" style="margin:0;font-weight:700;color:var(--tinta)">Aproveite o Desconto Agora mesmo!</p>
+      <a class="btn green pulsa-cta" data-track="saiba_mais_clique" data-track-detalhe="desconto_sexta" href="${esc(href)}" target="_blank" rel="noopener">Aproveitar desconto${precoTxt} →</a>
     </div>`;
+    $('btnVideoCurso').onclick = () => {
+      sdb.track('saiba_mais_clique', 'video_curso');
+      $('cursoPorDentroVideo').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${VIDEO_CURSO_YT}?rel=0&modestbranding=1&playsinline=1&autoplay=1" title="Barber School — Conheça o curso por dentro" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    };
   }
 
   // Capa da aula: miniatura do próprio vídeo no YouTube (cai na imagem padrão se não houver)
@@ -454,26 +754,29 @@
     if (!c.promo) return `<div class="price" style="font-size:2.4rem">${brl(c.preco || 19.7)}</div>`;
     const ult = c.promo_fase === 'ultima', bf = promoNome();
     const rotulo = ult ? 'Última chance' : bf ? `Desconto de ${esc(bf)} nas primeiras 24 horas` : 'Preço das primeiras 24 horas';
-    return `${bf && !ult ? `<span class="tag cheia" style="margin:6px 0 8px">${esc(bf)}</span>` : ''}<div class="price" style="font-size:2.4rem"><s>${brl(c.preco_cheio)}</s>${brl(c.preco)}</div>
-      <p class="small" style="margin:4px 0 6px"><b>${rotulo}</b>, no Pix ou no cartão. Depois volta para ${brl(c.preco_cheio)}.</p>
-      ${c.promo_ate ? `<div class="countdown claro" id="cdCert" style="margin:6px 0 4px"></div>` : ''}`;
+    return `<div class="cert-bf-box">
+      <div class="cert-bf-top">${bf && !ult ? `<span class="bf-pill">${esc(bf)}</span>` : '<span class="bf-pill">OFERTA 24H</span>'}</div>
+      <div class="price"><s>${brl(c.preco_cheio)}</s>${brl(c.preco)}</div>
+      <p class="small"><b>${rotulo}</b>, no Pix ou no cartão. Oportunidade única — depois sai do ar.</p>
+      ${c.promo_ate ? `<div class="countdown" id="cdCert"></div>` : ''}
+    </div>`;
   }
   function contaCert(c) { if (c.promo && c.promo_ate && $('cdCert')) contagem('cert', c.promo_ate, $('cdCert'), false, () => carregar()); else pararContagem('cert'); }
   function renderCert(s) {
     const c = s.certificado, box = $('certBox');
     box.hidden = false;
     if (c.liberado) {
-      box.innerHTML = `<span class="rotulo">Certificado</span><h3 style="margin-top:6px">Seu certificado está pronto</h3><p class="small muted">Parabéns por concluir as 10 aulas!</p><a class="btn" href="/certificado?t=${T}">Ver e baixar certificado</a>`;
+      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Seu certificado está pronto</h3><p class="small muted">Parabéns por concluir as 10 aulas!</p><a class="btn" href="/certificado?t=${T}">Ver e baixar certificado</a>`;
     } else if (c.status === 'pago') {
-      box.innerHTML = `<span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pago ✓</h3><p class="small muted">Ele libera aqui quando você concluir as 10 aulas (${s.progresso.assistidas}/${s.progresso.total}). Ao terminar cada aula, toque em "Concluí esta aula".</p>`;
-    } else if (c.status === 'pendente' && c.invoice_url) {
-      box.innerHTML = `<span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pagamento em aberto</h3>${precoCertHtml(c)}<p class="small muted">Assim que o pagamento cair, ele fica marcado como pago aqui.</p><button class="btn green" id="btnPagarCert">Pagar ${brl(c.preco)}</button><button class="btn ghost" style="margin-top:8px" id="btnRecarregar">Já paguei, atualizar</button>`;
+      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pago ✓</h3><p class="small muted">Ele libera aqui quando você concluir as 10 aulas (${s.progresso.assistidas}/${s.progresso.total}). Ao terminar cada aula, toque em "Concluir Aula".</p>`;
+    } else if (c.status === 'pendente' && c.invoice_url && c.promo) {
+      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pagamento em aberto</h3>${precoCertHtml(c)}<p class="small muted">Assim que o pagamento cair, ele fica marcado como pago aqui.</p><button class="btn green" id="btnPagarCert">Pagar ${brl(c.preco)}</button><button class="btn ghost" style="margin-top:8px" id="btnRecarregar">Já paguei, atualizar</button>`;
       $('btnRecarregar').onclick = async () => { try { await api('certificado?t=' + T); } catch {} carregar(); };
       $('btnPagarCert').onclick = () => { abrirCpf('certificado'); cobrarCert({ token: T, origem: 'app' }); };
-    } else if (s.expirou && s.curso.status !== 'pago') {
-      box.innerHTML = ''; box.hidden = true; // semana encerrada sem as aulas: não dá mais para concluir as 10 aulas
+    } else if (!c.promo || (s.expirou && s.curso.status !== 'pago')) {
+      box.innerHTML = ''; box.hidden = true; // fora das 24h promocionais (ou semana encerrada): o botão sai do ar
     } else {
-      box.innerHTML = `<span class="rotulo">Opcional</span><h3 style="margin-top:6px">Certificado de Participação</h3><p class="small muted">Comprove que você fez a Semana do Barbeiro. Certificado digital com seu nome, liberado ao concluir as 10 aulas.</p>${precoCertHtml(c)}<button class="btn green" id="btnCert" style="margin-top:10px">Quero meu certificado${c.promo ? ` por ${brl(c.preco)}` : ''}</button>`;
+      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Opcional · única oportunidade</span><h3 style="margin-top:6px">Certificado de Participação</h3><p class="small muted" style="margin-bottom:10px">Comprove que você fez a Semana do Barbeiro. Certificado digital com seu nome, liberado ao concluir as 10 aulas.</p>${precoCertHtml(c)}<button class="btn green pulsa-cta" id="btnCert" style="margin-top:10px">Quero meu certificado${c.promo ? ` por ${brl(c.preco)}` : ''}</button>`;
       $('btnCert').onclick = () => abrirCpf('certificado');
     }
     contaCert(c);
@@ -610,4 +913,5 @@
   if (qs('t') && !sdb.DEMO) history.replaceState(null, '', location.pathname); // tira o token da barra de endereço
   carregar();
   setInterval(() => { if (!document.hidden && T) carregar(); }, 120000);
+  setInterval(() => { if (!document.hidden && estado) renderLive(estado); }, 15000);
 })();

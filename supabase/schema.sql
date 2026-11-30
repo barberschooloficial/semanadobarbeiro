@@ -428,3 +428,10 @@ insert into sdb_config (chave, valor, descricao) values
   ('conv_auto_wa', '0', 'WhatsApp pela API (ManyChat) para quem abriu ou clicou no convite'),
   ('conv_auto_wa_dia', '30', 'WhatsApp de convite: máximo por dia')
 on conflict (chave) do nothing;
+
+-- 29/11/2026: estado e cidade (pedidos na 1ª entrada no app) e vídeo de boas-vindas obrigatório antes da 1ª aula
+alter table sdb_leads add column if not exists uf text;
+alter table sdb_leads add column if not exists cidade text;
+alter table sdb_leads add column if not exists local_at timestamptz;
+alter table sdb_leads add column if not exists intro_vista_em timestamptz;
+insert into sdb_config (chave, valor) values ('video_boas_vindas_obrigatorio', '1') on conflict (chave) do nothing;

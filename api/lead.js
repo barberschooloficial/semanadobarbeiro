@@ -6,11 +6,14 @@ const mailer = require('./_lib/email');
 const { COPIES, ajustar } = require('./_lib/copies');
 const { limpaTexto, normalizaWhats, normalizaEmail } = require('./_lib/valida');
 const manychat = require('./_lib/manychat');
-const { comTimeout, agora } = require('./_lib/util');
+const { comTimeout, agora, decUtm } = require('./_lib/util');
+
+// Lista de e-mails de teste (sdb_config.emails_teste, separados por vírgula)
+const emailsTeste = (cfg) => String(cfg.emails_teste ?? 'lucianoleal.mkt@gmail.com').toLowerCase().split(/[,;\s]+/).filter(Boolean);
 
 module.exports = handler(['POST'], async (req, res) => {
   const b = await readJson(req);
-  if (b.site) return send(res, 200, { ok: true }); // honeypot anti-robô
+  if (b.hp_conf) return send(res, 200, { ok: true }); // honeypot anti-robô
 
   const nome = limpaTexto(b.nome, 80);
   const whatsapp = normalizaWhats(b.whatsapp);
@@ -20,9 +23,20 @@ module.exports = handler(['POST'], async (req, res) => {
   if (!email) throw fail(400, 'E-mail inválido.');
   if (!b.lgpd) throw fail(400, 'Marque a autorização para receber as aulas.');
 
-  const utm = (k) => limpaTexto(b[k], 100) || null;
+  const utm = (k) => limpaTexto(decUtm(b[k]), 100) || null;
   const cfg = await config();
   const t = agora();
+  // E-mail de teste (Configurações → "E-mails de teste"): cada cadastro cria um aluno novo do zero.
+  // Os cadastros de teste anteriores são arquivados (e-mail e WhatsApp trocados, sem receber nada) em vez de apagados.
+  const teste = emailsTeste(cfg).includes(email);
+  if (teste) {
+    const antigos = await db.select('sdb_leads', `select=id,email,whatsapp&or=(email.eq.${encodeURIComponent(email)},whatsapp.eq.${whatsapp})`);
+    if (antigos.some(l => l.email !== email)) throw fail(400, 'Este WhatsApp já é de um aluno de verdade. Para testar, use outro número.');
+    for (const l of antigos) {
+      await db.update('sdb_leads', `id=eq.${l.id}`, { email: `teste-arquivado-${l.id}@teste.invalid`, whatsapp: `arq${l.id}`, email_optout: true, manychat_id: null });
+    }
+    if (antigos.length) await logEvento('teste_reiniciado', { payload: { email, arquivados: antigos.map(l => l.id) } });
+  }
   // Mesmo WhatsApp ou mesmo e-mail = mesma pessoa
   let lead = await db.one('sdb_leads', `whatsapp=eq.${whatsapp}&select=*`) || await db.one('sdb_leads', `email=eq.${encodeURIComponent(email)}&select=*`);
   let novo = false;
@@ -54,7 +68,7 @@ module.exports = handler(['POST'], async (req, res) => {
       nome, whatsapp, email, lgpd_consent: true, turma_inicio: turmaParaCadastro(t, cfg.inscricao_ate),
       utm_source: utm('utm_source'), utm_medium: utm('utm_medium'),
       utm_campaign: utm('utm_campaign'), utm_content: utm('utm_content'),
-      origem: utm('origem') || 'site',
+      origem: teste ? 'teste' : (utm('origem') || 'site'),
     });
     novo = true;
     // Veio de um convite (link com ?c=): liga o contato da lista ao cadastro
@@ -68,10 +82,10 @@ module.exports = handler(['POST'], async (req, res) => {
     await logEvento('cadastro', { lead_id: lead.id, payload: { origem: lead.origem, utm_source: lead.utm_source, utm_campaign: lead.utm_campaign, turma: lead.turma_inicio } });
     // E-mail de boas-vindas (biblioteca: api/_lib/copies.js → email_boas_vindas). Se falhar, o agendador reenvia.
     await comTimeout(require('./_lib/boasvindas').enviar(lead, cfg), 5000);
-    // Meta (API de Conversões): mesmo event_id do Pixel do navegador, a Meta conta uma vez só
+    // Meta (API de Conversões): mesmo event_id do Pixel do navegador, a Meta conta uma vez só. Teste não vai para a Meta.
     const eid = /^[\w.-]{8,80}$/.test(String(b.evento_id || '')) ? String(b.evento_id) : `lead_${lead.id}`;
-    await comTimeout(require('./_lib/meta').evento('Lead', { lead, req, eventId: eid, fbp: b.fbp, fbc: b.fbc, url: `${SITE_URL()}/` }), 3000);
+    if (!teste) await comTimeout(require('./_lib/meta').evento('Lead', { lead, req, eventId: eid, fbp: b.fbp, fbc: b.fbc, url: `${SITE_URL()}/` }), 3000);
   }
 
-  send(res, 200, { ok: true, token: lead.token, app_link, novo, turma: turmaDo(lead, cfg) });
+  send(res, 200, { ok: true, token: lead.token, app_link, novo, teste, turma: turmaDo(lead, cfg) });
 });

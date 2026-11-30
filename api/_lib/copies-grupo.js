@@ -6,11 +6,11 @@ const APP = 'app.semanadobarbeiro.com.br';
 const IG = 'instagram.com/barberschooloficial';
 
 const MODULO = [
-  `☀️ *Bom dia, barbeiros!* São 8h e o *Módulo 1* está liberado: *Corte Mid Fade com Pompadour* e *Dicas sobre tesouras*. Gire a roleta e assista agora 👉 ${APP}`,
-  `☀️ *Bom dia, barbeiros!* *Módulo 2* liberado: *Equipamentos básicos do barbeiro* e *Tudo sobre pentes*. A roleta de hoje já está esperando você 👉 ${APP}`,
-  `☀️ *Bom dia!* *Módulo 3* no ar: a dica para *cortar cabelo com muito redemoinho* e o *Corte Razor Part*. 🎡 Gire a roleta antes da primeira aula 👉 ${APP}`,
-  `☀️ *Bom dia!* *Módulo 4*: *Barba passo a passo* e *Flat Top com High Fade*. Hoje a roleta está generosa 😉 👉 ${APP}`,
-  `☀️ *Último módulo!* *Módulo 5*: *High Fade em "V" atrás* e *Progressiva masculina na barbearia*, o serviço que aumenta o ticket da cadeira. Gire a última roleta da semana 👉 ${APP}`,
+  `☀️ *Bom dia, barbeiros!* São 8h e o *Módulo 1* está liberado: *Corte Mid Fade com Pompadour* e *Dicas sobre tesouras*. Assista às 2 aulas e gire a roleta 👉 ${APP}`,
+  `☀️ *Bom dia, barbeiros!* *Módulo 2* liberado: *Equipamentos básicos do barbeiro* e *Tudo sobre pentes*. Ao concluir as 2 aulas, a roleta de hoje libera 👉 ${APP}`,
+  `☀️ *Bom dia!* *Módulo 3* no ar: a dica para *cortar cabelo com muito redemoinho* e o *Corte Razor Part*. 🎡 Conclua as 2 aulas e gire a roleta 👉 ${APP}`,
+  `☀️ *Bom dia!* *Módulo 4*: *Barba passo a passo* e *Flat Top com High Fade*. Assista às aulas e gire a roleta de hoje 😉 👉 ${APP}`,
+  `☀️ *Último módulo!* *Módulo 5*: *High Fade em "V" atrás* e *Progressiva masculina na barbearia*, o serviço que aumenta o ticket da cadeira. Conclua as aulas para girar a última roleta da semana 👉 ${APP}`,
 ];
 
 const LIVE = `🔴 *Estamos ao vivo no Instagram!*
@@ -37,7 +37,7 @@ Aqui no grupo eu aviso cada módulo assim que for liberado. As aulas ficam no se
 (entre com o WhatsApp e o e-mail do cadastro)
 
 🕗 *Todo dia às 8h* sai um módulo novo com *2 aulas completas*.
-🎡 Antes da primeira aula do dia você gira a *roleta* e pode ganhar prêmios.
+🎡 Depois de assistir às 2 aulas do dia você gira a *roleta* e pode ganhar prêmios.
 📺 *Segunda e sexta, das 19h às 20h*, tem live com o professor Cris Aita no Instagram para tirar dúvidas.
 
 🚨 Este grupo é só para avisos. As dúvidas o professor Cris Aita responde nas lives 👉 ${IG}
@@ -98,44 +98,40 @@ Para todos: continuem acompanhando o professor Cris Aita no Instagram 👉 ${IG}
 
   // ---------- Boas-vindas no privado (Bia do suporte), quando alguém entra num grupo da Semana ----------
   // Montadas na hora do envio: a principal recebe as linhas abaixo conforme o cadastro e o certificado.
-  { id: 'g_dm_bv', dm: true, titulo: 'Privado: boas-vindas da Bia (mensagem principal)',
-    dica: 'Variáveis: {{nome}}, {{linha_perfil}}, {{linha_modulo}}, {{linha_acesso}}, {{linha_certificado}}, {{linha_suporte}}. Linha que ficar vazia some sozinha.',
+  { id: 'g_dm_bv', dm: true, titulo: 'Privado: boas-vindas da Bia (1º contato sem link — anti-bloqueio)',
+    dica: 'Variáveis: {{nome}}, {{linha_perfil}}, {{linha_modulo}}. Sem links no 1º contato para evitar bloqueio do WhatsApp; se a pessoa responder pedindo o link (ex.: LINK), a Bia envia o acesso em seguida.',
     texto: `Oi, {{nome}}! Tudo bem? 😊
 
-Aqui é a *Bia, do suporte da Semana do Barbeiro*. Vi que você acabou de entrar no grupo e vim te dar as boas-vindas!
+Aqui é a *Bia, do suporte da Semana do Barbeiro*. Vi que você entrou no grupo e vim te dar as boas-vindas!
 
 {{linha_perfil}}
 
 {{linha_modulo}}
 
-{{linha_acesso}}
+Já conseguiu acessar a área do aluno? Me responde *LINK* por aqui se quiser que eu te envie o acesso direto.
 
-{{linha_certificado}}
+Bons estudos! 💈
+_(Se não quiser mensagens no privado, responda SAIR.)_` },
+  { id: 'g_dm_saiu', dm: true, titulo: 'Privado: mensagem para quem sai do grupo da Semana',
+    dica: 'Sai no privado pela extensão para quem sai de um grupo marcado como "Semana do Barbeiro" (no horário das boas-vindas). Variáveis opcionais: {{nome}}, {{linha_acesso}}, {{linha_suporte}}.',
+    texto: `Olá! Conseguiu acessar as aulas?
 
-Qualquer dúvida, pode contar comigo: {{linha_suporte}}. Estou aqui para te ajudar.
+Vi que você saiu do grupo da *Semana do Barbeiro*!
 
-Aproveite cada aula e bons estudos! 💈` },
+As aulas estão liberadas apenas até Domingo. Ok?` },
   { id: 'g_dm_palavra', dm: true, titulo: 'Privado: resposta para quem manda "SEMANA - quero receber as aulas"',
-    dica: 'Sai logo depois que a pessoa manda a mensagem do botão da página de obrigado (a qualquer hora). Variáveis: {{nome}}, {{linha_inscricao}}, {{linha_perfil}}, {{linha_modulo}}, {{linha_acesso}}, {{linha_grupo}}, {{linha_certificado}}, {{linha_suporte}}, {{linha_barberschool}}.',
-    texto: `Oi, {{nome}}! Tudo bem? 😊
+    dica: 'Sai logo depois que a pessoa manda a mensagem do botão da página de obrigado (a qualquer hora). Variáveis: {{grupo_link}}, {{linha_video_boas_vindas}} e {{video_boas_vindas}}.',
+    texto: `Olá aqui é a BIA da Barber School!
 
-Aqui é a *Bia, do suporte da Semana do Barbeiro*. {{linha_inscricao}}
+Entre no Grupo do Whatsapp da SEMANA DO BARBEIRO Agora mesmo!
 
-{{linha_perfil}}
+{{grupo_link}}
 
-{{linha_modulo}}
+Para participar basta acessar as aulas que são liberadas diariamente em app.semanadobarbeiro.com.br
 
-{{linha_acesso}}
+{{linha_video_boas_vindas}}
 
-{{linha_grupo}}
-
-{{linha_certificado}}
-
-Qualquer dúvida sobre a Semana, pode contar comigo: {{linha_suporte}}.
-
-{{linha_barberschool}}
-
-Bons estudos! 💈` },
+Salve meu contato e qualquer dúvida basta me perguntar!` },
   { id: 'g_dm_palavra_bs', dm: true, titulo: 'Privado: linha do suporte da Barber School na resposta do "SEMANA"', dica: 'Entra em {{linha_barberschool}}. O número fica em Configurações (Suporte da Barber School). Variável: {{bs_link}}. Escreva só "-" para tirar.',
     texto: 'Dúvidas sobre o curso completo da Barber School (matrícula, acesso, pagamento) são com o suporte da Barber School: {{bs_link}}' },
   { id: 'g_dm_palavra_grupo', dm: true, titulo: 'Privado: linha do grupo na resposta do "SEMANA"', dica: 'Entra em {{linha_grupo}} quando o link do grupo está preenchido em Configurações. Variável: {{grupo_link}}.',

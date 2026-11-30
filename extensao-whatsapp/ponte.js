@@ -36,6 +36,14 @@
       try { const r = await api('wa_palavra', { de: d.de, pn: d.pn, nome: d.nome, texto: d.texto }); if (r?.na_fila) setTimeout(ciclo, 15000); } catch {}
       return;
     }
+    if (d.tipo === 'optout') {
+      try { await api('wa_optout', { de: d.de, pn: d.pn, nome: d.nome, texto: d.texto }); } catch {}
+      return;
+    }
+    if (d.tipo === 'saiu') {
+      try { await api('wa_saiu', { grupo_id: d.grupo_id, participantes: d.participantes }); } catch {}
+      return;
+    }
     if (d.tipo !== 'entrou') return;
     try { await api('wa_entrou', { grupo_id: d.grupo_id, participantes: d.participantes }); } catch {}
   });
@@ -74,7 +82,8 @@
       if (Date.now() - ultimoSync > 30 * 60e3) status('online', `Grupos e canais sincronizados: ${await sincronizar()}`);
       if (pausado) return status('pausado', 'Nenhum aviso sai enquanto estiver pausado');
       for (let i = 0; i < 500 && !pausado; i++) {
-        const f = await api('wa_fila');
+        const f = await api('wa_fila', { numero });
+        if (f.pausado_roleta) return status('pausado', f.motivo || 'Número desativado na roleta');
         if (!f.aviso && f.dm) {
           // Boas-vindas no privado (Bia do suporte): uma por vez, com intervalo maior que o dos grupos
           status('enviando', 'Mensagem da Bia no privado');

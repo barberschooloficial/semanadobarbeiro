@@ -4,6 +4,8 @@
 // Público e leve: aceita só tipos conhecidos e corta os textos.
 const { db, config, leadByToken } = require('./_lib/db');
 const { readJson, handler, SITE_URL } = require('./_lib/http');
+const { decUtm } = require('./_lib/util');
+const roletaWa = require('./_lib/roleta-wa');
 
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const TOKEN_C = /^[a-f0-9]{16,40}$/;
@@ -27,16 +29,17 @@ async function aberturaAutomatica(c, u) {
 async function contatoGet(req, res) {
   const u = new URL(req.url, 'http://x');
   const o = u.searchParams.get('o'), r = u.searchParams.get('r');
-  // Dados públicos que mudam pelo painel (aba Configurações): número do suporte no WhatsApp
+  // Dados públicos que mudam pelo painel (Roleta de Números): número Principal para recebimento (/obrigado e suporte no app)
   if (u.searchParams.get('cfg')) {
     const cfg = await config().catch(() => ({}));
-    res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=60');
-    return res.end(JSON.stringify({ whatsapp: String(cfg.whatsapp_suporte || '').replace(/\D/g, '') || null, inscricao_ate: Number(cfg.inscricao_ate || 3) }));
+    const n = roletaWa.numeroPrincipal(cfg);
+    res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
+    return res.end(JSON.stringify({ whatsapp: n || null, inscricao_ate: Number(cfg.inscricao_ate || 3) }));
   }
-  // /suporte — redireciona para o WhatsApp do suporte cadastrado no painel (troca o número sem mexer nas automações)
+  // /suporte — redireciona para o número Principal selecionado na roleta de números
   if (u.searchParams.get('zap')) {
     const cfg = await config().catch(() => ({}));
-    const n = String(cfg.whatsapp_suporte || '').replace(/\D/g, '');
+    const n = roletaWa.numeroPrincipal(cfg);
     const msg = encodeURIComponent('Oi! Preciso de ajuda com a Semana do Barbeiro.');
     res.statusCode = 302; res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Location', n ? `https://wa.me/${n}?text=${msg}` : SITE_URL() + '/');
@@ -70,9 +73,10 @@ async function contatoGet(req, res) {
 }
 
 const TIPOS = new Set([
-  'visita', 'cta_clique', 'quiz_inicio', 'cert_pix', 'cert_cartao', 'whatsapp_clique', 'instagram_clique',
+  'visita', 'cta_clique', 'form_foco', 'form_erro', 'quiz_inicio', 'quiz_passo', 'quiz_fim',
+  'cert_iniciar', 'cert_pix', 'cert_cartao', 'cert_recusou', 'whatsapp_clique', 'instagram_clique',
   'app_aberto', 'roleta_vista', 'aula_play', 'oferta_vista', 'checkout_clique', 'saiba_mais_clique',
-  'live_clique', 'grupo_clique', 'barberhub_vista', 'barberhub_clique', 'ja_participou', 'ja_inscrito', 'barberschool_clique', 'premio_clique',
+  'live_clique', 'grupo_clique', 'barberhub_vista', 'barberhub_clique', 'ja_participou', 'ja_inscrito', 'barberschool_clique', 'premio_clique', 'boas_vindas_video',
 ]);
 const corta = (v, n = 120) => (v == null ? null : String(v).replace(/[\u0000-\u001f]/g, '').slice(0, n) || null);
 
@@ -86,7 +90,7 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
   const lead = b.token ? await leadByToken(String(b.token)).catch(() => null) : null;
   await db.insert('sdb_trilha', {
     sessao, lead_id: lead?.id || null, tipo, pagina: corta(b.pagina, 80), detalhe: corta(b.detalhe, 120),
-    utm_source: corta(b.utm_source, 100), utm_medium: corta(b.utm_medium, 100), utm_campaign: corta(b.utm_campaign, 100), utm_content: corta(b.utm_content, 100),
+    utm_source: corta(decUtm(b.utm_source), 100), utm_medium: corta(decUtm(b.utm_medium), 100), utm_campaign: corta(decUtm(b.utm_campaign), 100), utm_content: corta(decUtm(b.utm_content), 100),
     ref: corta(b.ref, 120),
   }).catch(e => console.error('trilha', e.message));
   res.end();

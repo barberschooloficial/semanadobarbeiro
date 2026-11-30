@@ -5,7 +5,7 @@
 <title>Painel — Semana do Barbeiro</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=20261129a">
 <style>
   .adm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; border-bottom: 1px solid var(--linha); }
   .adm-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0; }
@@ -117,7 +117,7 @@
   .canais { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .canal-st { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 700; padding: 8px 14px; border-radius: 999px; background: var(--cartao); border: 1px solid var(--linha); }
   .canal-st i { width: 9px; height: 9px; border-radius: 50%; background: #c9b99a; }
-  .canal-st.ok i { background: var(--ok); } .canal-st.sim i { background: #d9a43a; }
+  .canal-st.ok i { background: var(--ok); } .canal-st.sim i { background: #d9a43a; } .canal-st.erro i { background: var(--vermelho); }
   .semana-card { display: grid; gap: 14px; margin-bottom: 14px; }
   @media (min-width: 760px) { .semana-card { grid-template-columns: 1fr auto; align-items: center; } .semana-card #semanaRes { grid-column: 1 / -1; } }
   .semana-card .btn { width: auto; }
@@ -231,6 +231,37 @@
   .envios-lista { margin: 4px 0 0; padding: 0; list-style: none; font-size: .8rem; display: grid; gap: 3px; }
   .envios-lista .f { color: var(--vermelho); }
   .ver-envios { justify-self: start; border: 0; background: none; color: var(--azul); font-weight: 700; font-size: .8rem; cursor: pointer; padding: 0; text-decoration: underline; }
+  .selo.warn { background: #fbe3df; color: #9c2019; border-color: #f0b7b1; }
+  .sdr-kpis { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .sdr-kpi { border: 1.5px solid var(--linha); background: var(--cartao); border-radius: 10px; padding: 8px 12px; cursor: pointer; text-align: left; display: grid; gap: 2px; min-width: 118px; }
+  .sdr-kpi.on { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta); }
+  .sdr-kpi small { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .sdr-kpi b { font-family: var(--f-display); font-size: 1.5rem; line-height: 1; }
+  .sdr-board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; align-items: flex-start; }
+  .sdr-col { flex: 0 0 288px; background: var(--papel-2); border: 1px solid var(--linha); border-radius: 12px; padding: 10px; display: grid; gap: 8px; max-height: 72vh; overflow-y: auto; }
+  .sdr-col-cab { position: sticky; top: 0; background: var(--papel-2); padding: 2px 2px 6px; border-bottom: 2px solid var(--linha); display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2; }
+  .sdr-col-cab b { font-size: .86rem; text-transform: uppercase; letter-spacing: .04em; }
+  .sdr-col-cab span { font-size: .75rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--cartao); border: 1px solid var(--linha); }
+  .sdr-card { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 10px; display: grid; gap: 6px; box-shadow: 0 2px 6px -4px rgba(0,0,0,.12); }
+  .sdr-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .sdr-card-top b { font-size: .92rem; line-height: 1.2; }
+  .sdr-card .meta { font-size: .76rem; color: var(--muted); line-height: 1.35; }
+  .sdr-card .nota { font-size: .76rem; background: #fbf4e3; border-left: 3px solid var(--bronze); padding: 5px 8px; border-radius: 4px; color: var(--tinta-2); }
+  .sdr-card-acoes { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+  .sdr-card-acoes select { font-size: .74rem; padding: 5px 8px; border-radius: 8px; flex: 1; min-width: 120px; }
+  .sdr-lista { display: grid; gap: 8px; }
+  .sdr-vars { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+  .sdr-vars button { font-size: .72rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--linha); background: var(--papel-2); cursor: pointer; }
+  .etapa.clicavel { cursor: pointer; border-radius: 10px; padding: 4px 6px; margin: -4px -6px; transition: background .15s; }
+  .etapa.clicavel:hover { background: var(--papel-2); }
+  .etapa.clicavel .etapa-nome small b { color: var(--bronze); }
+  .roleta-wa-grid { display: grid; gap: 10px; margin-top: 12px; }
+  .roleta-wa-item { display: grid; gap: 8px; padding: 12px; border: 1.5px solid var(--linha); border-radius: 10px; background: var(--papel-2); }
+  .roleta-wa-item.pri { border-color: var(--ok); background: #f3faf6; }
+  .roleta-wa-item.blq { border-color: #e4b5af; background: #fdf3f2; opacity: .85; }
+  @media (min-width: 780px) { .roleta-wa-item { grid-template-columns: 1.1fr 1fr auto; align-items: center; } }
+  .roleta-wa-ctls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .fila-nav-item { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--papel-2); }
   @media (max-width: 560px) { .ficha { width: 100%; } .kpi b { font-size: 1.9rem; } .dl { grid-template-columns: 1fr; gap: 0; } .dl dt { font-size: .76rem; margin-top: 8px; } .dl dt:first-child { margin-top: 0; } }
 </style>
 </head>
@@ -252,6 +283,7 @@
       <button role="tab" data-aba="resumo" aria-selected="true">Visão geral</button>
       <button role="tab" data-aba="enquete" aria-selected="false">Enquete</button>
       <button role="tab" data-aba="alunos" aria-selected="false">Alunos</button>
+      <button role="tab" data-aba="sdr" aria-selected="false">Pipeline SDR</button>
       <button role="tab" data-aba="leads" aria-selected="false">Leads</button>
       <button role="tab" data-aba="mensagens" aria-selected="false">Mensagens</button>
       <button role="tab" data-aba="disparos" aria-selected="false">Disparos</button>
@@ -270,7 +302,33 @@
         <div class="extras" id="extras"></div>
       </div>
       <div class="kpis" id="kpis"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="funil-cab"><h3>Rastreamento ativo</h3><span class="small muted" id="rastSub"></span></div>
+        <div id="rastSelos" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+      </div>
+      <div class="card funil-card" style="margin-top:14px">
+        <div class="funil-cab"><h3>Fluxo detalhado do site e abandono</h3><span class="small muted">Onde os visitantes avançam ou param, da landing até a compra</span></div>
+        <div class="funil" id="fluxoSite"></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Acessos por página</h3><p class="small muted" style="margin-top:-4px">Visualizações e sessões únicas em cada tela do site e do app.</p><table id="tPaginas"></table></div>
+        <div class="card"><h3>Onde param no Quiz</h3><p class="small muted" style="margin-top:-4px">Retenção pergunta a pergunta (1 a 5).</p><table id="tQuizPassos"></table></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Ações e cliques no site</h3><table id="tAcoes"></table></div>
+        <div class="card"><h3>Erros no formulário (impediram avanço)</h3><table id="tErrosForm"></table><h3 style="margin-top:18px">Sites de referência (referrer)</h3><table id="tRefs"></table></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Acessos por dia</h3><table id="tAcessosDia"></table></div>
+        <div class="card"><h3>Acessos por hora (Brasília)</h3><table id="tAcessosHora"></table></div>
+      </div>
       <div class="card" style="margin-top:14px"><h3>Canais</h3><p class="small muted" style="margin-top:-4px">De onde veio cada pessoa: anúncio, Instagram (bio, stories, direct), e-mail, WhatsApp, busca. Links sem UTM são classificados pelo site de origem.</p><div class="rolagem"><table id="tCanais"></table></div></div>
+      <div class="card" style="margin-top:14px">
+        <div class="funil-cab"><h3>Meta Ads — Campanhas</h3><span class="small muted" id="metaAdsSub"></span></div>
+        <div id="metaAdsKpis" class="extras" style="margin-top:10px;padding-top:10px" hidden></div>
+        <div id="metaAdsMsg" class="small muted"></div>
+        <div class="rolagem"><table id="tMetaAds"></table></div>
+      </div>
       <div class="card" style="margin-top:14px"><h3>Campanhas</h3><p class="small muted" style="margin-top:-4px">Pela utm_campaign do link (o primeiro anúncio ou post que trouxe a pessoa). Clique numa linha para filtrar o funil.</p><div class="rolagem"><table id="tCamp"></table></div></div>
       <div class="card" style="margin-top:14px"><h3>Turmas</h3><div class="rolagem"><table id="tTurmas"></table></div></div>
       <div class="grid g2" style="margin-top:14px">
@@ -295,7 +353,7 @@
           <option value="quiz">Respondeu a enquete</option><option value="sem_quiz">Não respondeu a enquete</option>
           <option value="assistiu">Assistiu alguma aula</option><option value="nao_assistiu">Não assistiu nenhuma aula</option>
           <option value="todas">Assistiu as 10 aulas</option>
-          <option value="cert_pago">Certificado pago</option><option value="cert_pendente">Certificado pendente</option>
+          <option value="cert_pago">Certificado pago</option><option value="cert_pendente">Certificado pendente (ativo)</option><option value="cert_nao_pago">Gerou certificado e não pagou (inclui expirados)</option>
           <option value="curso">Comprou o curso</option><option value="sem_curso">Não comprou o curso</option>
           <option value="barbeearia">Assinou a Barbeearia</option>
         </select></div>
@@ -305,6 +363,38 @@
       <div class="conta-lista"><b id="conta"></b><span class="small muted">Lista para disparos: exporte e importe no ManyChat ou na ferramenta de e-mail.</span></div>
       <div class="lista" id="lista"></div>
       <button class="btn ghost mais" id="mais" type="button" hidden>Mostrar mais</button>
+    </section>
+
+    <section data-painel="sdr" hidden>
+      <div class="card" style="margin-bottom:12px">
+        <div class="hist-cab">
+          <div><h3 style="margin:0">Pipeline de Vendas (SDR)</h3><p class="small muted" style="margin:2px 0 0">Controle o funil dos leads, registre anotações e dispare mensagens personalizadas por etapa.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm ghost" type="button" id="sdrModoBtn">Ver em lista</button>
+            <button class="btn sm" type="button" id="sdrCfgMsgsBtn">Mensagens do funil</button>
+          </div>
+        </div>
+        <div id="sdrMsgsCfg" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--linha)">
+          <div class="field"><label for="sdrCfgEtapa">Etapa do funil</label><select id="sdrCfgEtapa"></select></div>
+          <div class="sdr-vars" id="sdrVarsBar"></div>
+          <div class="field"><label for="sdrCfgTexto">Modelo da mensagem</label><textarea id="sdrCfgTexto" rows="7" maxlength="4000"></textarea></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button class="btn sm green" type="button" id="sdrCfgSalvar">Salvar modelo da etapa</button>
+            <button class="btn sm ghost" type="button" id="sdrCfgRestaurar">Voltar ao padrão</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sdr-kpis" id="sdrKpis"></div>
+
+      <div class="filtros" style="margin-bottom:12px">
+        <div><label for="sdrBusca">Buscar</label><input id="sdrBusca" type="search" placeholder="Nome, WhatsApp ou e-mail"></div>
+        <div><label for="sdrTurma">Turma</label><select id="sdrTurma"><option value="">Todas</option></select></div>
+        <div><label for="sdrPerfil">Perfil</label><select id="sdrPerfil"><option value="">Todos</option></select></div>
+        <div><label for="sdrEtapaF">Etapa</label><select id="sdrEtapaF"><option value="">Todas</option></select></div>
+      </div>
+
+      <div id="sdrConteudo"><p class="muted">Carregando pipeline...</p></div>
     </section>
 
     <section data-painel="leads" hidden>
@@ -355,15 +445,21 @@
         <p class="small muted" style="margin:0">O que você muda aqui vale em até 1 minuto, sem publicar nada.</p>
       </div>
       <div class="card" style="margin-bottom:14px">
-        <h3>Chaves de API</h3>
-        <p class="small muted" style="margin:0 0 10px">Por segurança as chaves ficam guardadas na Vercel, não no painel. Aqui você vê quais já estão gravadas. Para colocar ou trocar: abra a Vercel, cole a chave no nome indicado, salve e clique em <b>Redeploy</b>.</p>
+        <div class="hist-cab"><h3>Chaves de API e saúde</h3><button class="btn sm" type="button" id="btnTestarChaves">Testar chaves agora</button></div>
+        <p class="small muted" style="margin:0 0 10px">Por segurança as chaves ficam guardadas na Vercel, não no painel. Clique em <b>Testar chaves agora</b> para validar todas em tempo real. Um teste automático roda a cada 3 dias no Supabase e no Asaas para evitar pausas ou falhas silenciosas.</p>
+        <div id="saudeAuto" class="small muted" style="margin:0 0 10px"></div>
         <div id="cfgChaves"></div>
-        <a class="btn sm" style="margin-top:12px" href="https://vercel.com/barber-school1/semanadobarbeiro/settings/environment-variables" target="_blank" rel="noopener">Abrir chaves na Vercel</a>
+        <a class="btn sm ghost" style="margin-top:12px" href="https://vercel.com/barber-school1/semanadobarbeiro/settings/environment-variables" target="_blank" rel="noopener">Abrir chaves na Vercel</a>
       </div>
       <div class="card" style="margin-bottom:14px">
         <div class="hist-cab"><h3>Prospecção de barbearias</h3><button class="btn sm" type="button" id="prospRodar">Rodar agora</button></div>
         <p class="small muted" style="margin:0 0 8px">Todo mês, a Apify busca barbearias no Google Maps nas cidades da lista abaixo, uma por vez, sem passar do teto de gasto. Elas entram na aba Leads, lista <b>barbearias_maps</b>, só para convite por e-mail (WhatsApp frio fica bloqueado).</p>
         <div id="prospSt" class="small muted">Carregando...</div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="hist-cab"><h3>Tempo das aulas (YouTube)</h3><button class="btn sm" type="button" id="btnSyncAulas">Sincronizar do YouTube</button></div>
+        <p class="small muted" style="margin:0 0 10px">Duração usada no player e no cálculo da carga horária do certificado. Clique em <b>Sincronizar do YouTube</b> para puxar a duração real dos vídeos ou ajuste manualmente.</p>
+        <div id="aulasCfgLista" class="small muted">Carregando aulas...</div>
       </div>
       <div class="cfg-grid" id="cfgGrid"></div>
     </section>
@@ -459,6 +555,11 @@
         <div>
           <h3 style="margin-bottom:4px">Extensão do WhatsApp Web</h3>
           <div class="canais" id="gExt" style="margin:0"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 6px">
+            <button class="btn sm green" type="button" id="gConectarTop">Conectar extensão</button>
+            <button class="btn sm ghost" type="button" id="gDesconectar" style="color:var(--vermelho);border-color:var(--vermelho)">Desconectar extensão</button>
+            <span class="small" id="gExtAcaoMsg"></span>
+          </div>
           <ol class="ext-passos" id="gPassos">
             <li>Baixe a extensão, descompacte e abra <code>chrome://extensions</code> no Chrome.</li>
             <li>Ligue o <b>Modo do desenvolvedor</b> e clique em <b>Carregar sem compactação</b> → escolha a pasta.</li>
@@ -467,6 +568,28 @@
           </ol>
         </div>
         <a class="btn ghost" href="/assets/extensao-avisos.zip" download>Baixar extensão</a>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="hist-cab">
+          <div><h3 style="margin:0">Roleta de Números WhatsApp (mín. 3)</h3><p class="small muted" style="margin:2px 0 0">Cadastre ao menos 3 números para ter reserva caso o Meta bloqueie um. O número marcado como <b>Principal</b> é o que aparece na página de Obrigado, no botão de Suporte do App e em /suporte.</p></div>
+          <button class="btn sm ghost" type="button" id="rwAddBtn">+ Adicionar número</button>
+        </div>
+        <div class="filtros" style="margin:10px 0 6px">
+          <div><label for="rwModo">Modo de uso</label><select id="rwModo"><option value="principal">Usar Principal (troca automático se bloquear)</option><option value="roleta">Roleta automática entre números ativos</option></select></div>
+          <div><label for="rwCanal">Disparo das mensagens</label><select id="rwCanal"><option value="ambos">Pela Extensão e pelo Navegador (wa.me)</option><option value="extensao">Somente pela Extensão (WhatsApp Web)</option><option value="navegador">Somente pelo Navegador (wa.me)</option></select></div>
+          <label class="check" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="rwApenasPri"> <span>Na extensão, enviar só quando o Principal estiver conectado</span></label>
+        </div>
+        <div class="roleta-wa-grid" id="rwLista"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
+          <button class="btn green" type="button" id="rwSalvar">Salvar roleta de números</button>
+          <span class="small muted" id="rwStatus"></span>
+        </div>
+        <p class="erro" id="rwErro"></p>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--linha)">
+          <div class="hist-cab"><h4 style="margin:0">Fila do privado — disparar pelo navegador ou aguardar extensão</h4><button class="btn sm ghost" type="button" id="rwAtualizarFila">Atualizar fila</button></div>
+          <div class="roleta-wa-grid" id="rwFilaNav" style="margin-top:8px"></div>
+        </div>
       </div>
 
       <div class="card" id="gResumo" style="margin-bottom:14px">
@@ -528,9 +651,10 @@
 </div>
 
 <div class="ficha-fundo" id="fichaFundo" hidden><aside class="ficha" id="ficha" role="dialog" aria-modal="true" aria-label="Ficha do aluno"></aside></div>
+<div class="ficha-fundo" id="sdrFundo" hidden><aside class="ficha" id="sdrModal" role="dialog" aria-modal="true" aria-label="Atendimento SDR"></aside></div>
 
-<script src="/assets/config-publico.js"></script>
-<script src="/assets/common.js"></script>
+<script src="/assets/config-publico.js?v=20261129a"></script>
+<script src="/assets/common.js?v=20261129a"></script>
 <script>
 (() => {
   const { esc } = sdb;
@@ -557,6 +681,7 @@
     document.querySelectorAll('[data-painel]').forEach(p => { p.hidden = p.dataset.painel !== nome; });
     if (nome === 'enquete') carregarEnquete();
     if (nome === 'alunos') carregarAlunos();
+    if (nome === 'sdr') carregarSdr();
     if (nome === 'disparos') carregarDisparos();
     if (nome === 'leads') carregarLeads();
     if (nome === 'grupos') carregarGrupos();
@@ -586,9 +711,11 @@
       const ant = i ? E[i - 1].v : null;
       const pAnt = ant ? (e.v / ant * 100) : null, pTop = E[0].v ? (e.v / E[0].v * 100) : null;
       const fmt = (x) => x == null ? '—' : `${x.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
-      return `<div class="etapa"><div class="etapa-nome">${esc(e.nome)}<small>${i ? `${fmt(pAnt)} da etapa anterior · ${fmt(pTop)} do total` : 'topo do funil'}</small></div>
+      const temIds = e.ids && e.ids.length;
+      return `<div class="etapa${temIds ? ' clicavel' : ''}"${temIds ? ` data-fidx="${i}" role="button" tabindex="0"` : ''}><div class="etapa-nome">${esc(e.nome)}<small>${i ? `${fmt(pAnt)} da etapa anterior · ${fmt(pTop)} do total` : 'topo do funil'}${temIds ? ` · <b>Ver ${e.ids.length} leads →</b>` : ''}</small></div>
         <div class="etapa-barra"><span style="width:${Math.max(e.v / topo * 100, 0)}%">${e.v.toLocaleString('pt-BR')}</span></div></div>`;
     }).join('');
+    $('funil').querySelectorAll('[data-fidx]').forEach(el => el.onclick = () => { const e = E[Number(el.dataset.fidx)]; if (e?.ids?.length) irAlunos({ ids: new Set(e.ids), idsTitulo: e.nome }); });
     $('extras').innerHTML = `<div><b>${d.extras.certificados}</b><span>Certificados</span></div><div><b>${d.extras.barbeearia}</b><span>Barbeearia</span></div><div><b style="font-size:1.3rem">${brlA(d.extras.receita)}</b><span>Receita estimada</span></div>`;
     $('kpis').innerHTML = '';
     [['Ver alunos', () => irAlunos({})], ['Ver gráficos da enquete', () => abrirAba('enquete')], ['Quem assistiu', () => irAlunos({ sit: 'assistiu' })], ['Quem comprou', () => irAlunos({ sit: 'curso' })]].forEach(([l, fn]) => {
@@ -597,14 +724,91 @@
     const pc = (a, b) => b ? `${(a / b * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%` : '—';
     $('tCanais').innerHTML = '<tr><th>Canal</th><th class="n">Visitas</th><th class="n">Cadastros</th><th class="n">Conv.</th><th class="n">Assistiram</th><th class="n">Cert.</th><th class="n">Cursos</th><th class="n">Conv. venda</th><th class="n">Receita</th></tr>' +
       ((d.canais || []).map(c => `<tr><td>${esc(c.canal)}</td><td class="n">${c.visitas}</td><td class="n">${c.cadastros}</td><td class="n">${pc(c.cadastros, c.visitas)}</td><td class="n">${c.assistiram}</td><td class="n">${c.certificados}</td><td class="n">${c.cursos}</td><td class="n">${pc(c.cursos, c.cadastros)}</td><td class="n">${brlA(c.receita)}</td></tr>`).join('') || '<tr><td class="muted" colspan="9">Sem dados ainda</td></tr>');
-    $('tCamp').innerHTML = '<tr><th>Campanha</th><th class="n">Visitas</th><th class="n">Cadastros</th><th class="n">Conv.</th><th class="n">Assistiram</th><th class="n">Cert.</th><th class="n">Cursos</th><th class="n">Conv. venda</th><th class="n">Receita</th></tr>' +
-      (d.campanhas.map(c => `<tr data-camp="${esc(c.campanha)}"><td>${esc(c.campanha)}</td><td class="n">${c.visitas}</td><td class="n">${c.cadastros}</td><td class="n">${pc(c.cadastros, c.visitas)}</td><td class="n">${c.assistiram}</td><td class="n">${c.certificados}</td><td class="n">${c.cursos}</td><td class="n">${pc(c.cursos, c.cadastros)}</td><td class="n">${brlA(c.receita)}</td></tr>`).join('') || '<tr><td class="muted" colspan="9">Sem dados ainda</td></tr>');
+    const temGasto = (d.campanhas || []).some(c => c.gasto_meta != null);
+    $('tCamp').innerHTML = `<tr><th>Campanha</th><th class="n">Visitas</th><th class="n">Cadastros</th><th class="n">Conv.</th><th class="n">Assistiram</th><th class="n">Cert.</th><th class="n">Cursos</th><th class="n">Conv. venda</th><th class="n">Receita</th>${temGasto ? '<th class="n">Gasto Meta</th><th class="n">CPL</th><th class="n">ROAS</th>' : ''}</tr>` +
+      (d.campanhas.map(c => `<tr data-camp="${esc(c.campanha)}"><td>${esc(c.campanha)}</td><td class="n">${c.visitas}</td><td class="n">${c.cadastros}</td><td class="n">${pc(c.cadastros, c.visitas)}</td><td class="n">${c.assistiram}</td><td class="n">${c.certificados}</td><td class="n">${c.cursos}</td><td class="n">${pc(c.cursos, c.cadastros)}</td><td class="n">${brlA(c.receita)}</td>${temGasto ? `<td class="n">${c.gasto_meta != null ? brlA(c.gasto_meta) : '—'}</td><td class="n">${c.cpl != null ? brlA(c.cpl) : '—'}</td><td class="n">${c.roas != null ? `${c.roas.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}x` : '—'}</td>` : ''}</tr>`).join('') || `<tr><td class="muted" colspan="${temGasto ? 12 : 9}">Sem dados ainda</td></tr>`);
     $('tCamp').querySelectorAll('[data-camp]').forEach(tr => tr.onclick = () => { R.campanha = tr.dataset.camp; $('rCamp').value = R.campanha; carregarResumo(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('tTurmas').innerHTML = '<tr><th>Turma</th><th class="n">Cadastros</th><th class="n">Assistiram</th><th class="n">Cursos</th><th class="n">Conv. venda</th><th class="n">Receita</th></tr>' +
       d.turmas.map(t => `<tr><td>${rot(t.turma)}${t.turma === d.turma_atual ? ' <small class="muted">(atual)</small>' : ''}</td><td class="n">${t.cadastros}</td><td class="n">${t.assistiram}</td><td class="n">${t.cursos}</td><td class="n">${pc(t.cursos, t.cadastros)}</td><td class="n">${brlA(t.receita)}</td></tr>`).join('');
     $('tAulas').innerHTML = '<tr><th>Aula</th><th class="n">Alunos</th></tr>' + d.aulas.map(a => `<tr><td>${a.ordem}. ${esc(a.titulo)}</td><td class="n">${a.assistiram}</td></tr>`).join('');
     $('tDias').innerHTML = tabela(d.cadastros_por_dia) || '<tr><td class="muted">Nenhum cadastro ainda</td></tr>';
     $('tOrig').innerHTML = tabela(d.por_origem) || '<tr><td class="muted">—</td></tr>';
+
+    // Visão detalhada de rastreamento, fluxo página a página e acessos
+    const ra = d.rastreamento || {};
+    $('rastSub').textContent = `${(ra.sessoes_unicas || 0).toLocaleString('pt-BR')} sessões únicas · ${(ra.eventos_trilha || 0).toLocaleString('pt-BR')} eventos na trilha`;
+    const tagSt = (ok, txt) => `<span class="canal-st ${ok ? 'ok' : 'sim'}" style="margin:0"><i></i>${esc(txt)}</span>`;
+    $('rastSelos').innerHTML = [
+      tagSt(true, `GTM: ${ra.gtm || 'GTM-MCJXCLHW'}`),
+      tagSt(true, `GA4: ${ra.ga4 || 'G-JEHPETJGDR'}`),
+      tagSt(true, `Clarity: ${ra.clarity || 'zjhvbjorkp'}`),
+      tagSt(!!sdb.C?.PIXEL_ID, sdb.C?.PIXEL_ID ? `Meta Pixel: ${sdb.C.PIXEL_ID}` : 'Meta Pixel: desligado'),
+      tagSt(!!ra.capi, ra.capi ? 'Meta CAPI: ativa' : 'Meta CAPI: inativa'),
+      tagSt(!!ra.meta_ads, ra.meta_ads ? 'Meta Ads: conectado' : 'Meta Ads: falta token'),
+    ].join('');
+
+    const ma = d.meta_ads || {};
+    if (!ma.configurado) {
+      $('metaAdsSub').textContent = 'Não configurado';
+      $('metaAdsKpis').hidden = true;
+      $('metaAdsMsg').innerHTML = `${esc(ma.motivo || 'Adicione META_ADS_TOKEN e META_AD_ACCOUNT_ID na Vercel.')} <a href="https://vercel.com/barber-school1/semanadobarbeiro/settings/environment-variables" target="_blank" rel="noopener">Abrir variáveis na Vercel →</a>`;
+      $('tMetaAds').innerHTML = '';
+    } else if (ma.erro) {
+      $('metaAdsSub').textContent = ma.periodo ? `${ma.periodo.since} → ${ma.periodo.until}` : '';
+      $('metaAdsKpis').hidden = true;
+      $('metaAdsMsg').innerHTML = `<span class="erro" style="margin:0">Erro ao consultar Meta Ads: ${esc(ma.erro)}</span>`;
+      $('tMetaAds').innerHTML = '';
+    } else {
+      const mt = ma.totais || {};
+      const roasTot = mt.spend ? (d.extras?.receita || 0) / mt.spend : null;
+      $('metaAdsSub').textContent = `${ma.conta?.nome || ma.conta?.id || ''} · ${ma.periodo?.since || ''} a ${ma.periodo?.until || ''}`;
+      $('metaAdsKpis').hidden = false;
+      $('metaAdsKpis').innerHTML = `<div><b style="font-size:1.3rem">${brlA(mt.spend)}</b><span>Investido</span></div><div><b style="font-size:1.3rem">${(mt.impressions || 0).toLocaleString('pt-BR')}</b><span>Impressões</span></div><div><b style="font-size:1.3rem">${(mt.clicks || 0).toLocaleString('pt-BR')}</b><span>Cliques (${(mt.ctr || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%)</span></div><div><b style="font-size:1.3rem">${mt.leads_meta || 0}</b><span>Leads Meta${mt.cpl_meta ? ` · CPL ${brlA(mt.cpl_meta)}` : ''}</span></div><div><b style="font-size:1.3rem">${roasTot != null ? roasTot.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + 'x' : '—'}</b><span>ROAS estimado</span></div>`;
+      $('metaAdsMsg').innerHTML = ma.erros?.length ? `<span class="erro" style="margin:0 0 8px;display:block">Alguma conta falhou: ${esc(ma.erros.map(e => `${e.conta}: ${e.erro}`).join(' | '))}</span>` : '';
+      $('tMetaAds').innerHTML = '<tr><th>Conta</th><th>Campanha (Meta)</th><th>Status</th><th class="n">Investido</th><th class="n">Impressões</th><th class="n">Cliques</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">Leads</th><th class="n">CPL</th></tr>' +
+        ((ma.campanhas || []).map(c => `<tr><td><small class="muted">${esc(c.conta_nome || c.conta_id || '')}</small></td><td>${esc(c.nome)}</td><td><span class="selo ${c.status === 'ACTIVE' ? 'ok' : ''}">${esc(c.status)}</span></td><td class="n">${brlA(c.spend)}</td><td class="n">${c.impressions.toLocaleString('pt-BR')}</td><td class="n">${c.clicks.toLocaleString('pt-BR')}</td><td class="n">${c.ctr.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</td><td class="n">${brlA(c.cpc)}</td><td class="n">${c.leads_meta}</td><td class="n">${c.cpl_meta != null ? brlA(c.cpl_meta) : '—'}</td></tr>`).join('') || '<tr><td class="muted" colspan="10">Nenhuma campanha com gasto nesse período</td></tr>');
+    }
+
+    const FS = d.fluxo_site || [], fTopo = Math.max(...FS.map(e => e.v), 1);
+    $('fluxoSite').innerHTML = FS.map((e, i) => {
+      const ant = i ? FS[i - 1].v : null;
+      const pAnt = ant ? (e.v / ant * 100) : null, pTop = FS[0]?.v ? (e.v / FS[0].v * 100) : null;
+      const perda = ant && ant > e.v ? ` · <span class="perda">-${(100 - e.v / ant * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% perda</span>` : '';
+      const fmt = (x) => x == null ? '—' : `${x.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
+      const temIds = e.ids && e.ids.length;
+      return `<div class="etapa${temIds ? ' clicavel' : ''}"${temIds ? ` data-fsidx="${i}" role="button" tabindex="0"` : ''}><div class="etapa-nome">${esc(e.nome)}<small>${i ? `${fmt(pAnt)} da anterior · ${fmt(pTop)} do total` : 'entrada do funil'}${perda}${temIds ? ` · <b>Ver ${e.ids.length} leads →</b>` : ''}</small></div>
+        <div class="etapa-barra"><span style="width:${Math.max(e.v / fTopo * 100, 0)}%">${e.v.toLocaleString('pt-BR')}</span></div></div>`;
+    }).join('');
+    $('fluxoSite').querySelectorAll('[data-fsidx]').forEach(el => el.onclick = () => { const e = FS[Number(el.dataset.fsidx)]; if (e?.ids?.length) irAlunos({ ids: new Set(e.ids), idsTitulo: e.nome }); });
+
+    const nomePag = (p) => ({
+      'site/': 'Landing (/)', 'site/quiz': 'Quiz (/quiz)', 'site/certificado': 'Certificado (/certificado)',
+      'site/obrigado': 'Obrigado (/obrigado)', 'site/privacidade': 'Privacidade (/privacidade)',
+      'app/': 'App de aulas (app/)', 'app/certificado': 'Certificado PDF (app)',
+    }[p] || p);
+    $('tPaginas').innerHTML = '<tr><th>Página</th><th class="n">Sessões</th><th class="n">Views</th></tr>' +
+      ((d.paginas || []).map(p => `<tr><td>${esc(nomePag(p.pagina))} <small class="muted">${esc(p.pagina)}</small></td><td class="n">${p.sessoes}</td><td class="n">${p.views}</td></tr>`).join('') || '<tr><td class="muted" colspan="3">Sem acessos ainda</td></tr>');
+
+    const qp = d.quiz_passos || [], q0 = qp[0]?.v || 0;
+    $('tQuizPassos').innerHTML = '<tr><th>Etapa do Quiz</th><th class="n">Pessoas</th><th class="n">Retenção</th></tr>' +
+      (qp.map((x, idx) => `<tr><td>${esc(x.etapa)}</td><td class="n">${x.v}</td><td class="n">${idx === 0 ? '100%' : pc(x.v, q0)}</td></tr>`).join('') || '<tr><td class="muted" colspan="3">Sem dados ainda</td></tr>');
+
+    $('tAcoes').innerHTML = '<tr><th>Ação</th><th class="n">Sessões</th><th class="n">Cliques/Eventos</th></tr>' +
+      ((d.acoes || []).map(a => `<tr><td>${esc(TR[a.tipo] || a.tipo)}</td><td class="n">${a.sessoes}</td><td class="n">${a.total}</td></tr>`).join('') || '<tr><td class="muted" colspan="3">Sem ações registradas ainda</td></tr>');
+
+    $('tErrosForm').innerHTML = '<tr><th>Erro exibido ao usuário</th><th class="n">Ocorrências</th></tr>' +
+      ((d.erros_form || []).map(e => `<tr><td>${esc(e.motivo)}</td><td class="n">${e.total}</td></tr>`).join('') || '<tr><td class="muted" colspan="2">Nenhum erro de formulário registrado</td></tr>');
+
+    $('tRefs').innerHTML = '<tr><th>Origem (referrer)</th><th class="n">Sessões</th><th class="n">Views</th></tr>' +
+      ((d.referrers || []).map(r => `<tr><td>${esc(r.ref)}</td><td class="n">${r.sessoes}</td><td class="n">${r.views}</td></tr>`).join('') || '<tr><td class="muted" colspan="3">Sem dados ainda</td></tr>');
+
+    $('tAcessosDia').innerHTML = '<tr><th>Dia</th><th class="n">Sessões</th><th class="n">Views</th></tr>' +
+      ((d.acessos_por_dia || []).slice().reverse().slice(0, 21).map(x => `<tr><td>${esc(x.dia)}</td><td class="n">${x.sessoes}</td><td class="n">${x.views}</td></tr>`).join('') || '<tr><td class="muted" colspan="3">Sem acessos ainda</td></tr>');
+
+    const hrs = (d.acessos_por_hora || []).filter(h => h.views > 0);
+    const maxH = Math.max(...hrs.map(h => h.sessoes), 1);
+    $('tAcessosHora').innerHTML = '<tr><th>Hora</th><th>Volume</th><th class="n">Sessões</th><th class="n">Views</th></tr>' +
+      (hrs.map(h => `<tr><td>${esc(h.hora)}</td><td style="width:45%"><div class="barrinha"><span style="width:${Math.round(h.sessoes / maxH * 100)}%"></span></div></td><td class="n">${h.sessoes}</td><td class="n">${h.views}</td></tr>`).join('') || '<tr><td class="muted" colspan="4">Sem acessos ainda</td></tr>');
   }
 
   // ---------- enquete ----------
@@ -633,9 +837,9 @@
   }
 
   // ---------- alunos ----------
-  const F = { busca: '', turma: '', perfil: '', sit: '', resp: null, limite: 60 };
+  const F = { busca: '', turma: '', perfil: '', sit: '', resp: null, ids: null, idsTitulo: '', limite: 60 };
   function irAlunos(o) {
-    Object.assign(F, { busca: '', turma: '', perfil: '', sit: '', resp: null, limite: 60 }, o);
+    Object.assign(F, { busca: '', turma: '', perfil: '', sit: '', resp: null, ids: null, idsTitulo: '', limite: 60 }, o);
     $('busca').value = F.busca; $('fSit').value = F.sit;
     abrirAba('alunos');
   }
@@ -657,6 +861,7 @@
       if (F.turma && a.turma !== F.turma) return false;
       if (F.perfil && a.perfil !== F.perfil) return false;
       if (F.resp && a.quiz?.[F.resp.k] !== F.resp.v) return false;
+      if (F.ids && !F.ids.has(a.id)) return false;
       switch (F.sit) {
         case 'quiz': return !!a.quiz_at;
         case 'sem_quiz': return !a.quiz_at;
@@ -665,6 +870,7 @@
         case 'todas': return a.aulas >= 10;
         case 'cert_pago': return a.cert_status === 'pago';
         case 'cert_pendente': return a.cert_status === 'pendente';
+        case 'cert_nao_pago': return a.cert_status !== 'pago' && (a.cert_status === 'pendente' || a.cert_status === 'cancelado' || !!a.cert_gerou);
         case 'curso': return a.curso_status === 'pago';
         case 'sem_curso': return a.curso_status !== 'pago';
         case 'barbeearia': return a.barberhub_status === 'pago';
@@ -677,6 +883,8 @@
     if (a.perfil) s.push(`<span class="selo">${esc(cache.alunos.perfis[a.perfil] || a.perfil)}</span>`);
     s.push(`<span class="selo${a.aulas ? ' br' : ''}">${a.aulas}/10 aulas</span>`);
     if (a.cert_status === 'pago') s.push('<span class="selo ok">Certificado</span>');
+    else if (a.cert_status === 'pendente') s.push('<span class="selo warn">Cert. aberto</span>');
+    else if (a.cert_gerou) s.push('<span class="selo warn">Gerou cert.</span>');
     if (a.curso_status === 'pago') s.push('<span class="selo ok">Curso</span>');
     if (a.barberhub_status === 'pago') s.push('<span class="selo ok">Barbeearia</span>');
     return s.join('');
@@ -687,6 +895,12 @@
       const c = document.createElement('span'); c.className = 'chip-filtro';
       c.innerHTML = `<span>${esc(F.resp.p)} → <b>${esc(F.resp.t)}</b></span> <button type="button" aria-label="Tirar filtro">×</button>`;
       c.querySelector('button').onclick = () => { F.resp = null; renderAlunos(); };
+      $('chipResp').appendChild(c);
+    }
+    if (F.ids) {
+      const c = document.createElement('span'); c.className = 'chip-filtro';
+      c.innerHTML = `<span>Fluxo: <b>${esc(F.idsTitulo || 'Etapa')}</b> (${F.ids.size})</span> <button type="button" aria-label="Tirar filtro">×</button>`;
+      c.querySelector('button').onclick = () => { F.ids = null; F.idsTitulo = ''; renderAlunos(); };
       $('chipResp').appendChild(c);
     }
     const L = filtrados();
@@ -710,9 +924,9 @@
   $('exportar').onclick = () => {
     const P = cache.alunos.perguntas, perfis = cache.alunos.perfis;
     const st = (v) => ({ pago: 'pago', pendente: 'pendente', cancelado: 'cancelado', reembolsado: 'reembolsado' }[v] || '');
-    const cab = ['nome', 'primeiro_nome', 'whatsapp', 'email', 'turma', 'perfil', ...P.map(q => q.k), 'aulas_assistidas', 'giros_roleta', 'certificado', 'curso', 'barbeearia', 'origem', 'utm_source', 'utm_campaign', 'cadastro', 'ultimo_acesso'];
+    const cab = ['nome', 'primeiro_nome', 'whatsapp', 'email', 'uf', 'cidade', 'turma', 'perfil', ...P.map(q => q.k), 'aulas_assistidas', 'giros_roleta', 'certificado', 'curso', 'barbeearia', 'origem', 'utm_source', 'utm_campaign', 'cadastro', 'ultimo_acesso'];
     const linhas = filtrados().map(a => [
-      a.nome, String(a.nome || '').split(' ')[0], a.whatsapp, a.email, a.turma || '', perfis[a.perfil] || '', ...P.map(q => q.o[a.quiz?.[q.k]] || ''),
+      a.nome, String(a.nome || '').split(' ')[0], a.whatsapp, a.email, a.uf || '', a.cidade || '', a.turma || '', perfis[a.perfil] || '', ...P.map(q => q.o[a.quiz?.[q.k]] || a.quiz?.[q.k] || ''),
       a.aulas, a.giros, st(a.cert_status), st(a.curso_status), st(a.barberhub_status), a.origem || '', a.utm_source || '', a.utm_campaign || '', dataBR(a.created_at), a.last_seen_at ? dataBR(a.last_seen_at) : '',
     ]);
     const q = (v) => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -724,8 +938,8 @@
 
   // ---------- ficha do aluno ----------
   const ST = { pago: 'Pago', pendente: 'Pendente', cancelado: 'Cancelado', reembolsado: 'Reembolsado' };
-  const TR = { visita: 'Visitou', cta_clique: 'Clicou para se cadastrar', cert_pix: 'Viu o Pix do certificado', cert_cartao: 'Abriu cartão/boleto do certificado', whatsapp_clique: 'Ativou avisos no WhatsApp', instagram_clique: 'Abriu o Instagram', app_aberto: 'Abriu o app', roleta_vista: 'Viu a roleta', aula_play: 'Deu play na aula', oferta_vista: 'Viu a oferta do curso', checkout_clique: 'Clicou em comprar o curso', saiba_mais_clique: 'Clicou em Saiba mais', live_clique: 'Clicou na live', grupo_clique: 'Entrou no grupo', barberhub_vista: 'Viu a oferta da Barbeearia', barberhub_clique: 'Clicou na Barbeearia', ja_participou: 'Tentou se cadastrar de novo', ja_inscrito: 'Já inscrito (link reenviado por e-mail)', barberschool_clique: 'Abriu o site da Barber School', premio_clique: 'Abriu o prêmio da roleta' };
-  const EV = { cadastro: 'Cadastro', quiz: 'Respondeu a enquete', cert_cobranca: 'Gerou a cobrança do certificado', barberhub_cobranca: 'Gerou a cobrança da Barbeearia', roleta: 'Girou a roleta', aula_assistida: 'Concluiu uma aula', asaas_PAYMENT_CONFIRMED: 'Pagamento confirmado (Asaas)', asaas_PAYMENT_RECEIVED: 'Pagamento recebido (Asaas)', hotmart_PURCHASE_APPROVED: 'Compra aprovada (Hotmart)', hotmart_PURCHASE_COMPLETE: 'Compra completa (Hotmart)', hotmart_PURCHASE_REFUNDED: 'Reembolso (Hotmart)', cadastro_repetido: 'Tentou se cadastrar de novo (bloqueado)', email_boas_vindas: 'Recebeu o e-mail de boas-vindas', email_descadastro: 'Saiu da lista de e-mails', acesso_reenviado: 'Pediu o acesso de novo (link enviado ao e-mail)', cert_pago_consulta: 'Pagamento do certificado confirmado (consulta)', email_boas_vindas_falha: 'Falhou o e-mail de boas-vindas' };
+  const TR = { visita: 'Visitou', cta_clique: 'Clicou para se cadastrar', form_foco: 'Começou a preencher o formulário', form_erro: 'Erro no formulário', quiz_inicio: 'Iniciou o quiz', quiz_passo: 'Respondeu pergunta do quiz', quiz_fim: 'Concluiu o quiz', cert_iniciar: 'Tentou gerar certificado', cert_pix: 'Viu o Pix do certificado', cert_cartao: 'Abriu cartão/boleto do certificado', cert_recusou: 'Recusou certificado ("só aulas grátis")', whatsapp_clique: 'Ativou avisos no WhatsApp', instagram_clique: 'Abriu o Instagram', app_aberto: 'Abriu o app', roleta_vista: 'Viu a roleta', aula_play: 'Deu play na aula', oferta_vista: 'Viu a oferta do curso', checkout_clique: 'Clicou em comprar o curso', saiba_mais_clique: 'Clicou em Saiba mais', live_clique: 'Clicou na live', grupo_clique: 'Entrou no grupo', barberhub_vista: 'Viu a oferta da Barbeearia', barberhub_clique: 'Clicou na Barbeearia', ja_participou: 'Tentou se cadastrar de novo', ja_inscrito: 'Já inscrito (link reenviado por e-mail)', barberschool_clique: 'Abriu o site da Barber School', premio_clique: 'Abriu o prêmio da roleta' };
+  const EV = { cadastro: 'Cadastro', quiz: 'Respondeu a enquete', cert_cobranca: 'Gerou a cobrança do certificado', cert_pix_expirado: 'Pix do certificado expirou sem pagamento', cert_uc_aberta: 'Abriu última chance do certificado', cert_uc_liberada: 'Recebeu link última chance', wa_saiu_fila: 'Saiu do grupo (mensagem na fila)', sdr_etapa: 'SDR moveu no funil', sdr_msg: 'SDR enviou mensagem', barberhub_cobranca: 'Gerou a cobrança da Barbeearia', roleta: 'Girou a roleta', aula_assistida: 'Concluiu uma aula', asaas_PAYMENT_CONFIRMED: 'Pagamento confirmado (Asaas)', asaas_PAYMENT_RECEIVED: 'Pagamento recebido (Asaas)', hotmart_PURCHASE_APPROVED: 'Compra aprovada (Hotmart)', hotmart_PURCHASE_COMPLETE: 'Compra completa (Hotmart)', hotmart_PURCHASE_REFUNDED: 'Reembolso (Hotmart)', cadastro_repetido: 'Tentou se cadastrar de novo (bloqueado)', email_boas_vindas: 'Recebeu o e-mail de boas-vindas', email_descadastro: 'Saiu da lista de e-mails', acesso_reenviado: 'Pediu o acesso de novo (link enviado ao e-mail)', cert_pago_consulta: 'Pagamento do certificado confirmado (consulta)', certificado_enviado: 'Certificado PDF enviado por e-mail', email_boas_vindas_falha: 'Falhou o e-mail de boas-vindas' };
   async function abrirFicha(id) {
     $('fichaFundo').hidden = false; document.body.style.overflow = 'hidden';
     $('ficha').innerHTML = '<p class="muted">Carregando...</p>';
@@ -743,6 +957,7 @@
         <div class="card"><h4>Contato e cadastro</h4><dl class="dl">
           <dt>WhatsApp</dt><dd>${esc(fone(a.whatsapp))}</dd>
           <dt>E-mail</dt><dd>${esc(a.email)}</dd>
+          <dt>Cidade</dt><dd>${a.cidade ? esc(a.cidade) + ' / ' + esc(a.uf || '') : 'Ainda não informou'}</dd>
           <dt>Turma</dt><dd>${d.turma ? d.turma.slice(8, 10) + '/' + d.turma.slice(5, 7) : '—'}</dd>
           <dt>Cadastro</dt><dd>${dataBR(a.created_at, true)}</dd>
           <dt>Último acesso</dt><dd>${a.last_seen_at ? dataBR(a.last_seen_at, true) : 'Ainda não abriu o app'}</dd>
@@ -755,13 +970,55 @@
           <dt>Certificado</dt><dd>${ST[a.cert_status] || '—'}${a.cert_status ? ` · ${({ PIX: 'Pix', CREDIT_CARD: 'cartão', BOLETO: 'boleto', UNDEFINED: 'cliente ainda não escolheu' })[a.cert_forma] || 'forma não registrada'}` : ''}${a.cert_valor ? ` · ${brlA(Number(a.cert_valor))}` : ''}${a.cert_paid_at ? ` · pago ${dataBR(a.cert_paid_at, true)}` : a.cert_criado_em ? ` · gerado ${dataBR(a.cert_criado_em, true)}` : ''}${a.cert_status === 'pendente' && a.cert_expira_em ? ` · vence ${dataBR(a.cert_expira_em, true)}` : ''}</dd>
           <dt>Curso</dt><dd>${ST[a.curso_status] || '—'}${a.curso_paid_at ? ` · ${dataBR(a.curso_paid_at, true)}` : ''}</dd>
           <dt>Barbeearia</dt><dd>${ST[a.barberhub_status] || '—'}${a.barberhub_paid_at ? ` · ${dataBR(a.barberhub_paid_at, true)}` : ''}</dd>
-        </dl></div>
+        </dl>${a.cert_status === 'pago' ? `
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--linha)">
+            <button class="btn sm green" type="button" id="btnGerarCert">Gerar certificado</button>
+            <div id="certModulo" hidden style="margin-top:12px;padding:12px;background:var(--papel-2);border:1px solid var(--bronze);border-radius:10px">
+              <div class="small" style="margin-bottom:8px"><b>Certificado em PDF · ${esc(a.nome)}</b><br><span class="muted">${(() => { const env = d.eventos.find(e => e.tipo === 'certificado_enviado'); return env ? `Último envio por e-mail: ${dataBR(env.created_at, true)}` : 'Pronto para baixar ou enviar ao e-mail do aluno.'; })()}</span></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn sm" type="button" id="btnBaixarCert">Baixar PDF</button>
+                <button class="btn sm green" type="button" id="btnEnviarCert">Enviar para o e-mail do aluno</button>
+              </div>
+              <p class="small" id="certModMsg" style="margin:8px 0 0" hidden></p>
+            </div>
+          </div>` : ''}</div>
         <div class="card"><h4>Aulas · ${vistas} de ${d.aulas.length}</h4><ul class="aulas-lista">${d.aulas.map(x => `<li><span class="${x.assistiu_em ? 'v' : 'x'}">${x.assistiu_em ? '✓' : '·'}</span><span>${x.ordem}. ${esc(x.titulo)}${x.assistiu_em ? ` <small class="muted">${dataBR(x.assistiu_em, true)}</small>` : ''}</span></li>`).join('')}</ul></div>
         <div class="card"><h4>Roleta</h4>${d.roleta.length ? `<dl class="dl">${d.roleta.map(r => `<dt>Dia ${r.dia}</dt><dd>${esc(r.premio)}</dd>`).join('')}</dl>` : '<p class="muted small" style="margin:0">Ainda não girou.</p>'}</div>
         <div class="card"><h4>Ações no site e no app</h4>${d.trilha.length ? `<ul class="aulas-lista">${d.trilha.map(t => `<li><small class="muted" style="min-width:86px">${dataBR(t.created_at, true)}</small><span>${esc(TR[t.tipo] || t.tipo)}${t.detalhe ? ` <small class="muted">${esc(t.detalhe)}</small>` : ''}${t.tipo === 'visita' ? ` <small class="muted">${esc(t.pagina || '')}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="muted small" style="margin:0">Sem ações registradas.</p>'}</div>
         <div class="card"><h4>Histórico</h4>${d.eventos.length ? `<ul class="aulas-lista">${d.eventos.map(e => `<li><small class="muted" style="min-width:86px">${dataBR(e.created_at, true)}</small><span>${esc(EV[e.tipo] || e.tipo)}</span></li>`).join('')}</ul>` : '<p class="muted small" style="margin:0">Sem eventos.</p>'}</div>`;
       $('fecharFicha').onclick = fecharFicha;
       $('fecharFicha').focus();
+      if ($('btnGerarCert')) {
+        $('btnGerarCert').onclick = () => { $('certModulo').hidden = false; $('btnGerarCert').hidden = true; };
+        $('btnBaixarCert').onclick = async () => {
+          const b = $('btnBaixarCert'), msg = $('certModMsg');
+          b.disabled = true; b.textContent = 'Gerando PDF...'; msg.hidden = true;
+          try {
+            const r = await fetch(`/api/admin?ver=certificado_pdf&id=${encodeURIComponent(a.id)}`, { headers: { 'x-admin-key': KEY } });
+            if (!r.ok) { const er = await r.json().catch(() => ({})); throw new Error(er.erro || 'Erro ao gerar PDF'); }
+            const blob = await r.blob();
+            const url = URL.createObjectURL(blob);
+            const lnk = document.createElement('a');
+            const slug = String(a.nome || 'aluno').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'aluno';
+            lnk.href = url; lnk.download = `certificado-${slug}.pdf`;
+            document.body.appendChild(lnk); lnk.click(); lnk.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            msg.className = 'small ok'; msg.textContent = 'PDF gerado e baixado ✓'; msg.hidden = false;
+          } catch (e) { msg.className = 'small erro'; msg.textContent = e.message; msg.hidden = false; }
+          b.disabled = false; b.textContent = 'Baixar PDF';
+        };
+        $('btnEnviarCert').onclick = async () => {
+          const b = $('btnEnviarCert'), msg = $('certModMsg');
+          b.disabled = true; b.textContent = 'Enviando...'; msg.hidden = true;
+          try {
+            const r = await fetch(`/api/admin?ver=certificado_enviar&id=${encodeURIComponent(a.id)}`, { method: 'POST', headers: { 'x-admin-key': KEY, 'Content-Type': 'application/json' }, body: '{}' });
+            const res = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(res.erro || 'Erro ao enviar e-mail');
+            msg.className = 'small ok'; msg.textContent = `Certificado enviado para ${res.email}${res.simulado ? ' (simulado)' : ''} ✓`; msg.hidden = false;
+          } catch (e) { msg.className = 'small erro'; msg.textContent = e.message; msg.hidden = false; }
+          b.disabled = false; b.textContent = 'Enviar para o e-mail do aluno';
+        };
+      }
     } catch (err) { $('ficha').innerHTML = `<p class="erro">${esc(err.message)}</p><button class="fechar" type="button" onclick="this.closest('.ficha-fundo').hidden=true;document.body.style.overflow=''">Fechar</button>`; }
   }
   function fecharFicha() { $('fichaFundo').hidden = true; document.body.style.overflow = ''; }
@@ -994,14 +1251,94 @@
     catch (x) { sdb.toast(x.message); } finally { $('prospRodar').disabled = false; }
   };
 
+  function pintaSaude(r) {
+    if (!r) {
+      $('saudeAuto').innerHTML = 'Teste automático (a cada 3 dias): <b>ainda não executado</b>. Clique em <b>Testar chaves agora</b> para rodar o primeiro.';
+      return;
+    }
+    const selo = (ok, txt) => `<span class="canal-st ${ok ? 'ok' : 'erro'}" style="margin:0"><i></i>${esc(txt)}</span>`;
+    $('saudeAuto').innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      ${selo(r.supabase_ok, r.supabase_ok ? 'Supabase OK' : 'Supabase ERRO')}
+      ${selo(r.asaas_ok, r.asaas_ok ? 'Asaas OK' : 'Asaas ERRO')}
+      <span>Última verificação (${esc(r.origem || 'auto')}): <b>${sdb.quando(r.em)}</b></span>
+    </div>`;
+  }
+
+  function pintaTesteChaves(r) {
+    pintaSaude(r);
+    const badge = (c) => {
+      if (c.status === 'ok') return `<span class="canal-st ok" style="margin:0"><i></i>OK${c.ms ? ` · ${c.ms}ms` : ''}</span>`;
+      if (c.status === 'opcional') return '<span class="canal-st sim" style="margin:0"><i></i>OPCIONAL</span>';
+      if (c.status === 'falta') return '<span class="canal-st erro" style="margin:0"><i></i>FALTA</span>';
+      return '<span class="canal-st erro" style="margin:0"><i></i>ERRO</span>';
+    };
+    const itens = (r?.itens || []).map(c => `<div style="display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid rgba(0,0,0,.07);flex-wrap:wrap">${badge(c)}<b>${esc(c.rotulo)}</b><code>${esc(c.nome)}</code><span class="small ${c.ok === false ? 'erro' : 'muted'}" style="margin:0">${esc(c.detalhe || '')}</span></div>`).join('');
+    const wh = $('cfgChaves').querySelector('[data-wh]');
+    const whHtml = wh ? wh.outerHTML : '';
+    $('cfgChaves').innerHTML = itens + whHtml;
+    if ($('whResendCp')) $('whResendCp').onclick = () => navigator.clipboard.writeText($('whResend').textContent).then(() => sdb.toast('URL copiada'));
+  }
+
+  function pintaAulasCfg(aulas) {
+    const box = $('aulasCfgLista');
+    if (!aulas?.length) { box.textContent = 'Nenhuma aula cadastrada.'; return; }
+    const total = aulas.reduce((s, a) => s + (Number(a.duracao_min) || 0), 0);
+    box.innerHTML = `<p class="small muted" style="margin:0 0 8px">Carga horária total atual: <b>${total} min</b> (${Math.floor(total / 60)}h${String(total % 60).padStart(2, '0')})</p>` +
+      aulas.map(a => `<div class="cfg-linha" style="padding:6px 0;border-top:1px solid rgba(0,0,0,.07);align-items:center">
+        <div style="flex:1;min-width:180px"><b>${a.ordem}. ${esc(a.titulo)}</b> <small class="muted">(${esc(a.youtube_id || 'sem YouTube ID')})</small></div>
+        <input type="number" min="1" max="600" value="${Number(a.duracao_min || 0)}" data-aula-dur="${a.id}" style="width:76px;padding:6px 8px"> <span class="small muted">min</span>
+        <button class="btn sm" type="button" data-aula-save="${a.id}">Salvar</button>
+      </div>`).join('');
+    box.querySelectorAll('[data-aula-save]').forEach(btn => btn.onclick = async () => {
+      const id = Number(btn.dataset.aulaSave);
+      const inp = box.querySelector(`[data-aula-dur="${id}"]`);
+      btn.disabled = true;
+      try {
+        const r = await fetch(`/api/admin?ver=aula_salvar`, { method: 'POST', headers: { 'x-admin-key': KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, duracao_min: Number(inp.value) }) });
+        const res = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(res.erro || 'Erro');
+        sdb.toast(`Aula ${id} salva (${res.duracao_min} min) ✓`);
+      } catch (e) { sdb.toast(e.message); }
+      btn.disabled = false;
+    });
+  }
+
   async function carregarConfig() {
     fetchD('prosp_status').then(pintaProsp).catch(x => { $('prospSt').textContent = x.message; });
+    api('aulas').then(r => pintaAulasCfg(r.aulas)).catch(x => { $('aulasCfgLista').textContent = x.message; });
+    $('btnSyncAulas').onclick = async () => {
+      const b = $('btnSyncAulas'); b.disabled = true; b.textContent = 'Sincronizando...';
+      try {
+        const r = await fetch(`/api/admin?ver=aulas_sincronizar`, { method: 'POST', headers: { 'x-admin-key': KEY, 'Content-Type': 'application/json' }, body: '{}' });
+        const res = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(res.erro || 'Erro');
+        pintaAulasCfg(res.aulas);
+        sdb.toast('Tempos das aulas sincronizados do YouTube ✓');
+      } catch (e) { sdb.toast(e.message); }
+      b.disabled = false; b.textContent = 'Sincronizar do YouTube';
+    };
     const d = await fetchD('config');
     $('cfgGrid').innerHTML = '';
-    $('cfgChaves').innerHTML = (d.chaves || []).map(c => `<div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid rgba(0,0,0,.07);flex-wrap:wrap"><span class="canal-st ${c.ok ? 'ok' : ''}" style="margin:0"><i></i>${c.ok ? 'gravada' : 'FALTA'}</span><b>${esc(c.rotulo)}</b><code>${esc(c.nome)}</code><span class="small muted">${esc(c.obs)}</span></div>`).join('');
+    pintaSaude(d.saude_ultimo);
+    if (d.saude_ultimo?.modo === 'completo' && d.saude_ultimo?.itens?.length) {
+      $('cfgChaves').innerHTML = '';
+      pintaTesteChaves(d.saude_ultimo);
+    } else {
+      $('cfgChaves').innerHTML = (d.chaves || []).map(c => `<div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid rgba(0,0,0,.07);flex-wrap:wrap"><span class="canal-st ${c.ok ? 'ok' : ''}" style="margin:0"><i></i>${c.ok ? 'gravada' : 'FALTA'}</span><b>${esc(c.rotulo)}</b><code>${esc(c.nome)}</code><span class="small muted">${esc(c.obs)}</span></div>`).join('');
+    }
     // Webhook do Resend (e-mail entregue / devolvido): a URL leva uma chave própria, só aparece aqui
-    if (d.webhooks?.resend) $('cfgChaves').insertAdjacentHTML('beforeend', `<div style="padding:10px 0 0;border-top:1px solid rgba(0,0,0,.07)"><b>Webhook do Resend</b> <span class="small muted">— Resend → Webhooks → Add endpoint, eventos email.delivered, email.bounced e email.complained. Mostra "Entregues" na régua dos disparos.</span><div class="cupom" style="margin-top:6px"><code id="whResend" style="word-break:break-all">${esc(d.webhooks.resend)}</code><button class="btn sm" type="button" id="whResendCp">Copiar</button></div></div>`);
+    if (d.webhooks?.resend) $('cfgChaves').insertAdjacentHTML('beforeend', `<div data-wh style="padding:10px 0 0;border-top:1px solid rgba(0,0,0,.07)"><b>Webhook do Resend</b> <span class="small muted">— Resend → Webhooks → Add endpoint, eventos email.delivered, email.bounced e email.complained. Mostra "Entregues" na régua dos disparos.</span><div class="cupom" style="margin-top:6px"><code id="whResend" style="word-break:break-all">${esc(d.webhooks.resend)}</code><button class="btn sm" type="button" id="whResendCp">Copiar</button></div></div>`);
     if ($('whResendCp')) $('whResendCp').onclick = () => navigator.clipboard.writeText(d.webhooks.resend).then(() => sdb.toast('URL copiada'));
+    $('btnTestarChaves').onclick = async () => {
+      const b = $('btnTestarChaves');
+      b.disabled = true; b.textContent = 'Testando...';
+      try {
+        const r = await fetchD('testar_chaves', {});
+        pintaTesteChaves(r);
+        sdb.toast(r.ok ? 'Todas as chaves obrigatórias responderam OK' : 'Atenção: há chave com erro (veja abaixo)');
+      } catch (e) { sdb.toast(e.message || 'Falha ao testar chaves'); }
+      b.disabled = false; b.textContent = 'Testar chaves agora';
+    };
     d.grupos.forEach((g, gi) => {
       const card = document.createElement('div'); card.className = 'card' + (gi === 0 ? ' cfg-destaque' : '');
       card.innerHTML = `<h3>${esc(g.titulo)}</h3>`;
@@ -1103,7 +1440,7 @@
       + (f.proximos.length ? `<br>Próximos:<br>${f.proximos.map(a => `${esc(q(a.agendar_em))} · ${esc(a.titulo)}`).join('<br>')}` : '<br><span class="muted">Nenhum programado.</span>');
     const bv = r.boas_vindas;
     $('gRBv').innerHTML = !bv ? '—' : !bv.ativo ? '<span class="muted">Desligadas (aba Configurações)</span>'
-      : `<b>${bv.hoje}</b> enviada(s) hoje de ${bv.limite} · <b>${bv.fila}</b> na fila<br><span class="muted">Sai das ${esc(bv.horario)}, para quem entra nos grupos marcados como "Semana do Barbeiro"</span>`
+      : `<b>${bv.hoje}</b> enviada(s) hoje de ${bv.limite} · <b>${bv.fila}</b> na fila<br><span class="muted">Sai das ${esc(bv.horario)}, para quem entra ou sai dos grupos marcados como "Semana do Barbeiro"</span>`
         + (bv.ultimos.length ? '<br>' + bv.ultimos.map(u => `${u.status === 'enviado' ? '✓' : u.status === 'pendente' ? '·' : '✗'} ${esc(u.quem)} <span class="muted">· ${esc(q(u.em))}${u.erro ? ' · ' + esc(u.erro) : ''}</span>`).join('<br>') : '');
     $('gRUlt').innerHTML = r.ultimos.length ? r.ultimos.map(u => `${u.status === 'enviado' ? '✓' : '✗'} ${esc(u.destino)} <span class="muted">· ${esc(q(u.em))}</span>${u.erro ? `<br><span class="muted">${esc(u.erro)}</span>` : ''}`).join('<br>') : 'Nenhum envio ainda.';
   }
@@ -1119,13 +1456,44 @@
     ].map(([n, c, t]) => `<span class="canal-st ${c}"><i></i>${esc(n)}: ${esc(t)}</span>`).join('');
     $('gPassos').hidden = !!(e.online && d.destinos.length);
     pintaResumoG(d.resumo);
-    $('gChaveCopiar').disabled = $('gChaveVer').disabled = $('gConectar').disabled = !e.chave;
-    $('gConectar').onclick = () => {
+    carregarRoletaWa();
+    $('gChaveCopiar').disabled = $('gChaveVer').disabled = $('gConectar').disabled = $('gConectarTop').disabled = !e.chave;
+    const conectarExt = () => {
       let ok = false;
-      const ouvir = (ev) => { if (ev.source === window && ev.data?.tipo === 'sdb-ext-ok') { ok = true; window.removeEventListener('message', ouvir); $('gConectarMsg').textContent = `Conectada (versão ${ev.data.versao}). Recarregue a aba do WhatsApp Web.`; sdb.toast('Extensão conectada'); } };
+      const ouvir = (ev) => {
+        if (ev.source === window && ev.data?.tipo === 'sdb-ext-ok') {
+          ok = true; window.removeEventListener('message', ouvir);
+          const msg = `Conectada (versão ${ev.data.versao}). Recarregue a aba do WhatsApp Web.`;
+          $('gConectarMsg').textContent = msg; $('gExtAcaoMsg').textContent = msg;
+          sdb.toast('Extensão conectada');
+        }
+      };
       window.addEventListener('message', ouvir);
       window.postMessage({ tipo: 'sdb-ext-chave', chave: e.chave }, location.origin);
-      setTimeout(() => { if (!ok) { window.removeEventListener('message', ouvir); $('gConectarMsg').textContent = 'A extensão 1.2 não respondeu neste Chrome. Instale ou atualize a extensão e recarregue esta página.'; } }, 1500);
+      setTimeout(() => {
+        if (!ok) {
+          window.removeEventListener('message', ouvir);
+          const msg = 'Extensão não respondeu neste Chrome. Instale/atualize a extensão e recarregue esta página.';
+          $('gConectarMsg').textContent = msg; $('gExtAcaoMsg').textContent = msg;
+        }
+      }, 1500);
+    };
+    $('gConectar').onclick = conectarExt;
+    $('gConectarTop').onclick = conectarExt;
+    $('gDesconectar').onclick = async () => {
+      const b = $('gDesconectar'); b.disabled = true; $('gExtAcaoMsg').textContent = '';
+      let extOk = false;
+      const ouvir = (ev) => { if (ev.source === window && ev.data?.tipo === 'sdb-ext-desconectado') { extOk = true; window.removeEventListener('message', ouvir); } };
+      window.addEventListener('message', ouvir);
+      window.postMessage({ tipo: 'sdb-ext-desconectar' }, location.origin);
+      try { await fetchD('wa_desconectar', {}); } catch (err) { sdb.toast(err.message); }
+      setTimeout(async () => {
+        window.removeEventListener('message', ouvir);
+        b.disabled = false;
+        await carregarGrupos(true);
+        $('gExtAcaoMsg').textContent = extOk ? 'Extensão desconectada neste Chrome e no painel.' : 'Desconectada no painel. (Se a extensão estiver em outro Chrome, clique no ícone dela ou atualize para 1.4.2.)';
+        sdb.toast('Extensão desconectada');
+      }, 450);
     };
     $('gChaveCopiar').onclick = async () => { try { await navigator.clipboard.writeText(e.chave); sdb.toast('Chave copiada. Cole na extensão.'); } catch { $('gChaveTxt').textContent = e.chave; $('gChaveTxt').hidden = false; sdb.toast('Não deu para copiar sozinho: selecione a chave e copie.'); } };
     $('gChaveVer').onclick = () => { const t = $('gChaveTxt'); t.hidden = !t.hidden; t.textContent = t.hidden ? '' : e.chave; $('gChaveVer').textContent = t.hidden ? 'Mostrar' : 'Esconder'; };
@@ -1138,6 +1506,96 @@
     }
     renderDestinos(); renderMarca(); renderAvisos(); bolha();
   }
+
+  // ---------- Roleta de números WhatsApp (mín. 3) + fila navegador ----------
+  let RW = null;
+  async function carregarRoletaWa() {
+    try {
+      RW = await api('wa_roleta');
+      renderRoletaWa();
+    } catch (e) { if ($('rwErro')) $('rwErro').textContent = e.message; }
+  }
+  function renderRoletaWa() {
+    if (!RW || !$('rwLista')) return;
+    $('rwModo').value = RW.modo || 'principal';
+    $('rwCanal').value = RW.canal || 'ambos';
+    $('rwApenasPri').checked = !!RW.apenasPrincipalExt;
+    $('rwStatus').textContent = RW.principal ? `Principal ativo agora: ${RW.principal.nome} (${fone(RW.principal.numero)}) · ${RW.ativos.length} ativo(s)` : 'Nenhum número ativo';
+    $('rwLista').innerHTML = RW.numeros.map((n, i) => `
+      <div class="roleta-wa-item${n.principal ? ' pri' : n.bloqueado ? ' blq' : ''}" data-ri="${i}">
+        <div><label class="small" style="margin:0 0 3px">Nome / Identificação</label><input type="text" data-rn value="${esc(n.nome)}" maxlength="50" placeholder="Número ${i + 1}"></div>
+        <div><label class="small" style="margin:0 0 3px">WhatsApp (DDD + número)</label><input type="tel" data-rf value="${esc(n.numero)}" maxlength="20" placeholder="5511999999999"></div>
+        <div class="roleta-wa-ctls">
+          <label class="liga" title="Ativar ou desativar"><input type="checkbox" data-ra${n.ativo ? ' checked' : ''}><i></i><span>Ativo</span></label>
+          <label class="check" style="margin:0"><input type="checkbox" data-rb${n.bloqueado ? ' checked' : ''}> <span class="small" style="color:var(--vermelho)">Bloqueado</span></label>
+          <button class="btn sm ${n.principal ? 'green' : 'ghost'}" type="button" data-rp>${n.principal ? 'Principal ✓' : 'Usar principal'}</button>
+        </div>
+      </div>`).join('');
+    $('rwLista').querySelectorAll('.roleta-wa-item').forEach(el => {
+      const i = Number(el.dataset.ri), x = RW.numeros[i];
+      el.querySelector('[data-rn]').oninput = (ev) => { x.nome = ev.target.value; };
+      el.querySelector('[data-rf]').oninput = (ev) => { x.numero = ev.target.value; };
+      el.querySelector('[data-ra]').onchange = (ev) => { x.ativo = ev.target.checked; if (x.ativo) x.bloqueado = false; renderRoletaWa(); };
+      el.querySelector('[data-rb]').onchange = (ev) => { x.bloqueado = ev.target.checked; if (x.bloqueado) { x.ativo = false; x.principal = false; } renderRoletaWa(); };
+      el.querySelector('[data-rp]').onclick = async () => {
+        if (!String(x.numero || '').replace(/\D/g, '')) { sdb.toast('Preencha o número antes de marcar como principal'); return; }
+        x.bloqueado = false; x.ativo = true;
+        RW.numeros.forEach((o, j) => { o.principal = j === i; });
+        renderRoletaWa();
+        try {
+          const r = await sdrPost('wa_roleta_salvar', {
+            numeros: RW.numeros, modo: $('rwModo').value, canal: $('rwCanal').value,
+            apenasPrincipalExt: $('rwApenasPri').checked, permitir_parcial: true,
+          });
+          RW = { ...RW, ...r };
+          renderRoletaWa();
+          sdb.toast('Número principal atualizado no site e no app ✓');
+        } catch (e) { if ($('rwErro')) $('rwErro').textContent = e.message; }
+      };
+    });
+    renderFilaNav();
+  }
+  function renderFilaNav() {
+    const box = $('rwFilaNav'); if (!box || !RW) return;
+    const L = RW.fila_nav || [];
+    const TIPO_DM = { bv: 'Boas-vindas', saiu: 'Saiu do grupo', kw: 'Pediu aulas', cert: 'Lembrete cert.', sdr: 'SDR' };
+    box.innerHTML = L.length ? L.map(m => `<div class="fila-nav-item" data-dm="${m.id}">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(TIPO_DM[m.tipo] || m.tipo)} · ${esc(m.nome_wa || fone(m.pn))}</b><small class="muted">${dataHora(m.agendar_em)}</small></div>
+      <div class="small muted" style="white-space:pre-wrap;max-height:74px;overflow:auto">${esc(m.texto)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${m.wa_url ? `<a class="btn sm green" href="${esc(m.wa_url)}" target="_blank" rel="noopener" data-nav-env="${m.id}">Enviar pelo navegador (wa.me)</a>` : ''}
+        <button class="btn sm ghost" type="button" data-nav-canc="${m.id}">Cancelar</button>
+      </div>
+    </div>`).join('') : '<p class="small muted" style="margin:0">Nenhuma mensagem na fila do privado agora.</p>';
+    box.querySelectorAll('[data-nav-env]').forEach(a => a.onclick = async () => {
+      try { const r = await sdrPost('wa_dm_nav', { id: Number(a.dataset.navEnv), acao: 'enviado' }); RW.fila_nav = r.fila_nav; renderFilaNav(); sdb.toast('Marcada como enviada pelo navegador ✓'); } catch {}
+    });
+    box.querySelectorAll('[data-nav-canc]').forEach(b => b.onclick = async () => {
+      try { const r = await sdrPost('wa_dm_nav', { id: Number(b.dataset.navCanc), acao: 'cancelar' }); RW.fila_nav = r.fila_nav; renderFilaNav(); } catch {}
+    });
+  }
+  $('rwAddBtn').onclick = () => {
+    if (!RW) return;
+    RW.numeros.push({ id: `num_${RW.numeros.length + 1}`, nome: `Reserva ${RW.numeros.length}`, numero: '', ativo: false, principal: false, bloqueado: false, obs: '' });
+    renderRoletaWa();
+  };
+  $('rwAtualizarFila').onclick = carregarRoletaWa;
+  $('rwSalvar').onclick = async () => {
+    if (!RW) return;
+    $('rwErro').textContent = '';
+    const filled = RW.numeros.filter(x => String(x.numero || '').replace(/\D/g, '').length >= 10).length;
+    const permitir_parcial = filled < 3 ? confirm('Você preencheu menos de 3 números. Recomendamos cadastrar no mínimo 3 números de reserva. Salvar assim mesmo?') : false;
+    if (filled < 3 && !permitir_parcial) return;
+    try {
+      const r = await sdrPost('wa_roleta_salvar', {
+        numeros: RW.numeros, modo: $('rwModo').value, canal: $('rwCanal').value,
+        apenasPrincipalExt: $('rwApenasPri').checked, permitir_parcial,
+      });
+      RW = { ...RW, ...r };
+      renderRoletaWa();
+      sdb.toast('Roleta de números salva ✓');
+    } catch (e) { $('rwErro').textContent = e.message; }
+  };
   function bolha() {
     const t = $('gTexto').value.trim();
     $('gBolha').innerHTML = t ? zap(t) : '<span class="muted">A mensagem aparece aqui como no WhatsApp.</span>';
@@ -1430,6 +1888,181 @@
     } catch (e) { $('iRes').textContent = e.message; $('btnImportar').disabled = false; }
   };
 
+  // ---------- Pipeline SDR ----------
+  const SDR_ST = { dados: null, modo: 'kanban', etapaF: '', busca: '', turma: '', perfil: '', limite: 80 };
+  const preencheSdr = (tpl, v) => String(tpl || '').replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (m, k) => v?.[k] != null ? String(v[k]) : m).replace(/\n{3,}/g, '\n\n').trim();
+  async function sdrPost(ver, body) {
+    const r = await fetch(`/api/admin?ver=${ver}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': KEY }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erro || 'Erro');
+    return d;
+  }
+  async function carregarSdr(forcar) {
+    if (!SDR_ST.dados || forcar) {
+      SDR_ST.dados = await api('sdr_pipeline');
+      const d = SDR_ST.dados;
+      if ($('sdrTurma').options.length <= 1) d.turmas.forEach(t => $('sdrTurma').add(new Option(`Turma ${rot(t)}`, t)));
+      if ($('sdrPerfil').options.length <= 1) Object.entries(d.perfis).forEach(([k, v]) => $('sdrPerfil').add(new Option(v, k)));
+      if ($('sdrEtapaF').options.length <= 1) d.etapas.forEach(e => $('sdrEtapaF').add(new Option(e.titulo, e.id)));
+      if (!$('sdrCfgEtapa').options.length) {
+        d.etapas.forEach(e => $('sdrCfgEtapa').add(new Option(e.titulo, e.id)));
+        $('sdrCfgTexto').value = d.mensagens[$('sdrCfgEtapa').value]?.texto || '';
+        const vars = [['nome','Primeiro nome'],['dor','Dor/quiz'],['aulas','Aulas'],['app_link','Link app'],['cert_link','Link cert.'],['desconto_link','Link desconto'],['preco_de','Preço cheio'],['preco_por','Preço desc.'],['fim_oferta','Prazo'],['video_curso','Vídeo YouTube']];
+        $('sdrVarsBar').innerHTML = vars.map(([k, r]) => `<button type="button" data-v="{{${k}}}" title="${esc(r)}">{{${k}}}</button>`).join('');
+        $('sdrVarsBar').querySelectorAll('button').forEach(b => b.onclick = () => { const ta = $('sdrCfgTexto'); ta.setRangeText(b.dataset.v, ta.selectionStart, ta.selectionEnd, 'end'); ta.focus(); });
+      }
+    }
+    renderSdr();
+  }
+  function leadsSdrFiltrados() {
+    const d = SDR_ST.dados; if (!d) return [];
+    const q = SDR_ST.busca.trim().toLowerCase(), qn = q.replace(/\D/g, '');
+    return d.leads.filter(l => {
+      if (SDR_ST.turma && l.turma !== SDR_ST.turma) return false;
+      if (SDR_ST.perfil && l.perfil !== SDR_ST.perfil) return false;
+      if (SDR_ST.etapaF && l.etapa !== SDR_ST.etapaF) return false;
+      if (q && !(l.nome.toLowerCase().includes(q) || (l.email || '').toLowerCase().includes(q) || (qn && String(l.whatsapp || '').includes(qn)))) return false;
+      return true;
+    });
+  }
+  function cardSdrHtml(l, etapas) {
+    const badges = [
+      l.perfil_nome ? `<span class="selo">${esc(l.perfil_nome)}</span>` : '',
+      `<span class="selo${l.aulas ? ' br' : ''}">${l.aulas}/10</span>`,
+      l.cert_status === 'pago' ? '<span class="selo ok">Cert. pago</span>' : l.cert_aberto ? '<span class="selo warn">Cert. aberto</span>' : '',
+      l.curso_status === 'pago' ? '<span class="selo ok">Curso ✓</span>' : '',
+      l.sdr_envios ? `<span class="selo">${l.sdr_envios} msg</span>` : '',
+    ].filter(Boolean).join('');
+    return `<div class="sdr-card" data-id="${l.id}">
+      <div class="sdr-card-top"><b>${esc(l.nome)}</b><small class="muted">${rot(l.turma)}</small></div>
+      <div class="selos">${badges}</div>
+      <div class="meta">${esc(fone(l.whatsapp))} · ${esc(l.quiz_resumo)}</div>
+      ${l.nota ? `<div class="nota">${esc(l.nota)}</div>` : ''}
+      <div class="sdr-card-acoes">
+        <select data-mv aria-label="Mover etapa">${etapas.map(e => `<option value="${e.id}"${e.id === l.etapa ? ' selected' : ''}>${esc(e.titulo)}</option>`).join('')}</select>
+        <button class="btn sm green" type="button" data-msg>Mensagem</button>
+      </div>
+    </div>`;
+  }
+  function renderSdr() {
+    const d = SDR_ST.dados; if (!d) return;
+    const base = leadsSdrFiltrados();
+    $('sdrKpis').innerHTML = d.etapas.map(e => {
+      const n = d.leads.filter(l => (!SDR_ST.turma || l.turma === SDR_ST.turma) && (!SDR_ST.perfil || l.perfil === SDR_ST.perfil) && l.etapa === e.id).length;
+      return `<button type="button" class="sdr-kpi${SDR_ST.etapaF === e.id ? ' on' : ''}" data-ke="${e.id}" style="border-top:3px solid ${e.cor}"><small>${esc(e.titulo)}</small><b>${n}</b></button>`;
+    }).join('');
+    $('sdrKpis').querySelectorAll('[data-ke]').forEach(b => b.onclick = () => {
+      SDR_ST.etapaF = SDR_ST.etapaF === b.dataset.ke ? '' : b.dataset.ke;
+      $('sdrEtapaF').value = SDR_ST.etapaF; renderSdr();
+    });
+    const box = $('sdrConteudo');
+    if (SDR_ST.modo === 'lista') {
+      box.innerHTML = base.length
+        ? `<div class="sdr-lista">${base.slice(0, SDR_ST.limite).map(l => cardSdrHtml(l, d.etapas)).join('')}</div>${base.length > SDR_ST.limite ? `<button class="btn ghost mais" id="sdrMais" type="button">Mostrar mais (${base.length - SDR_ST.limite})</button>` : ''}`
+        : '<p class="muted">Nenhum lead com esses filtros.</p>';
+      if ($('sdrMais')) $('sdrMais').onclick = () => { SDR_ST.limite += 80; renderSdr(); };
+    } else {
+      const cols = d.etapas.filter(e => !SDR_ST.etapaF || e.id === SDR_ST.etapaF).map(e => {
+        const list = base.filter(l => l.etapa === e.id);
+        return `<div class="sdr-col" style="border-top:3px solid ${e.cor}">
+          <div class="sdr-col-cab"><b>${esc(e.titulo)}</b><span>${list.length}</span></div>
+          ${list.slice(0, 40).map(l => cardSdrHtml(l, d.etapas)).join('') || '<p class="small muted" style="margin:6px 2px">Vazio</p>'}
+          ${list.length > 40 ? `<p class="small muted" style="margin:4px 2px">+${list.length - 40} leads (use os filtros ou Ver em lista)</p>` : ''}
+        </div>`;
+      }).join('');
+      box.innerHTML = `<div class="sdr-board">${cols}</div>`;
+    }
+    box.querySelectorAll('.sdr-card').forEach(c => {
+      const l = d.leads.find(x => x.id === c.dataset.id); if (!l) return;
+      c.querySelector('[data-mv]').onchange = async (ev) => {
+        const nova = ev.target.value;
+        try { await sdrPost('sdr_mover', { lead_id: l.id, etapa: nova, nota: l.nota }); l.etapa = nova; renderSdr(); sdb.toast('Etapa atualizada'); }
+        catch (err) { sdb.toast(err.message); ev.target.value = l.etapa; }
+      };
+      c.querySelector('[data-msg]').onclick = () => abrirSdrModal(l);
+    });
+  }
+  function fecharSdrModal() { $('sdrFundo').hidden = true; document.body.style.overflow = ''; }
+  $('sdrFundo').onclick = (e) => { if (e.target === $('sdrFundo')) fecharSdrModal(); };
+  function abrirSdrModal(l) {
+    const d = SDR_ST.dados;
+    const msgPadrao = (et) => preencheSdr(d.mensagens[et]?.texto || '', l.vars);
+    $('sdrFundo').hidden = false; document.body.style.overflow = 'hidden';
+    $('sdrModal').innerHTML = `
+      <div class="ficha-top"><div><span class="rotulo">${esc(l.perfil_nome || 'Lead')} · Turma ${rot(l.turma)}</span><h2>${esc(l.nome)}</h2></div><button class="fechar" type="button" id="sdrFechar">Fechar</button></div>
+      <div class="card"><h4>Diagnóstico (1º formulário e progresso)</h4>
+        <p class="small" style="margin:0 0 8px">${esc(l.quiz_resumo)} · <b>${l.aulas}/10 aulas</b>${l.cert_status === 'pago' ? ' · <b style="color:var(--ok)">Certificado pago</b>' : l.cert_aberto ? ' · <b style="color:var(--vermelho)">Gerou certificado e não pagou</b>' : ''}</p>
+        <div class="nota">${esc(l.vars.dor)}</div>
+      </div>
+      <div class="card"><h4>Controle do funil (SDR)</h4>
+        <div class="field"><label for="sdrMEtapa">Etapa atual</label><select id="sdrMEtapa">${d.etapas.map(e => `<option value="${e.id}"${e.id === l.etapa ? ' selected' : ''}>${esc(e.titulo)}</option>`).join('')}</select></div>
+        <div class="field"><label for="sdrMNota">Anotação do SDR</label><textarea id="sdrMNota" rows="2" maxlength="600" placeholder="Ex.: Respondeu que recebe dia 5, enviar link...">${esc(l.nota || '')}</textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sm" type="button" id="sdrMSalvar">Salvar etapa e nota</button>
+          <button class="btn sm ghost" type="button" id="sdrVerFicha">Ver ficha completa</button>
+        </div>
+      </div>
+      <div class="card"><h4>Enviar mensagem conforme o funil</h4>
+        <div class="field"><label for="sdrMScript">Modelo da etapa</label><select id="sdrMScript">${d.etapas.map(e => `<option value="${e.id}"${e.id === l.etapa ? ' selected' : ''}>${esc(e.titulo)}</option>`).join('')}</select></div>
+        <div class="field"><label for="sdrMTexto">Mensagem personalizada</label><textarea id="sdrMTexto" rows="8" maxlength="4000">${esc(msgPadrao(l.etapa))}</textarea></div>
+        <div class="field"><label for="sdrMAssunto">Assunto (se enviar por e-mail)</label><input id="sdrMAssunto" type="text" value="${esc(`${l.primeiro_nome}, sobre a Semana do Barbeiro — Barber School`)}" maxlength="200"></div>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:.84rem;margin:6px 0 12px"><input type="checkbox" id="sdrMAvancar" checked> Mover para "Em contato (SDR)" se ainda estiver antes</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn green" type="button" id="sdrEnvWa">Abrir WhatsApp (SDR)</button>
+          <button class="btn" type="button" id="sdrEnvBia">Enviar pela Bia (WhatsApp Web)</button>
+          <button class="btn ghost" type="button" id="sdrEnvEmail">Enviar por E-mail</button>
+        </div>
+        <p class="small" id="sdrMMsg" style="margin:8px 0 0" hidden></p>
+      </div>`;
+    $('sdrFechar').onclick = fecharSdrModal;
+    $('sdrVerFicha').onclick = () => { fecharSdrModal(); abrirFicha(l.id); };
+    $('sdrMScript').onchange = () => { $('sdrMTexto').value = msgPadrao($('sdrMScript').value); };
+    $('sdrMSalvar').onclick = async () => {
+      const nova = $('sdrMEtapa').value, nota = $('sdrMNota').value.trim();
+      await sdrPost('sdr_mover', { lead_id: l.id, etapa: nova, nota });
+      l.etapa = nova; l.nota = nota; renderSdr(); sdb.toast('Funil atualizado ✓');
+    };
+    const enviar = async (canal) => {
+      const texto = $('sdrMTexto').value.trim(), msg = $('sdrMMsg');
+      if (!texto) { sdb.toast('Escreva a mensagem'); return; }
+      const antes = ['novo', 'engajado', 'cert_aberto'].includes(l.etapa);
+      const mover_para = $('sdrMAvancar').checked && antes ? 'em_contato' : null;
+      msg.hidden = true;
+      try {
+        const r = await sdrPost('sdr_enviar', { lead_id: l.id, canal, etapa: $('sdrMScript').value, texto, assunto: $('sdrMAssunto').value, mover_para, nota: $('sdrMNota').value });
+        l.sdr_envios = (l.sdr_envios || 0) + 1;
+        if (mover_para) { l.etapa = mover_para; $('sdrMEtapa').value = mover_para; }
+        l.nota = $('sdrMNota').value.trim();
+        renderSdr();
+        if (canal === 'whatsapp_web' && r.wa_url) window.open(r.wa_url, '_blank', 'noopener');
+        msg.className = 'small ok';
+        msg.textContent = canal === 'whatsapp_web' ? 'WhatsApp aberto e contato registrado ✓' : canal === 'bia' ? 'Mensagem colocada na fila da Bia ✓' : (r.simulado ? 'E-mail simulado ✓' : 'E-mail enviado ✓');
+        msg.hidden = false;
+      } catch (e) { msg.className = 'small erro'; msg.textContent = e.message; msg.hidden = false; }
+    };
+    $('sdrEnvWa').onclick = () => enviar('whatsapp_web');
+    $('sdrEnvBia').onclick = () => enviar('bia');
+    $('sdrEnvEmail').onclick = () => enviar('email');
+  }
+  $('sdrModoBtn').onclick = () => { SDR_ST.modo = SDR_ST.modo === 'kanban' ? 'lista' : 'kanban'; $('sdrModoBtn').textContent = SDR_ST.modo === 'kanban' ? 'Ver em lista' : 'Ver em Kanban'; renderSdr(); };
+  $('sdrCfgMsgsBtn').onclick = () => { $('sdrMsgsCfg').hidden = !$('sdrMsgsCfg').hidden; };
+  $('sdrCfgEtapa').onchange = () => { $('sdrCfgTexto').value = SDR_ST.dados?.mensagens[$('sdrCfgEtapa').value]?.texto || ''; };
+  $('sdrCfgSalvar').onclick = async () => {
+    const et = $('sdrCfgEtapa').value, texto = $('sdrCfgTexto').value.trim();
+    if (!texto) { sdb.toast('Escreva o modelo da mensagem'); return; }
+    const r = await sdrPost('sdr_msgs_salvar', { etapa: et, texto });
+    SDR_ST.dados.mensagens = r.mensagens; sdb.toast('Modelo salvo ✓');
+  };
+  $('sdrCfgRestaurar').onclick = async () => {
+    const et = $('sdrCfgEtapa').value;
+    const r = await sdrPost('sdr_msgs_salvar', { etapa: et, texto: '' });
+    SDR_ST.dados.mensagens = r.mensagens; $('sdrCfgTexto').value = r.mensagens[et]?.texto || ''; sdb.toast('Modelo original restaurado');
+  };
+  $('sdrBusca').oninput = (e) => { SDR_ST.busca = e.target.value; SDR_ST.limite = 80; renderSdr(); };
+  $('sdrTurma').onchange = (e) => { SDR_ST.turma = e.target.value; SDR_ST.limite = 80; renderSdr(); };
+  $('sdrPerfil').onchange = (e) => { SDR_ST.perfil = e.target.value; SDR_ST.limite = 80; renderSdr(); };
+  $('sdrEtapaF').onchange = (e) => { SDR_ST.etapaF = e.target.value; SDR_ST.limite = 80; renderSdr(); };
+
   // ---------- login ----------
   async function entrar(key) {
     KEY = key;
@@ -1440,7 +2073,7 @@
   if (salva) entrar(salva).catch(() => { KEY = null; ss.del('sdb_admin'); });
   $('f').onsubmit = async (e) => { e.preventDefault(); $('e').textContent = ''; try { await entrar($('k').value); ss.set('sdb_admin', $('k').value); } catch (err) { KEY = null; $('e').textContent = err.message; } };
   $('atualizar').onclick = async () => {
-    delete cache.enquete; delete cache.alunos; D.dados = null; LD.resumo = null; G.dados = null; M.dados = null;
+    delete cache.enquete; delete cache.alunos; SDR_ST.dados = null; D.dados = null; LD.resumo = null; G.dados = null; M.dados = null;
     await carregarResumo();
     const aba = document.querySelector('[data-aba][aria-selected="true"]').dataset.aba;
     if (aba !== 'resumo') abrirAba(aba);

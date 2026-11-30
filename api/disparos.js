@@ -8,15 +8,16 @@ const { db, config, logEvento } = require('./_lib/db');
 const { readJson, send, handler, fail, SITE_URL, APP_URL } = require('./_lib/http');
 const { adminOk, cronOk } = require('./_lib/admin-auth');
 const { carregar, filtrar, aptos, descrever, SITUACOES } = require('./_lib/publico');
-const { enviarLote, preencher, layout, corpoHtml } = require('./_lib/email');
+const { enviarLote, preencher, layout, corpoHtml, rota } = require('./_lib/email');
 const { enviarFluxo, garantirContato } = require('./_lib/manychat');
 const C = require('./_lib/contatos');
 const { normalizaWhats, normalizaEmail } = require('./_lib/valida');
 const { COPIES, dataDe, ajustar } = require('./_lib/copies');
 const { COPIES_GRUPO } = require('./_lib/copies-grupo');
 const { PERGUNTAS, PERFIS } = require('./_lib/quiz-def');
-const { agora } = require('./_lib/util');
-const { segundaDa, em, ymd, rotulo, DIA } = require('./_lib/turma');
+const { agora, youtubeId } = require('./_lib/util');
+const { segundaDa, em, ymd, rotulo, DIA, janela, turmaDo, prazoTexto } = require('./_lib/turma');
+const { VIDEO_ABERTURA_YT, dorPersonalizada, linkDesconto, fimOfertaTexto } = require('./_lib/sdr');
 const G = require('./_lib/grupos');
 
 // Configurações que o painel pode alterar (aba Configurações). Segredos não entram aqui.
@@ -25,6 +26,12 @@ const CAMPOS_CFG = [
     { chave: 'whatsapp_suporte', rotulo: 'WhatsApp do suporte', tipo: 'fone', ajuda: 'Número que abre nos botões de WhatsApp do site e do app. Se a Meta bloquear o número, troque aqui: vale em até 1 minuto.' },
     { chave: 'grupo_whatsapp_url', rotulo: 'Link do grupo ou canal de avisos', tipo: 'url', opcional: true, ajuda: 'Aparece no app como "Entrar no grupo de avisos". Vazio esconde o botão.' },
     { chave: 'live_url', rotulo: 'Onde acontece a live', tipo: 'url' },
+  ] },
+  { titulo: 'Vídeos (YouTube)', campos: [
+    { chave: 'vsl_obrigado_url', rotulo: 'Vídeo VSL pós-quiz (YouTube)', tipo: 'url', opcional: true, ajuda: 'Cole o link do YouTube (ex.: https://youtu.be/...). Aparece na página pós-quiz antes da oferta do certificado. Deixe vazio para ocultar.' },
+    { chave: 'video_boas_vindas_url', rotulo: 'Vídeo de boas-vindas do app e WhatsApp (YouTube)', tipo: 'url', opcional: true, ajuda: 'Cole o link do YouTube. Abre na primeira visita ao app e é enviado na resposta automática do WhatsApp ("SEMANA - quero receber as aulas").' },
+    { chave: 'emails_teste', rotulo: 'E-mails de teste', tipo: 'texto', opcional: true, ajuda: 'Separados por vírgula. Cada cadastro com um destes e-mails cria um aluno novo do zero (o anterior é arquivado), para testar o fluxo quantas vezes quiser. Não manda o cadastro para a Meta.' },
+    { chave: 'video_boas_vindas_obrigatorio', rotulo: 'Obrigar a assistir ao vídeo de boas-vindas antes da 1ª aula', tipo: 'bool', ajuda: 'Ligado: a primeira aula só abre depois que a pessoa assiste ao vídeo de boas-vindas até o fim. Sem vídeo cadastrado, não bloqueia nada.' },
   ] },
   { titulo: 'Curso e oferta', campos: [
     { chave: 'hotmart_checkout_url', rotulo: 'Link do checkout da Hotmart (oferta)', tipo: 'url', ajuda: 'Link da oferta com o código (?off=...). Nome, e-mail e o cupom da roleta são acrescentados sozinhos.' },
@@ -67,6 +74,7 @@ const CAMPOS_CFG = [
     { chave: 'wa_bv_inicio', rotulo: 'Boas-vindas: a partir de', tipo: 'hora' },
     { chave: 'wa_bv_fim', rotulo: 'Boas-vindas: até', tipo: 'hora', ajuda: 'Quem entra fora desse horário recebe na manhã seguinte.' },
     { chave: 'wa_palavra_ativo', rotulo: 'Bia responde quem manda "SEMANA - quero receber as aulas" no privado', tipo: 'bool', ajuda: 'É a mensagem do botão de WhatsApp da página de obrigado. A resposta sai em até 1 a 2 minutos, a qualquer hora, uma vez por pessoa por dia. Texto na aba Mensagens.' },
+    { chave: 'wa_saiu_ativo', rotulo: 'Bia chama no privado quem sai dos grupos da Semana', tipo: 'bool', ajuda: 'A extensão envia a mensagem de saída no privado quando alguém sai de um grupo marcado como "Semana do Barbeiro" (no horário das boas-vindas). Texto na aba Mensagens.' },
     { chave: 'wa_suporte_barberschool', rotulo: 'WhatsApp do suporte da Barber School', tipo: 'texto', opcional: true, ajuda: 'Dúvidas sobre o curso completo vão para este número. A Bia nunca responde nem chama este número. Vazio usa 5551926366047; "-" desliga.' },
     { chave: 'wa_ignorar', rotulo: 'Números que a Bia ignora', tipo: 'texto', opcional: true, ajuda: 'Equipe e parceiros, separados por vírgula. A Bia não responde nem manda boas-vindas para eles.' },
     { chave: 'email_aquecimento', rotulo: 'Aquecer o envio de convites por e-mail', tipo: 'bool', ajuda: 'Convites para listas importadas começam pequenos e dobram a cada dia (50, 100, 200...) até o teto abaixo. Protege o domínio no Resend.' },
@@ -98,7 +106,21 @@ const CAMPOS_CFG = [
 
 const TOKEN = /^[a-f0-9]{20,64}$/;
 const espera = (ms) => new Promise(r => setTimeout(r, ms));
-const varsDe = (l) => ({ nome: String(l.nome || '').split(' ')[0], app_link: `${APP_URL()}/?t=${l.token}` });
+function varsDe(l, cfg = {}) {
+  return {
+    nome: String(l.nome || '').split(' ')[0],
+    app_link: `${APP_URL()}/?t=${l.token}`,
+    desconto_link: linkDesconto(l, cfg),
+    preco_de: cfg.curso_preco_de || '297',
+    preco_por: cfg.curso_preco_por || '147',
+    fim_oferta: fimOfertaTexto(l, cfg),
+    dor_personalizada: dorPersonalizada(l),
+    video_abertura_url: VIDEO_ABERTURA_YT,
+    // {{oferta_link}} abre o app já na oferta; {{prazo}} = fim da oferta da turma (respeita prorrogação)
+    oferta_link: `${APP_URL()}/?t=${l.token}&ver=oferta`,
+    prazo: prazoTexto(janela(turmaDo(l, cfg), cfg).fim, agora()),
+  };
+}
 // Variáveis de um contato de lista: o link passa pelo /api/t (marca o clique) e segue para a Semana ou para a Barbeearia
 const slug = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60);
 function varsContato(c, d, ch) {
@@ -107,10 +129,24 @@ function varsContato(c, d, ch) {
   return { nome, link, app_link: link, cidade: c.cidade || '' };
 }
 // Dados de exemplo para a prévia e o e-mail de teste (inclui {{link}} dos convites, que antes ficava sem preencher)
-function exemploVars(b = {}) {
+function exemploVars(b = {}, cfg = {}) {
   const barbearia = /^barbearias/.test(String(b.filtro?.lista || b.lista || ''));
   const link = `${SITE_URL()}/?utm_source=email&utm_medium=teste`;
-  return { nome: barbearia ? 'Barbearia do Rafael' : 'Rafael', link, app_link: `${APP_URL()}/?t=exemplo`, cidade: 'Curitiba' };
+  const ex = { nome: 'Rafael', quiz: { experiencia: 'corto_amigos', objetivo: 'nova_profissao', material: 'tenho_basico', horario: 'noite' } };
+  return {
+    nome: barbearia ? 'Barbearia do Rafael' : 'Rafael',
+    link,
+    app_link: `${APP_URL()}/?t=exemplo`,
+    desconto_link: cfg.hotmart_checkout_url || `${APP_URL()}/?t=exemplo`,
+    preco_de: cfg.curso_preco_de || '297',
+    preco_por: cfg.curso_preco_por || '147',
+    fim_oferta: 'até domingo às 23h59',
+    dor_personalizada: dorPersonalizada(ex),
+    video_abertura_url: VIDEO_ABERTURA_YT,
+    oferta_link: `${APP_URL()}/?t=exemplo&ver=oferta`,
+    prazo: 'domingo (06/12) às 23h59',
+    cidade: 'Curitiba',
+  };
 }
 const linkSair = (l) => `${SITE_URL()}/api/disparos?acao=descadastro&t=${l.token}`;
 
@@ -187,7 +223,13 @@ async function cotaConvites(cfg) {
   let teto = Math.max(10, Number(cfg.email_convite_dia || 500));
   // limite diário do plano do Resend (grátis: 100/dia), guardando uma parte para os e-mails das aulas de quem se cadastrou
   const resendDia = Number(cfg.email_resend_dia ?? 100);
-  if (resendDia > 0) teto = Math.min(teto, Math.max(0, resendDia - Math.max(0, Number(cfg.email_reserva_aulas ?? 30))));
+  if (resendDia > 0 && rota('convites') === 'resend') {
+    // Convites no Resend: se as aulas também saem por ele (sem SES), guarda 2 e-mails por aluno da turma atual
+    const turmaAtual = segundaDa(agora());
+    const alunos = (await db.select('sdb_leads', `select=id&turma_inicio=eq.${turmaAtual}&email_optout=is.false&limit=3000`).catch(() => [])).length;
+    const reserva = Math.max(Number(cfg.email_reserva_aulas ?? 30), rota('aulas') === 'resend' ? alunos * 2 : 0);
+    teto = Math.min(teto, Math.max(0, resendDia - reserva));
+  }
   let limite = teto;
   if (!teto) return 0;
   if (cfg.email_aquecimento !== '0') {
@@ -213,11 +255,16 @@ async function processar(limiteMs = 40000) {
   if (cfg0.conv_auto_ativo === '1') await require('./_lib/convites-auto').rodar(cfg0, await cotaConvites(cfg0)).catch(e => console.error('convites auto', e.message));
   await require('./_lib/cert-conferir').expirarVencidos().catch(e => console.error('cert expirar', e.message));
   await require('./_lib/cert-conferir').conferirPendentes().catch(e => console.error('cert', e.message));
+  const saudeUlt = (() => { try { return JSON.parse(cfg0.saude_ultimo || '{}'); } catch { return {}; } })();
+  if (agora() - (Date.parse(saudeUlt.em || '') || 0) >= 3 * DIA) {
+    await require('./_lib/saude').rodarSaude({ modo: 'essencial', salvar: true, origem: 'auto_3d' }).catch(e => console.error('saude', e.message));
+  }
   const t0 = Date.now();
   const resumo = [];
   const agoraIso = new Date(agora()).toISOString();
   await G.cfgSet('disparos_ultimo', agoraIso); // o painel mostra quando a fila rodou pela última vez
-  const fila = await db.select('sdb_disparos', `select=*&status=in.(agendado,enviando)&agendar_em=lte.${encodeURIComponent(agoraIso)}&order=agendar_em.asc&limit=10`);
+  const fila = (await db.select('sdb_disparos', `select=*&status=in.(agendado,enviando)&agendar_em=lte.${encodeURIComponent(agoraIso)}&order=agendar_em.asc&limit=20`))
+    .sort((a, b) => (a.publico === 'contatos') - (b.publico === 'contatos')); // alunos antes dos convites para listas
   if (!fila.length) return resumo;
   let base = null, baseC = null;
 
@@ -240,7 +287,7 @@ async function processar(limiteMs = 40000) {
     const patch0 = { status: 'enviando', atualizado_em: new Date().toISOString() };
     if (d.status === 'agendado') patch0.total = publico.length;
     await db.update('sdb_disparos', `id=eq.${d.id}`, patch0);
-    const vars = (x, ch) => ehC ? varsContato(x, d, ch) : varsDe(x);
+    const vars = (x, ch) => ehC ? varsContato(x, d, ch) : varsDe(x, cfg0);
     const linha = (id, ok, er, rid) => ({ disparo_id: d.id, [COL]: id, status: ok ? 'enviado' : 'falha', erro: ok ? null : String(er).slice(0, 200), ...(rid ? { resend_id: rid } : {}) });
 
     // Convites para listas frias: aquecimento do domínio (começa pequeno e dobra a cada dia, até o teto diário)
@@ -255,7 +302,7 @@ async function processar(limiteMs = 40000) {
           descadastro: ehC ? `${SITE_URL()}/api/disparos?acao=descadastro&c=${l.token}` : linkSair(l),
           pixel: ehC ? `${SITE_URL()}/api/t?o=${l.token}&s=${Math.floor(Date.now() / 1000)}` : null, // s = hora do envio (filtra a abertura automática do Gmail)
           from: ehC && process.env.EMAIL_FROM_CONVITE ? process.env.EMAIL_FROM_CONVITE : undefined, // convites de lista saem pelo domínio próprio (protege o semanadobarbeiro.com.br)
-        })));
+        })), ehC ? 'convites' : 'aulas');
         // cota do dia do Resend acabou: ninguém é marcado como falha e o disparo continua amanhã sozinho
         if (r.parar && /quota|daily|limit/i.test(r.falhas[0]?.erro || '')) {
           await db.upsert('sdb_config', { chave: 'email_cota_dia', valor: ymd(agora()) }, 'chave'); config.limpar?.();
@@ -350,6 +397,14 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     return send(res, 200, { ok: true, processados: await processar() });
   }
 
+  // Teste automático (a cada 3 dias via Vercel Cron) de Supabase e Asaas — retorna 500 se algum falhar para gerar alerta na Vercel
+  if (acao === 'saude') {
+    if (!cronOk(req)) return send(res, 401, { erro: 'Não autorizado' });
+    const modo = u.searchParams.get('modo') === 'completo' ? 'completo' : 'essencial';
+    const r = await require('./_lib/saude').rodarSaude({ modo, salvar: true, origem: 'cron_3d' });
+    return send(res, r.supabase_ok && r.asaas_ok ? 200 : 500, r);
+  }
+
   // Extensão do WhatsApp Web (grupos, comunidades e canal): chave própria, não usa a senha do painel
   if (G.EXT.has(acao)) {
     // Reserva: se o agendador (pg_cron) falhar, a extensão, que consulta a fila a cada minuto, processa os disparos atrasados
@@ -392,7 +447,11 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
       { nome: 'SUPABASE_SERVICE_ROLE_KEY', rotulo: 'Supabase (banco)', ok: tem('SUPABASE_SERVICE_ROLE_KEY'), obs: 'banco de dados' },
     ];
     const webhooks = { resend: require('./_lib/wh-resend').url(SITE_URL()) }; // só quem passou pela senha do painel vê
-    return send(res, 200, { chaves, webhooks, grupos: CAMPOS_CFG.map(g => ({ titulo: g.titulo, campos: g.campos.map(c => ({ ...c, valor: cfg[c.chave] ?? '' })) })) });
+    const saude_ultimo = (() => { try { return cfg.saude_ultimo ? JSON.parse(cfg.saude_ultimo) : null; } catch { return null; } })();
+    return send(res, 200, { chaves, webhooks, saude_ultimo, grupos: CAMPOS_CFG.map(g => ({ titulo: g.titulo, campos: g.campos.map(c => ({ ...c, valor: cfg[c.chave] ?? '' })) })) });
+  }
+  if (acao === 'testar_chaves') {
+    return send(res, 200, await require('./_lib/saude').rodarSaude({ modo: 'completo', salvar: true, origem: 'painel' }));
   }
   if (acao === 'prosp_status') return send(res, 200, await require('./_lib/prospeccao').resumo());
   if (acao === 'prosp_rodar') {
@@ -406,7 +465,11 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     let v = String(b.valor ?? '').trim().slice(0, 500);
     const erro = (m) => { throw fail(400, `${campo.rotulo}: ${m}`); };
     if (campo.tipo === 'fone') { v = normalizaWhats(v) || erro('use DDD + número, ex.: (47) 99999-9999'); }
-    else if (campo.tipo === 'url') { if (v && !/^https:\/\/[^\s]+$/i.test(v)) erro('o link precisa começar com https://'); if (!v && !campo.opcional) erro('não pode ficar vazio'); }
+    else if (campo.tipo === 'url') {
+      if (v && !/^https:\/\/[^\s]+$/i.test(v)) erro('o link precisa começar com https://');
+      if (v && (campo.chave === 'vsl_obrigado_url' || campo.chave === 'video_boas_vindas_url') && !youtubeId(v)) erro('cole um link válido do YouTube (ex.: https://youtu.be/...)');
+      if (!v && !campo.opcional) erro('não pode ficar vazio');
+    }
     else if (campo.tipo === 'num') { v = v.replace(',', '.'); if (!/^\d+(\.\d{1,2})?$/.test(v)) erro('use só número, ex.: 147 ou 19.70'); }
     else if (campo.tipo === 'int') { if (!/^\d{1,4}$/.test(v)) erro('use um número inteiro'); }
     else if (campo.tipo === 'hora') { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) erro('use HH:MM, ex.: 08:00'); }
@@ -415,6 +478,18 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     else if (campo.tipo === 'sel') { if (!campo.opcoes.some(o => o[0] === v)) erro('opção inválida'); }
     else if (!v && !campo.opcional) erro('não pode ficar vazio');
     await G.cfgSet(campo.chave, v);
+    if (campo.chave === 'whatsapp_suporte' && v) {
+      const roletaWa = require('./_lib/roleta-wa');
+      const pool = roletaWa.normalizarPool(cfg);
+      const dig = roletaWa.digitos(v);
+      if (dig) {
+        const idx = pool.findIndex(x => x.numero && roletaWa.variantes(x.numero).some(vn => roletaWa.variantes(dig).includes(vn)));
+        pool.forEach(x => { x.principal = false; });
+        if (idx >= 0) { pool[idx].ativo = true; pool[idx].bloqueado = false; pool[idx].principal = true; }
+        else { pool[0].numero = dig; pool[0].ativo = true; pool[0].bloqueado = false; pool[0].principal = true; }
+        await G.cfgSet('wa_numeros_roleta', JSON.stringify(pool));
+      }
+    }
     await logEvento('config_alterada', { payload: { chave: campo.chave } });
     return send(res, 200, { ok: true, valor: v });
   }
@@ -423,7 +498,7 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
   if (acao === 'copies') {
     const quandoTxt = (q) => q ? `${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'][q.dia + 1] || `dia ${q.dia}`} ${q.hora.replace(':00', 'h').replace(':', 'h')}` : null;
     const orig = Object.fromEntries([...COPIES, ...COPIES_GRUPO].map(c => [c.id, c]));
-    const email = ajustar(COPIES, cfg).filter(c => c.canal === 'email').map(c => ({ id: c.id, titulo: c.titulo, assunto: c.assunto, texto: c.texto, quando: quandoTxt(c.quando), automatico: !!(c.quando || c.automatico), publico: c.publico || 'leads', filtro: descrever(c.filtro || {}), ajustada: !!c.ajustada, original: { assunto: orig[c.id].assunto, texto: orig[c.id].texto } }));
+    const email = ajustar(COPIES, cfg).filter(c => c.canal === 'email').map(c => ({ id: c.id, titulo: c.titulo, assunto: c.assunto, texto: c.texto, dica: c.dica || null, quando: quandoTxt(c.quando), automatico: !!(c.quando || c.automatico), publico: c.publico || 'leads', filtro: descrever(c.filtro || {}), ajustada: !!c.ajustada, original: { assunto: orig[c.id].assunto, texto: orig[c.id].texto } }));
     const wa = ajustar(COPIES, cfg).filter(c => c.canal === 'whatsapp').map(c => ({ id: c.id, titulo: c.titulo, resumo: c.resumo, quando: quandoTxt(c.quando), flow_cfg: c.flow_cfg, flow_ns: c.flow_cfg ? cfg[c.flow_cfg] || '' : '', publico: c.publico || 'leads', filtro: descrever(c.filtro || {}) }));
     const grupos = ajustar(COPIES_GRUPO, cfg).map(c => ({ id: c.id, titulo: c.titulo, texto: c.texto, dica: c.dica || null, quando: c.auto ? c.auto.map(quandoTxt).join(', ') : c.dm ? 'no privado, quando alguém entra num grupo da Semana' : null, automatico: !!c.auto || !!c.dm, ajustada: !!c.ajustada, original: { texto: orig[c.id].texto } }));
     return send(res, 200, { email, whatsapp: wa, grupos });
@@ -574,15 +649,15 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
   }
 
   if (acao === 'previa') {
-    const v = exemploVars(b);
+    const v = exemploVars(b, cfg);
     return send(res, 200, { assunto: preencher(b.assunto, v), html: layout({ corpo: corpoHtml(preencher(b.texto, v)), descadastro: '#' }) });
   }
 
   if (acao === 'teste') {
     const para = String(b.para || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) throw fail(400, 'E-mail de teste inválido');
-    const v = exemploVars(b);
-    const r = await enviarLote([{ ref: 'teste', para, assunto: '[TESTE] ' + preencher(b.assunto, v), texto: preencher(b.texto, v), descadastro: `${SITE_URL()}/api/disparos?acao=descadastro&t=exemplo` }]);
+    const v = exemploVars(b, cfg);
+    const r = await enviarLote([{ ref: 'teste', para, assunto: '[TESTE] ' + preencher(b.assunto, v), texto: preencher(b.texto, v), descadastro: `${SITE_URL()}/api/disparos?acao=descadastro&t=exemplo` }], 'teste');
     if (r.falhas.length) throw fail(502, r.falhas[0].erro);
     return send(res, 200, { ok: true, simulado: !!r.simulado });
   }

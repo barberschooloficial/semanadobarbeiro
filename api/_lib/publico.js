@@ -6,7 +6,7 @@ const SITUACOES = {
   '': 'Todos os cadastros',
   quiz: 'Respondeu a enquete', sem_quiz: 'Não respondeu a enquete',
   assistiu: 'Assistiu alguma aula', nao_assistiu: 'Não assistiu nenhuma aula', todas: 'Assistiu às 10 aulas',
-  cert_pago: 'Certificado pago', cert_pendente: 'Certificado pendente',
+  cert_pago: 'Certificado pago', cert_pendente: 'Certificado pendente', cert_nao_pago: 'Gerou certificado e não pagou',
   curso: 'Comprou o curso', sem_curso: 'Não comprou o curso', barbeearia: 'Assinou a Barbeearia',
 };
 
@@ -22,7 +22,7 @@ async function todos(db, table, query) {
 
 async function carregar(db, cfg = {}) {
   const [leads, prog, aulas] = await Promise.all([
-    todos(db, 'sdb_leads', 'select=id,nome,email,whatsapp,token,manychat_id,email_optout,perfil,quiz,quiz_at,cert_status,curso_status,barberhub_status,turma_inicio,utm_source,utm_campaign,created_at&order=created_at.asc'),
+    todos(db, 'sdb_leads', 'select=id,nome,email,whatsapp,token,manychat_id,email_optout,perfil,quiz,quiz_at,cert_status,cert_criado_em,curso_status,barberhub_status,turma_inicio,utm_source,utm_campaign,created_at&order=created_at.asc'),
     todos(db, 'sdb_progresso', 'select=lead_id,aula_id'),
     db.select('sdb_aulas', 'select=id,dia'),
   ]);
@@ -48,6 +48,7 @@ function filtrar(leads, f = {}) {
       case 'todas': return a.aulas >= 10;
       case 'cert_pago': return a.cert_status === 'pago';
       case 'cert_pendente': return a.cert_status === 'pendente';
+      case 'cert_nao_pago': return a.cert_status !== 'pago' && (a.cert_status === 'pendente' || a.cert_status === 'cancelado' || !!a.cert_criado_em);
       case 'curso': return a.curso_status === 'pago';
       case 'sem_curso': return a.curso_status !== 'pago';
       case 'barbeearia': return a.barberhub_status === 'pago';

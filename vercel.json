@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/disparos?acao=saude",
+      "schedule": "0 12 */3 * *"
+    }
+  ],
   "functions": {
     "api/disparos.js": {
       "maxDuration": 60
@@ -109,6 +115,10 @@
     {
       "source": "/privacidade",
       "destination": "/site/privacidade.html"
+    },
+    {
+      "source": "/termos",
+      "destination": "/site/termos.html"
     }
   ],
   "headers": [
@@ -139,6 +149,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*\\.js|.*\\.css)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     }

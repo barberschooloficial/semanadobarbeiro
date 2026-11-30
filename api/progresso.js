@@ -1,14 +1,37 @@
 // POST /api/progresso — marca uma aula liberada como assistida
+// { acao: 'local', uf, cidade } grava estado/cidade; { acao: 'intro' } marca o vídeo de explicação como assistido
 const { db, config, leadByToken, logEvento } = require('./_lib/db');
 const { readJson, send, bearer, handler, fail } = require('./_lib/http');
 const manychat = require('./_lib/manychat');
 const { comTimeout, agora } = require('./_lib/util');
 const { turmaDo, janela } = require('./_lib/turma');
 
+const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+
 module.exports = handler(['POST'], async (req, res) => {
   const lead = await leadByToken(bearer(req));
   if (!lead) throw fail(401, 'Acesso não encontrado.');
   const b = await readJson(req);
+
+  // Estado e cidade (pedido na primeira entrada no app, antes das aulas)
+  if (b.acao === 'local') {
+    const uf = String(b.uf || '').toUpperCase();
+    const cidade = String(b.cidade || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!UFS.includes(uf)) throw fail(400, 'Escolha o seu estado.');
+    if (cidade.length < 2) throw fail(400, 'Escreva a sua cidade.');
+    await db.update('sdb_leads', `id=eq.${lead.id}`, { uf, cidade, local_at: new Date().toISOString() });
+    await logEvento('local_informado', { lead_id: lead.id, payload: { uf, cidade } });
+    return send(res, 200, { ok: true });
+  }
+  // Vídeo de explicação assistido até o fim (libera a primeira aula)
+  if (b.acao === 'intro') {
+    if (!lead.intro_vista_em) {
+      await db.update('sdb_leads', `id=eq.${lead.id}`, { intro_vista_em: new Date().toISOString() });
+      await logEvento('intro_assistida', { lead_id: lead.id, chave: `intro:${lead.id}` });
+    }
+    return send(res, 200, { ok: true });
+  }
+
   const aulaId = Number(b.aula_id);
   if (!Number.isInteger(aulaId)) throw fail(400, 'Aula inválida.');
 

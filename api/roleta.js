@@ -30,11 +30,16 @@ module.exports = handler(['POST'], async (req, res) => {
   const ja = await db.one('sdb_roleta', `lead_id=eq.${lead.id}&dia=eq.${dia}&select=*`);
   if (ja) return send(res, 200, { ok: true, dia, fatia: ja.fatia, premio: premio(ja.premio, cfg), repetido: true });
 
-  const aulas = await db.select('sdb_aulas', `dia=eq.${dia}&ativo=eq.true&select=id`);
+  const [aulas, prog] = await Promise.all([
+    db.select('sdb_aulas', `dia=eq.${dia}&ativo=eq.true&select=id`),
+    db.select('sdb_progresso', `lead_id=eq.${lead.id}&select=aula_id`),
+  ]);
   const t = agora();
   const j = janela(turmaDo(lead, cfg), cfg);
   if (!aulas.length || t < j.libera(dia)) throw fail(400, 'A roleta deste módulo ainda não abriu.');
   if (t > j.fim && lead.curso_status !== 'pago') throw fail(400, 'A Semana do Barbeiro terminou.');
+  const vistas = new Set(prog.map(p => p.aula_id));
+  if (aulas.some(a => !vistas.has(a.id))) throw fail(400, 'Assista e conclua as 2 aulas deste módulo para liberar a roleta.');
 
   const s = sortear(dia);
   try {
