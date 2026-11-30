@@ -30,6 +30,7 @@ const CAMPOS_CFG = [
   { titulo: 'Vídeos (YouTube)', campos: [
     { chave: 'vsl_obrigado_url', rotulo: 'Vídeo VSL pós-quiz (YouTube)', tipo: 'url', opcional: true, ajuda: 'Cole o link do YouTube (ex.: https://youtu.be/...). Aparece na página pós-quiz antes da oferta do certificado. Deixe vazio para ocultar.' },
     { chave: 'video_boas_vindas_url', rotulo: 'Vídeo de boas-vindas do app e WhatsApp (YouTube)', tipo: 'url', opcional: true, ajuda: 'Cole o link do YouTube. Abre na primeira visita ao app e é enviado na resposta automática do WhatsApp ("SEMANA - quero receber as aulas").' },
+    { chave: 'emails_teste', rotulo: 'E-mails de teste', tipo: 'texto', opcional: true, ajuda: 'Separados por vírgula. Cada cadastro com um destes e-mails cria um aluno novo do zero (o anterior é arquivado), para testar o fluxo quantas vezes quiser. Não manda o cadastro para a Meta.' },
     { chave: 'video_boas_vindas_obrigatorio', rotulo: 'Obrigar a assistir ao vídeo de boas-vindas antes da 1ª aula', tipo: 'bool', ajuda: 'Ligado: a primeira aula só abre depois que a pessoa assiste ao vídeo de boas-vindas até o fim. Sem vídeo cadastrado, não bloqueia nada.' },
   ] },
   { titulo: 'Curso e oferta', campos: [
