@@ -12,7 +12,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261129a">
+<link rel="stylesheet" href="/assets/style.css?v=20261129b">
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -59,15 +59,6 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       <button class="btn green" id="btn" type="submit">Quero o certificado por R$ 19,70</button>
       <p class="erro" id="erro"></p>
     </form>
-    <div class="pix" id="pix" hidden>
-      <div class="pix-cab"><span class="pix-selo">PIX</span><b>Pague <span data-preco>R$ 19,70</span> pelo app do seu banco</b></div>
-      <img id="pixQr" alt="QR Code Pix" width="198" height="198">
-      <p class="pix-tempo" id="pixTempo" hidden></p>
-      <p class="small muted" style="margin:0 0 6px">Ou copie o código Pix e cole na opção <b>Pix copia e cola</b>:</p>
-      <div class="cupom"><code id="pixCopia"></code><button class="btn sm green" type="button" id="pixCopiar">Copiar</button></div>
-      <p class="pix-espera"><span class="ponto"></span> Aguardando o pagamento. Esta página atualiza sozinha.</p>
-      <a class="small" id="pixOutro" data-track="cert_cartao" href="#" target="_blank" rel="noopener">Prefiro pagar com cartão de crédito</a>
-    </div>
     <p class="small muted" style="margin:6px 0 0">Certificado de participação em curso livre. Não substitui a formação completa da Barber School.</p>
   </div>
 
@@ -83,8 +74,27 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   <div><b>Semana do Barbeiro by BarberSchool - Uma empresa da Hubimobi</b><br><a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a> · <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> · <a href="/suporte" target="_blank" rel="noopener">Suporte</a></div>
   <div class="footer-legal">© 2026 Hubimobi Soluções — Marketing Digital. CNPJ 2.386.609/0001-44. A Hubimobi é uma agência independente e não é afiliada à Meta ou ao Google. Meta, Facebook, Instagram, WhatsApp, Google e Google Ads são marcas de seus respectivos proprietários. Números e casos citados são resultados acumulados e específicos de clientes atendidos, não promessa de desempenho: o resultado de cada operação depende de produto, praça, oferta, investimento e da atuação comercial de cada cliente.</div>
 </div></footer>
-<script src="/assets/config-publico.js?v=20261129a"></script>
-<script src="/assets/common.js?v=20261129a"></script>
+<!-- Tela só do Pix (abre ao gerar o Pix) -->
+<div class="pix-tela" id="pixTela" hidden role="dialog" aria-modal="true" aria-labelledby="pixTitulo">
+  <div class="pix-tela-in">
+    <span class="rotulo">Certificado de Participação</span>
+    <h2 class="pix-tela-tit" id="pixTitulo">Falta só pagar o Pix</h2>
+    <p class="small muted" style="margin:0">Abra o app do seu banco, escolha <b>Pix</b> e leia o QR Code ou cole o código.</p>
+      <div class="pix" id="pix">
+        <div class="pix-cab"><span class="pix-selo">PIX</span><b>Pague <span data-preco>R$ 19,70</span> pelo app do seu banco</b></div>
+        <img id="pixQr" alt="QR Code Pix" width="198" height="198">
+        <p class="pix-tempo" id="pixTempo" hidden></p>
+        <p class="small muted" style="margin:0 0 6px">Ou copie o código Pix e cole na opção <b>Pix copia e cola</b>:</p>
+        <div class="cupom"><code id="pixCopia"></code><button class="btn sm green" type="button" id="pixCopiar">Copiar</button></div>
+        <p class="pix-espera"><span class="ponto"></span> Aguardando o pagamento. Esta página atualiza sozinha.</p>
+        <a class="small" id="pixOutro" data-track="cert_cartao" href="#" target="_blank" rel="noopener">Prefiro pagar com cartão de crédito</a>
+      </div>
+    <button class="btn green" type="button" id="pixPaguei" data-track="cert_pix_paguei" style="width:100%;margin-top:14px">Já paguei, continuar para as aulas</button>
+    <button class="pix-tela-voltar" type="button" id="pixVoltar">Voltar</button>
+  </div>
+</div>
+<script src="/assets/config-publico.js?v=20261129b"></script>
+<script src="/assets/common.js?v=20261129b"></script>
 <script>
 (() => {
   const { api, token, maskCpf, pixel } = sdb;
@@ -151,8 +161,12 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     };
     pinta(); tempoTimer = setInterval(pinta, 1000);
   }
+  // Tela só do Pix: cobre a página inteira para a pessoa pagar e seguir
+  const abrirTelaPix = () => { $('pixTela').hidden = false; document.body.classList.add('com-pix-tela'); $('pixTela').scrollTop = 0; };
+  const fecharTelaPix = () => { $('pixTela').hidden = true; document.body.classList.remove('com-pix-tela'); };
   function mostrarPix(r) {
     $('form').hidden = true; $('pix').hidden = false; sdb.track('cert_pix');
+    abrirTelaPix();
     $('pixQr').src = 'data:image/png;base64,' + r.pix.qr;
     $('pixCopia').textContent = r.pix.copia;
     if (r.preco) pintaPreco(r.preco);
@@ -168,12 +182,18 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       try { await navigator.clipboard.writeText(r.pix.copia); sdb.toast('Código Pix copiado'); }
       catch { const rg = document.createRange(); rg.selectNodeContents($('pixCopia')); const se = getSelection(); se.removeAllRanges(); se.addRange(rg); sdb.toast('Código selecionado: copie com o celular'); }
     };
-    $('pix').scrollIntoView({ behavior: 'smooth', block: 'center' });
     let ocupado = false;
     const conferir = async () => {
-      if (ocupado) return; ocupado = true;
-      try { const s = await api('certificado?t=' + t); if (s.status === 'pago') { clearInterval(checar); sdb.ir('/obrigado?t=' + t + '&pago=1'); } } catch {} finally { ocupado = false; }
+      if (ocupado) return false; ocupado = true;
+      try { const s = await api('certificado?t=' + t); if (s.status === 'pago') { clearInterval(checar); sdb.ir('/obrigado?t=' + t + '&pago=1'); return true; } } catch {} finally { ocupado = false; }
+      return false;
     };
+    // "Já paguei": confere na hora; se o banco ainda não confirmou, segue para as aulas (o certificado fica pago quando cair)
+    $('pixPaguei').onclick = async () => {
+      const b = $('pixPaguei'); b.disabled = true; b.textContent = 'Conferindo o pagamento...';
+      if (!(await conferir())) sdb.ir('/obrigado?t=' + t + '&pix=1');
+    };
+    $('pixVoltar').onclick = () => { fecharTelaPix(); $('form').hidden = false; btn.disabled = false; btn.textContent = textoBtn || 'Quero o certificado'; };
     const inicio = Date.now(); // confere a cada 4 s com a tela aberta, por até 20 min (depois só ao voltar para a aba)
     const checar = setInterval(() => { if (!document.hidden && Date.now() - inicio < 20 * 60e3) conferir(); }, 4000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); }); // voltou do app do banco
