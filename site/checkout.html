@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<!-- Google Tag Manager (GTM-MCJXCLHW) -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MCJXCLHW');
+window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
+<!-- End Google Tag Manager -->
+<!-- Microsoft Clarity -->
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zjhvbjorkp");</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout do certificado — Semana do Barbeiro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261130a">
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<div class="pole"></div>
+<div class="wrap" style="max-width:1080px;padding-bottom:48px">
+  <div class="top ck-top"><a class="brand" href="/"><img src="/assets/img/logo.png" alt="Barber School" width="46" height="46"><span><b>Semana do Barbeiro</b><small>Barber School</small></span></a><span class="ck-seguro">🔒 <span class="lg">Pagamento </span>seguro</span></div>
+
+  <div class="ck-hero">
+    <img src="/assets/img/certificado-modelo.png" alt="" width="842" height="595">
+    <div>
+      <span class="pill-ouro" id="ckPill">Oferta 24h</span>
+      <h1>Garanta seu <span>Certificado de Participação</span></h1>
+      <p>Com o seu nome, emitido pela Barber School, liberado no app quando você concluir as 10 aulas.</p>
+      <div class="ck-hero-preco" id="ckHeroPreco"></div>
+    </div>
+  </div>
+
+  <div class="ck-passos" aria-label="Etapas da compra">
+    <div class="p on" id="ps1"><i>1</i><span>Seus dados</span></div><div class="linha"></div>
+    <div class="p" id="ps2"><i>2</i><span>Pagamento</span></div><div class="linha"></div>
+    <div class="p" id="ps3"><i>3</i><span>Certificado garantido</span></div>
+  </div>
+
+  <div class="card" id="ckEncerrada" hidden>
+    <h3 style="margin-bottom:4px">Oferta de certificado encerrada</h3>
+    <p class="small muted">O prazo de 24 horas para garantir o certificado terminou. Suas 10 aulas seguem 100% grátis.</p>
+    <a class="btn green" id="ckSeguir" href="/obrigado">Continuar para as aulas</a>
+  </div>
+
+  <div class="ck-grid" id="ckGrid" hidden>
+    <div class="card" id="ckCard">
+      <form id="ckForm" novalidate>
+        <div class="ck-sec"><h3><i>1</i>Quem está pagando</h3><small>Dados do cadastro</small></div>
+        <div class="ck-dados">
+          <div><span>Nome</span><b id="dNome">—</b></div>
+          <div><span>E-mail</span><b id="dEmail">—</b></div>
+          <div><span>WhatsApp</span><b id="dWhats">—</b></div>
+        </div>
+        <div class="field" id="fCpf"><label for="cpf">CPF do pagador</label><input id="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"></div>
+
+        <hr class="ck-div">
+        <div class="ck-sec"><h3><i>2</i>Como você paga</h3><small>Escolha</small></div>
+        <div class="ck-formas" role="radiogroup">
+          <button type="button" class="ck-forma on" data-forma="pix" role="radio" aria-checked="true"><span class="ic">PIX</span><span class="tx"><b>Pix</b><small>aprovação na hora · sem taxa</small></span><span class="vl" data-preco>R$ 19,70</span></button>
+          <button type="button" class="ck-forma" data-forma="cartao" role="radio" aria-checked="false"><span class="ic">💳</span><span class="tx"><b>Cartão de crédito</b><small>à vista · aprovação na hora</small></span><span class="vl" data-preco>R$ 19,70</span></button>
+        </div>
+
+        <div class="ck-cartao" id="ckCartao" hidden>
+          <div class="field cheio" id="fNumero"><label for="cNumero">Número do cartão</label><input id="cNumero" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000"></div>
+          <div class="field cheio" id="fNomeCartao"><label for="cNome">Nome impresso no cartão</label><input id="cNome" type="text" autocomplete="cc-name" placeholder="Como está no cartão"></div>
+          <div class="field" id="fValidade"><label for="cValidade">Validade</label><input id="cValidade" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA"></div>
+          <div class="field" id="fCvv"><label for="cCvv">CVV</label><input id="cCvv" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="000"></div>
+          <div class="field" id="fCep"><label for="cCep">CEP da fatura</label><input id="cCep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></div>
+          <div class="field" id="fNumeroEnd"><label for="cNumEnd">Número</label><input id="cNumEnd" type="text" autocomplete="off" placeholder="123"></div>
+        </div>
+
+        <button class="btn green pulsa-cta" id="ckBtn" type="submit">Pagar R$ 19,70 no Pix →</button>
+        <p class="erro" id="ckErro" role="alert"></p>
+        <div class="ck-confia">
+          <div><b>🔒 Pagamento seguro</b>conexão criptografada</div>
+          <div><b>📜 Com o seu nome</b>emitido pela Barber School</div>
+          <div><b>⚡ Aprovação na hora</b>Pix ou cartão</div>
+        </div>
+        <p class="ck-nota">🔒 Pagamento processado pelo Asaas · os dados do cartão vão criptografados direto para a cobrança e não ficam guardados neste site</p>
+      </form>
+
+      <div class="pix" id="ckPix" hidden>
+        <div class="pix-cab"><span class="pix-selo">PIX</span><b>Pague <span data-preco>R$ 19,70</span> pelo app do seu banco</b></div>
+        <img id="pixQr" alt="QR Code Pix" width="198" height="198">
+        <p class="pix-tempo" id="pixTempo" hidden></p>
+        <p class="small muted" style="margin:0 0 6px">Ou copie o código e cole na opção <b>Pix copia e cola</b>:</p>
+        <div class="cupom"><code id="pixCopia"></code><button class="btn sm green" type="button" id="pixCopiar">Copiar código Pix</button></div>
+        <p class="pix-espera"><span class="ponto"></span> Aguardando o pagamento. Esta página atualiza sozinha.</p>
+        <a class="small" id="pixCartao" href="#">Prefiro pagar com cartão de crédito</a>
+      </div>
+
+      <div class="pix" id="ckAnalise" hidden>
+        <p class="pix-espera"><span class="ponto"></span> Cartão aprovado, aguardando a confirmação do banco. Esta página atualiza sozinha.</p>
+      </div>
+    </div>
+
+    <aside class="card ck-resumo">
+      <div class="faixa" id="ckFaixa">Preço especial · 24 horas</div>
+      <p class="rotulo" style="margin:0 0 6px">Resumo do pedido</p>
+      <div class="item"><div><b>Certificado de Participação</b><div class="small muted">Semana do Barbeiro · Barber School</div></div><div class="vl"><s id="rCheio" hidden></s><strong data-preco>R$ 19,70</strong></div></div>
+      <div class="prazo" id="rPrazo" hidden>O preço especial termina em<div class="countdown" id="rCd"></div></div>
+      <ul class="list-ok" style="margin:14px 0 0">
+        <li>Certificado digital com o seu nome</li>
+        <li>Lista das 10 aulas e a carga horária da semana</li>
+        <li>Liberado no seu app quando você concluir as 10 aulas</li>
+      </ul>
+      <div class="total"><span>Total</span><b data-preco>R$ 19,70</b></div>
+      <p class="small muted" style="margin:4px 0 0;text-align:right">pagamento único · Pix ou cartão</p>
+      <div class="ck-selos"><span>PIX</span><span>VISA</span><span>MASTER</span><span>ELO</span><span>AMEX</span><span>SSL</span></div>
+      <p class="small muted" style="margin:12px 0 0">Certificado de participação em curso livre. Não substitui a formação completa da Barber School.</p>
+    </aside>
+  </div>
+
+  <p style="text-align:center;margin:18px 0 0"><a class="small muted" id="ckVoltar" href="/obrigado">Não quero o certificado, só as aulas grátis</a></p>
+</div>
+<footer><div class="wrap" style="display:grid;gap:14px">
+  <a class="brand" href="https://www.barberschool.com.br" target="_blank" rel="noopener"><img src="/assets/img/logo.png" alt="" width="46" height="46" style="background:#fff;border-radius:50%"><span><b>Barber School</b><small style="color:#b9ac96">@barberschooloficial</small></span></a>
+  <div><b>Semana do Barbeiro by BarberSchool - Uma empresa da Hubimobi</b><br><a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a> · <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> · <a href="/suporte" target="_blank" rel="noopener">Suporte</a></div>
+  <div class="footer-legal">© 2026 Hubimobi Soluções — Marketing Digital. CNPJ 2.386.609/0001-44. A Hubimobi é uma agência independente e não é afiliada à Meta ou ao Google. Meta, Facebook, Instagram, WhatsApp, Google e Google Ads são marcas de seus respectivos proprietários. Números e casos citados são resultados acumulados e específicos de clientes atendidos, não promessa de desempenho: o resultado de cada operação depende de produto, praça, oferta, investimento e da atuação comercial de cada cliente.</div>
+</div></footer>
+<script src="/assets/config-publico.js?v=20261130a"></script>
+<script src="/assets/common.js?v=20261130a"></script>
+<script>
+(() => {
+  const { api, maskCpf, pixel } = sdb;
+  const t = sdb.token();
+  if (!t) { sdb.ir('/'); return; }
+  const $ = (id) => document.getElementById(id);
+  const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const obrigado = (pago) => sdb.ir('/obrigado?t=' + t + (pago ? '&pago=1' : ''));
+  $('ckVoltar').href = $('ckSeguir').href = '/obrigado?t=' + t;
+  maskCpf($('cpf'));
+  let forma = 'pix', preco = null;
+
+  // máscaras simples do cartão
+  const so = (v) => v.replace(/\D/g, '');
+  $('cNumero').addEventListener('input', (e) => { e.target.value = so(e.target.value).slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 '); });
+  $('cValidade').addEventListener('input', (e) => { const d = so(e.target.value).slice(0, 4); e.target.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; });
+  $('cCvv').addEventListener('input', (e) => { e.target.value = so(e.target.value).slice(0, 4); });
+  $('cCep').addEventListener('input', (e) => { const d = so(e.target.value).slice(0, 8); e.target.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; });
+
+  function textoBotao() { $('ckBtn').textContent = `Pagar ${brl(preco ? preco.valor : 19.7)} ${forma === 'pix' ? 'no Pix' : 'no cartão'} →`; }
+  document.querySelectorAll('.ck-forma').forEach(b => b.addEventListener('click', () => {
+    forma = b.dataset.forma;
+    document.querySelectorAll('.ck-forma').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+    $('ckCartao').hidden = forma !== 'cartao';
+    $('ps2').classList.add('on');
+    textoBotao();
+    sdb.track('checkout_forma', forma);
+  }));
+
+  function pintaPreco(p) {
+    if (!p) return; preco = p;
+    document.querySelectorAll('[data-preco]').forEach(e => { e.textContent = brl(p.valor); });
+    $('rCheio').hidden = !p.promo; $('rCheio').textContent = brl(p.cheio);
+    $('ckHeroPreco').innerHTML = p.promo ? `<s>${brl(p.cheio)}</s>${brl(p.valor)}` : brl(p.valor);
+    const bf = p.promo && p.fase !== 'ultima' && typeof sdb.promo === 'function' ? sdb.promo() : null;
+    $('ckPill').textContent = p.fase === 'ultima' ? 'Última chance' : bf || 'Oferta 24h';
+    $('ckFaixa').textContent = p.promo ? (p.fase === 'ultima' ? 'Última chance · preço reservado' : `${bf ? bf + ' · ' : ''}preço especial · 24 horas`) : 'Certificado de Participação';
+    if (p.promo && p.ate) {
+      $('rPrazo').hidden = false;
+      const fim = Date.parse(p.ate), dois = (n) => String(n).padStart(2, '0');
+      const pinta = () => { const r = Math.max(0, fim - Date.now()); const h = Math.floor(r / 3600e3), m = Math.floor(r % 3600e3 / 60e3), s = Math.floor(r % 60e3 / 1e3);
+        $('rCd').innerHTML = `<div><b>${dois(h)}</b><span>horas</span></div><div><b>${dois(m)}</b><span>min</span></div><div><b>${dois(s)}</b><span>seg</span></div>`; if (!r) { clearInterval(tc); location.reload(); } };
+      const tc = setInterval(pinta, 1000); pinta();
+    } else $('rPrazo').hidden = true;
+    textoBotao();
+  }
+
+  api('certificado?t=' + t).then(r => {
+    if (r.status === 'pago') return obrigado(true);
+    if (!r.preco || (!r.preco.promo && r.status !== 'pendente')) { $('ckEncerrada').hidden = false; return; }
+    $('ckGrid').hidden = false;
+    const c = r.cliente || {};
+    $('dNome').textContent = c.nome || '—'; $('dEmail').textContent = c.email || '—'; $('dWhats').textContent = c.whatsapp || '—';
+    if (c.tem_cpf) { $('cpf').placeholder = 'Já informado (deixe em branco para manter)'; }
+    pintaPreco(r.preco);
+    sdb.track('checkout_visto');
+    pixel('InitiateCheckout', { value: Number(r.preco.valor || 19.7), currency: 'BRL', content_name: 'Certificado Semana do Barbeiro' });
+  }).catch(() => { $('ckEncerrada').hidden = false; });
+
+  // Espera a confirmação (Pix ou cartão em análise): a cada 4 s com a tela aberta, por até 20 min
+  let checar = null;
+  function esperar() {
+    if (checar) return;
+    let ocupado = false; const inicio = Date.now();
+    const conferir = async () => {
+      if (ocupado) return; ocupado = true;
+      try { const s = await api('certificado?t=' + t); if (s.status === 'pago') { clearInterval(checar); $('ps3').classList.add('ok'); obrigado(true); } } catch {} finally { ocupado = false; }
+    };
+    checar = setInterval(() => { if (!document.hidden && Date.now() - inicio < 20 * 60e3) conferir(); }, 4000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
+  }
+  let tempoTimer = null;
+  function contador(expira, el) {
+    if (tempoTimer) clearInterval(tempoTimer);
+    const fim = expira ? Date.parse(String(expira).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(expira) ? '' : '-03:00')) : NaN;
+    if (!fim) { el.hidden = true; return; }
+    const pinta = () => { const r = Math.max(0, fim - Date.now()), h = Math.floor(r / 3600e3), m = Math.floor(r % 3600e3 / 60e3), s = Math.floor(r % 60e3 / 1e3), dois = (n) => String(n).padStart(2, '0');
+      el.hidden = false; el.innerHTML = r > 0 ? `Este Pix vence em <b>${h ? h + 'h ' : ''}${dois(m)}min ${dois(s)}s</b>` : '<b>Este Pix venceu.</b> Atualize a página para gerar outro.'; if (!r) clearInterval(tempoTimer); };
+    pinta(); tempoTimer = setInterval(pinta, 1000);
+  }
+  function mostrarPix(r) {
+    $('ckForm').hidden = true; $('ckPix').hidden = false; $('ps2').classList.add('on'); sdb.track('cert_pix');
+    $('pixQr').src = 'data:image/png;base64,' + r.pix.qr;
+    $('pixCopia').textContent = r.pix.copia;
+    if (r.preco) pintaPreco(r.preco);
+    contador(r.pix.expira, $('pixTempo'));
+    $('pixCopiar').onclick = async () => {
+      try { await navigator.clipboard.writeText(r.pix.copia); sdb.toast('Código Pix copiado'); }
+      catch { const rg = document.createRange(); rg.selectNodeContents($('pixCopia')); const se = getSelection(); se.removeAllRanges(); se.addRange(rg); sdb.toast('Código selecionado: copie com o celular'); }
+    };
+    $('pixCartao').onclick = (ev) => { ev.preventDefault(); $('ckPix').hidden = true; $('ckForm').hidden = false; document.querySelector('[data-forma="cartao"]').click(); $('cNumero').focus(); };
+    $('ckPix').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    esperar();
+  }
+
+  const campos = { cpf: 'fCpf', numero: 'fNumero', nome_cartao: 'fNomeCartao', validade: 'fValidade', cvv: 'fCvv', cep: 'fCep', numero_end: 'fNumeroEnd' };
+  function marcaErro(campo) {
+    document.querySelectorAll('.campo-erro').forEach(e => e.classList.remove('campo-erro'));
+    const f = campos[campo] && $(campos[campo]); if (f) { f.classList.add('campo-erro'); f.querySelector('input')?.focus(); }
+  }
+  $('ckForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('ckBtn'); $('ckErro').textContent = ''; marcaErro(null);
+    btn.disabled = true; btn.textContent = forma === 'pix' ? 'Gerando o Pix...' : 'Processando o cartão...';
+    const corpo = { token: t, cpf: $('cpf').value };
+    if (forma === 'cartao') {
+      corpo.forma = 'cartao';
+      corpo.cartao = { numero: $('cNumero').value, nome: $('cNome').value, validade: $('cValidade').value, cvv: $('cCvv').value };
+      corpo.endereco = { cep: $('cCep').value, numero: $('cNumEnd').value };
+    }
+    sdb.track('cert_iniciar', forma);
+    try {
+      const r = await api('certificado', { method: 'POST', body: corpo });
+      if (r.pago) { $('ps3').classList.add('ok'); return obrigado(true); }
+      if (forma === 'cartao') { $('cCvv').value = ''; if (r.analise) { $('ckForm').hidden = true; $('ckAnalise').hidden = false; esperar(); } return; }
+      if (!r.pix) { location.href = r.invoiceUrl; return; } // conta sem chave Pix: paga na página do Asaas
+      mostrarPix(r);
+    } catch (err) {
+      if (forma === 'cartao') $('cCvv').value = '';
+      $('ckErro').textContent = err.message; marcaErro(err.campo || (/CPF/.test(err.message) ? 'cpf' : null));
+      sdb.track('form_erro', 'checkout: ' + err.message);
+    } finally { btn.disabled = false; textoBotao(); }
+  });
+})();
+</script>
+</body>
+</html>
