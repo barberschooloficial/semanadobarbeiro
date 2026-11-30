@@ -13,7 +13,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <meta name="theme-color" content="#0f0d0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261129a">
+<link rel="stylesheet" href="/assets/style.css?v=20261129b">
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -144,20 +144,31 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       <button class="btn green" id="cpfBtn">Ir para o pagamento</button>
     </div>
     <p class="erro" id="cpfErro"></p>
-    <div class="pix" id="pixBox" hidden>
-      <div class="pix-cab"><span class="pix-selo">PIX</span><b id="pixValor">Pague pelo app do seu banco</b></div>
-      <img id="pixQr" alt="QR Code Pix" width="198" height="198">
-      <p class="pix-tempo" id="pixTempo" hidden></p>
-      <p class="small muted" style="margin:0 0 6px">Ou copie o código e cole na opção <b>Pix copia e cola</b> do seu banco:</p>
-      <div class="cupom"><code id="pixCopia"></code><button class="btn sm green" type="button" id="pixCopiar">Copiar código Pix</button></div>
-      <p class="pix-espera"><span class="ponto"></span> Aguardando o pagamento. Esta tela atualiza sozinha.</p>
-      <a class="small" id="pixOutro" data-track="cert_cartao" href="#" target="_blank" rel="noopener">Prefiro pagar com cartão de crédito</a>
-    </div>
   </div>
 </div>
 
-<script src="/assets/config-publico.js?v=20261129a"></script>
-<script src="/assets/common.js?v=20261129a"></script>
-<script src="/assets/app.js?v=20261129a"></script>
+<!-- Tela só do Pix (abre ao gerar o Pix do certificado) -->
+<div class="pix-tela" id="pixTela" hidden role="dialog" aria-modal="true" aria-labelledby="pixTitulo">
+  <div class="pix-tela-in">
+    <span class="rotulo">Certificado de Participação</span>
+    <h2 class="pix-tela-tit" id="pixTitulo">Falta só pagar o Pix</h2>
+    <p class="small muted" style="margin:0">Abra o app do seu banco, escolha <b>Pix</b> e leia o QR Code ou cole o código.</p>
+      <div class="pix" id="pixBox">
+        <div class="pix-cab"><span class="pix-selo">PIX</span><b id="pixValor">Pague pelo app do seu banco</b></div>
+        <img id="pixQr" alt="QR Code Pix" width="198" height="198">
+        <p class="pix-tempo" id="pixTempo" hidden></p>
+        <p class="small muted" style="margin:0 0 6px">Ou copie o código e cole na opção <b>Pix copia e cola</b> do seu banco:</p>
+        <div class="cupom"><code id="pixCopia"></code><button class="btn sm green" type="button" id="pixCopiar">Copiar código Pix</button></div>
+        <p class="pix-espera"><span class="ponto"></span> Aguardando o pagamento. Esta tela atualiza sozinha.</p>
+        <a class="small" id="pixOutro" data-track="cert_cartao" href="#" target="_blank" rel="noopener">Prefiro pagar com cartão de crédito</a>
+      </div>
+    <button class="btn green" type="button" id="pixPaguei" data-track="cert_pix_paguei" style="width:100%;margin-top:14px">Já paguei, voltar para as aulas</button>
+    <button class="pix-tela-voltar" type="button" id="pixVoltar">Pagar depois</button>
+  </div>
+</div>
+
+<script src="/assets/config-publico.js?v=20261129b"></script>
+<script src="/assets/common.js?v=20261129b"></script>
+<script src="/assets/app.js?v=20261129b"></script>
 </body>
 </html>
