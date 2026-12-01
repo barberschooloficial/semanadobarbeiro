@@ -76,8 +76,13 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
           <div><b>📜 Com o seu nome</b>emitido pela Barber School</div>
           <div><b>⚡ Aprovação na hora</b>Pix ou cartão</div>
         </div>
-        <p class="ck-nota">🔒 Pagamento processado pelo Asaas · os dados do cartão vão criptografados direto para a cobrança e não ficam guardados neste site</p>
+        <p class="ck-nota" id="ckNota">🔒 Pagamento processado pelo Asaas · os dados do cartão vão criptografados direto para a cobrança e não ficam guardados neste site</p>
       </form>
+      <div class="ck-mp" id="ckMp" hidden>
+          <div id="mpBrick"></div>
+          <p class="small muted" id="mpCarregando" style="margin:8px 0 0">Carregando o formulário seguro do Mercado Pago...</p>
+        </div>
+
 
       <div class="pix" id="ckPix" hidden>
         <div class="pix-cab"><span class="pix-selo">PIX</span><b>Pague <span data-preco>R$ 19,70</span> pelo app do seu banco</b></div>
@@ -130,7 +135,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   const obrigado = (pago) => sdb.ir('/obrigado?t=' + t + (pago ? '&pago=1' : ''));
   $('ckVoltar').href = $('ckSeguir').href = '/obrigado?t=' + t;
   maskCpf($('cpf'));
-  let forma = 'pix', preco = null;
+  let forma = 'pix', preco = null, gw = { pix: 'asaas', cartao: 'asaas', mp_public_key: '' }, brick = null, email = '';
 
   // máscaras simples do cartão
   const so = (v) => v.replace(/\D/g, '');
@@ -143,7 +148,11 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   document.querySelectorAll('.ck-forma').forEach(b => b.addEventListener('click', () => {
     forma = b.dataset.forma;
     document.querySelectorAll('.ck-forma').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
-    $('ckCartao').hidden = forma !== 'cartao';
+    const mpCartao = forma === 'cartao' && gw.cartao === 'mercadopago' && gw.mp_public_key;
+    $('ckCartao').hidden = forma !== 'cartao' || !!mpCartao;
+    $('ckMp').hidden = !mpCartao;
+    $('ckBtn').hidden = !!mpCartao;
+    if (mpCartao) montarBrick();
     $('ps2').classList.add('on');
     textoBotao();
     sdb.track('checkout_forma', forma);
@@ -174,6 +183,12 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     const c = r.cliente || {};
     $('dNome').textContent = c.nome || '—'; $('dEmail').textContent = c.email || '—'; $('dWhats').textContent = c.whatsapp || '—';
     if (c.tem_cpf) { $('cpf').placeholder = 'Já informado (deixe em branco para manter)'; }
+    if (r.gateway) gw = r.gateway;
+    email = c.email || '';
+    const nomes = { asaas: 'Asaas', mercadopago: 'Mercado Pago' };
+    $('ckNota').textContent = gw.pix === gw.cartao
+      ? `🔒 Pagamento processado pelo ${nomes[gw.pix]} · os dados do cartão vão criptografados direto para o pagamento e não ficam guardados neste site`
+      : `🔒 Pix pelo ${nomes[gw.pix]} e cartão pelo ${nomes[gw.cartao]} · os dados do cartão não ficam guardados neste site`;
     pintaPreco(r.preco);
     sdb.track('checkout_visto');
     pixel('InitiateCheckout', { value: Number(r.preco.valor || 19.7), currency: 'BRL', content_name: 'Certificado Semana do Barbeiro' });
@@ -215,6 +230,45 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     esperar();
   }
 
+  // Cartão pelo Mercado Pago: Card Payment Brick (formulário do próprio Mercado Pago; o número não passa pelo nosso servidor)
+  function carregarSdk() {
+    if (window.MercadoPago) return Promise.resolve();
+    return new Promise((ok, falha) => { const sc = document.createElement('script'); sc.src = 'https://sdk.mercadopago.com/js/v2'; sc.onload = ok; sc.onerror = falha; document.head.appendChild(sc); });
+  }
+  async function montarBrick() {
+    if (brick) return;
+    brick = 'montando';
+    try {
+      await carregarSdk();
+      const mp = new window.MercadoPago(gw.mp_public_key, { locale: 'pt-BR' });
+      brick = await mp.bricks().create('cardPayment', 'mpBrick', {
+        initialization: { amount: Number(preco ? preco.valor : 19.7), payer: { email } },
+        customization: { paymentMethods: { maxInstallments: 1 }, visual: { style: { theme: 'default' } } },
+        callbacks: {
+          onReady: () => { $('mpCarregando').hidden = true; },
+          onError: (err) => { console.warn('brick', err); },
+          onSubmit: (dados) => new Promise(async (ok, falha) => {
+            $('ckErro').textContent = '';
+            sdb.track('cert_iniciar', 'cartao_mp');
+            try {
+              const r = await api('certificado', { method: 'POST', body: { token: t, cpf: $('cpf').value, forma: 'cartao', mp: dados } });
+              ok();
+              if (r.pago) { $('ps3').classList.add('ok'); return obrigado(true); }
+              if (r.analise) { $('ckForm').hidden = true; $('ckMp').hidden = true; $('ckAnalise').hidden = false; esperar(); }
+            } catch (err) {
+              $('ckErro').textContent = err.message; marcaErro(err.campo || null);
+              sdb.track('form_erro', 'checkout mp: ' + err.message);
+              falha();
+            }
+          }),
+        },
+      });
+    } catch (e) {
+      brick = null;
+      $('mpCarregando').textContent = 'Não foi possível carregar o cartão agora. Pague pelo Pix ou atualize a página.';
+    }
+  }
+
   const campos = { cpf: 'fCpf', numero: 'fNumero', nome_cartao: 'fNomeCartao', validade: 'fValidade', cvv: 'fCvv', cep: 'fCep', numero_end: 'fNumeroEnd' };
   function marcaErro(campo) {
     document.querySelectorAll('.campo-erro').forEach(e => e.classList.remove('campo-erro'));
@@ -222,6 +276,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   }
   $('ckForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (forma === 'cartao' && gw.cartao === 'mercadopago' && gw.mp_public_key) return; // o cartão do Mercado Pago tem o próprio botão
     const btn = $('ckBtn'); $('ckErro').textContent = ''; marcaErro(null);
     btn.disabled = true; btn.textContent = forma === 'pix' ? 'Gerando o Pix...' : 'Processando o cartão...';
     const corpo = { token: t, cpf: $('cpf').value };
