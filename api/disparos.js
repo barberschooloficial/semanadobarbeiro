@@ -33,6 +33,11 @@ const CAMPOS_CFG = [
     { chave: 'emails_teste', rotulo: 'E-mails de teste', tipo: 'texto', opcional: true, ajuda: 'Separados por vírgula. Cada cadastro com um destes e-mails cria um aluno novo do zero (o anterior é arquivado), para testar o fluxo quantas vezes quiser. Não manda o cadastro para a Meta.' },
     { chave: 'video_boas_vindas_obrigatorio', rotulo: 'Obrigar a assistir ao vídeo de boas-vindas antes da 1ª aula', tipo: 'bool', ajuda: 'Ligado: a primeira aula só abre depois que a pessoa assiste ao vídeo de boas-vindas até o fim. Sem vídeo cadastrado, não bloqueia nada.' },
   ] },
+  { titulo: 'Pagamento do certificado', campos: [
+    { chave: 'cert_gateway_pix', rotulo: 'Pix do certificado sai por', tipo: 'sel', opcoes: [['asaas', 'Asaas (padrão)'], ['mercadopago', 'Mercado Pago']], ajuda: 'Vale para os próximos Pix. Os que já foram gerados continuam valendo no gateway em que nasceram. Mercado Pago só funciona com MP_ACCESS_TOKEN na Vercel; sem ele, usa o Asaas.' },
+    { chave: 'cert_gateway_cartao', rotulo: 'Cartão do certificado sai por', tipo: 'sel', opcoes: [['asaas', 'Asaas (padrão)'], ['mercadopago', 'Mercado Pago']], ajuda: 'No Mercado Pago o formulário do cartão é o do próprio Mercado Pago (o número do cartão não passa pelo nosso site).' },
+    { chave: 'mp_public_key', rotulo: 'Mercado Pago: Public Key', tipo: 'texto', opcional: true, ajuda: 'Em mercadopago.com.br/developers → Suas integrações → Credenciais de produção → Public Key (começa com APP_USR-). É pública. O Access Token NÃO vai aqui: vai na Vercel como MP_ACCESS_TOKEN.' },
+  ] },
   { titulo: 'Curso e oferta', campos: [
     { chave: 'hotmart_checkout_url', rotulo: 'Link do checkout da Hotmart (oferta)', tipo: 'url', ajuda: 'Link da oferta com o código (?off=...). Nome, e-mail e o cupom da roleta são acrescentados sozinhos.' },
     { chave: 'curso_preco_de', rotulo: 'Preço cheio (R$)', tipo: 'num' },
@@ -253,6 +258,12 @@ async function processar(limiteMs = 40000) {
   await require('./_lib/boasvindas').pendentes().catch(e => console.error('boas-vindas', e.message));
   await require('./_lib/prospeccao').passo().catch(e => console.error('prospeccao', e.message));
   if (cfg0.conv_auto_ativo === '1') await require('./_lib/convites-auto').rodar(cfg0, await cotaConvites(cfg0)).catch(e => console.error('convites auto', e.message));
+  // Uma vez: desliga as notificações pagas do Asaas nos clientes que já existiam (continua de onde parou a cada 5 min)
+  if (cfg0.asaas_silenciado !== '1' && process.env.ASAAS_API_KEY) {
+    const r = await require('./_lib/asaas').silenciarTodos({ offset: Number(cfg0.asaas_silenciado_offset || 0), limiteMs: 15000 })
+      .catch(e => { console.error('asaas silenciar', e.message); return null; });
+    if (r) await G.cfgSet(r.fim ? 'asaas_silenciado' : 'asaas_silenciado_offset', r.fim ? '1' : String(r.offset));
+  }
   await require('./_lib/cert-conferir').expirarVencidos().catch(e => console.error('cert expirar', e.message));
   await require('./_lib/cert-conferir').conferirPendentes().catch(e => console.error('cert', e.message));
   const saudeUlt = (() => { try { return JSON.parse(cfg0.saude_ultimo || '{}'); } catch { return {}; } })();
