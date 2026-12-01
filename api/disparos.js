@@ -253,6 +253,12 @@ async function processar(limiteMs = 40000) {
   await require('./_lib/boasvindas').pendentes().catch(e => console.error('boas-vindas', e.message));
   await require('./_lib/prospeccao').passo().catch(e => console.error('prospeccao', e.message));
   if (cfg0.conv_auto_ativo === '1') await require('./_lib/convites-auto').rodar(cfg0, await cotaConvites(cfg0)).catch(e => console.error('convites auto', e.message));
+  // Uma vez: desliga as notificações pagas do Asaas nos clientes que já existiam (continua de onde parou a cada 5 min)
+  if (cfg0.asaas_silenciado !== '1' && process.env.ASAAS_API_KEY) {
+    const r = await require('./_lib/asaas').silenciarTodos({ offset: Number(cfg0.asaas_silenciado_offset || 0), limiteMs: 15000 })
+      .catch(e => { console.error('asaas silenciar', e.message); return null; });
+    if (r) await G.cfgSet(r.fim ? 'asaas_silenciado' : 'asaas_silenciado_offset', r.fim ? '1' : String(r.offset));
+  }
   await require('./_lib/cert-conferir').expirarVencidos().catch(e => console.error('cert expirar', e.message));
   await require('./_lib/cert-conferir').conferirPendentes().catch(e => console.error('cert', e.message));
   const saudeUlt = (() => { try { return JSON.parse(cfg0.saude_ultimo || '{}'); } catch { return {}; } })();
