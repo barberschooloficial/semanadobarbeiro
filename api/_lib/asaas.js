@@ -17,15 +17,47 @@ async function asaas(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+// Notificações do Asaas (e-mail + SMS) custam R$ 0,99 por cobrança paga; as nossas mensagens já avisam o aluno.
+// Por isso todo cliente fica com as notificações do Asaas desligadas.
+async function silenciarCliente(id, jaDesligado = false) {
+  if (!jaDesligado) await asaas(`/customers/${encodeURIComponent(id)}`, { method: 'PUT', body: { notificationDisabled: true } }).catch(e => console.error('asaas silenciar cliente', e.message));
+  const lista = await asaas(`/customers/${encodeURIComponent(id)}/notifications`).catch(() => null);
+  const ligadas = (lista?.data || []).filter(n => n.enabled);
+  if (ligadas.length) {
+    await asaas('/notifications/batch', { method: 'PUT', body: { customer: id, notifications: ligadas.map(n => ({ id: n.id, enabled: false })) } })
+      .catch(e => console.error('asaas silenciar notificações', e.message));
+  }
+  return ligadas.length;
+}
+
+// Desliga as notificações de todos os clientes já existentes (roda sozinho no agendador até terminar)
+async function silenciarTodos({ offset = 0, limiteMs = 20000 } = {}) {
+  const t0 = Date.now();
+  let n = 0;
+  for (;;) {
+    const pag = await asaas(`/customers?limit=100&offset=${offset}`);
+    for (const c of pag.data || []) {
+      if (Date.now() - t0 > limiteMs) return { fim: false, offset, n };
+      await silenciarCliente(c.id, c.notificationDisabled === true);
+      offset++; n++;
+    }
+    if (!pag.hasMore) return { fim: true, offset, n };
+  }
+}
+
 async function garanteCliente(lead, cpf) {
   const achado = await asaas(`/customers?cpfCnpj=${cpf}&limit=1`);
-  if (achado?.data?.[0]?.id) return achado.data[0].id;
+  if (achado?.data?.[0]?.id) {
+    const c = achado.data[0];
+    if (!c.notificationDisabled) await silenciarCliente(c.id).catch(() => {});
+    return c.id;
+  }
   const c = await asaas('/customers', {
     method: 'POST',
     body: {
       name: lead.nome, cpfCnpj: cpf, email: lead.email,
       mobilePhone: lead.whatsapp.replace(/^55/, ''),
-      externalReference: lead.id, notificationDisabled: false,
+      externalReference: lead.id, notificationDisabled: true,
     },
   });
   return c.id;
@@ -126,4 +158,4 @@ async function cancelar(paymentId) {
   return asaas(`/payments/${encodeURIComponent(paymentId)}`, { method: 'DELETE' });
 }
 
-module.exports = { pix, cobranca, cartao, assinatura, situacao, cancelar, trocarForma };
+module.exports = { pix, cobranca, cartao, assinatura, situacao, cancelar, trocarForma, silenciarCliente, silenciarTodos };
