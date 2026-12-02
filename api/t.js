@@ -34,7 +34,8 @@ async function contatoGet(req, res) {
     const cfg = await config().catch(() => ({}));
     const n = roletaWa.numeroPrincipal(cfg);
     res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
-    return res.end(JSON.stringify({ whatsapp: n || null, inscricao_ate: Number(cfg.inscricao_ate || 3) }));
+    const g = String(cfg.grupo_whatsapp_url || '').trim();
+    return res.end(JSON.stringify({ whatsapp: n || null, inscricao_ate: Number(cfg.inscricao_ate || 3), grupo: /^https:\/\/chat\.whatsapp\.com\//.test(g) ? g : null }));
   }
   // /suporte — redireciona para o número Principal selecionado na roleta de números
   if (u.searchParams.get('zap')) {
@@ -77,6 +78,7 @@ const TIPOS = new Set([
   'cert_iniciar', 'cert_pix', 'cert_cartao', 'cert_recusou', 'whatsapp_clique', 'instagram_clique',
   'app_aberto', 'roleta_vista', 'aula_play', 'oferta_vista', 'checkout_clique', 'saiba_mais_clique',
   'live_clique', 'grupo_clique', 'barberhub_vista', 'barberhub_clique', 'ja_participou', 'ja_inscrito', 'barberschool_clique', 'premio_clique', 'boas_vindas_video',
+  'vsl_aberto', 'vsl_fim', 'vsl_fechou', 'cert_quero', 'checkout_visto', 'checkout_forma', 'passo_obrigado',
 ]);
 const corta = (v, n = 120) => (v == null ? null : String(v).replace(/[\u0000-\u001f]/g, '').slice(0, n) || null);
 

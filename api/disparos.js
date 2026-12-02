@@ -28,10 +28,15 @@ const CAMPOS_CFG = [
     { chave: 'live_url', rotulo: 'Onde acontece a live', tipo: 'url' },
   ] },
   { titulo: 'Vídeos (YouTube)', campos: [
-    { chave: 'vsl_obrigado_url', rotulo: 'Vídeo VSL pós-quiz (YouTube)', tipo: 'url', opcional: true, ajuda: 'Cole o link do YouTube (ex.: https://youtu.be/...). Aparece na página pós-quiz antes da oferta do certificado. Deixe vazio para ocultar.' },
+    { chave: 'vsl_obrigado_url', rotulo: 'Vídeo do pop-up depois do cadastro (YouTube)', tipo: 'url', opcional: true, ajuda: 'Cole o link do YouTube (ex.: https://youtu.be/...). Abre num pop-up logo depois do cadastro; a oferta do certificado só aparece quando o vídeo termina ou a pessoa fecha. Vazio: vai direto para a oferta.' },
     { chave: 'video_boas_vindas_url', rotulo: 'Vídeo de boas-vindas do app e WhatsApp (YouTube)', tipo: 'url', opcional: true, ajuda: 'Cole o link do YouTube. Abre na primeira visita ao app e é enviado na resposta automática do WhatsApp ("SEMANA - quero receber as aulas").' },
     { chave: 'emails_teste', rotulo: 'E-mails de teste', tipo: 'texto', opcional: true, ajuda: 'Separados por vírgula. Cada cadastro com um destes e-mails cria um aluno novo do zero (o anterior é arquivado), para testar o fluxo quantas vezes quiser. Não manda o cadastro para a Meta.' },
     { chave: 'video_boas_vindas_obrigatorio', rotulo: 'Obrigar a assistir ao vídeo de boas-vindas antes da 1ª aula', tipo: 'bool', ajuda: 'Ligado: a primeira aula só abre depois que a pessoa assiste ao vídeo de boas-vindas até o fim. Sem vídeo cadastrado, não bloqueia nada.' },
+  ] },
+  { titulo: 'Pagamento do certificado', campos: [
+    { chave: 'cert_gateway_pix', rotulo: 'Pix do certificado sai por', tipo: 'sel', opcoes: [['asaas', 'Asaas (padrão)'], ['mercadopago', 'Mercado Pago']], ajuda: 'Vale para os próximos Pix. Os que já foram gerados continuam valendo no gateway em que nasceram. Mercado Pago só funciona com MP_ACCESS_TOKEN na Vercel; sem ele, usa o Asaas.' },
+    { chave: 'cert_gateway_cartao', rotulo: 'Cartão do certificado sai por', tipo: 'sel', opcoes: [['asaas', 'Asaas (padrão)'], ['mercadopago', 'Mercado Pago']], ajuda: 'No Mercado Pago o formulário do cartão é o do próprio Mercado Pago (o número do cartão não passa pelo nosso site).' },
+    { chave: 'mp_public_key', rotulo: 'Mercado Pago: Public Key', tipo: 'texto', opcional: true, ajuda: 'Em mercadopago.com.br/developers → Suas integrações → Credenciais de produção → Public Key (começa com APP_USR-). É pública. O Access Token NÃO vai aqui: vai na Vercel como MP_ACCESS_TOKEN.' },
   ] },
   { titulo: 'Curso e oferta', campos: [
     { chave: 'hotmart_checkout_url', rotulo: 'Link do checkout da Hotmart (oferta)', tipo: 'url', ajuda: 'Link da oferta com o código (?off=...). Nome, e-mail e o cupom da roleta são acrescentados sozinhos.' },

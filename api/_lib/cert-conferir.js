@@ -3,7 +3,7 @@
 // Cuidado com a cota do Asaas (25 mil chamadas a cada 12 h, somando TODOS os sistemas que usam a mesma conta):
 // roda no máximo a cada 15 min, só para cobranças dos últimos 3 dias, até 15 por vez.
 const { db, config, logEvento } = require('./db');
-const asaas = require('./asaas');
+const pag = require('./pagamento'); // Asaas ou Mercado Pago, pelo prefixo do id
 const manychat = require('./manychat');
 const { comTimeout, agora } = require('./util');
 const { SITE_URL } = require('./http');
@@ -18,10 +18,10 @@ async function marcarPago(l, status, cfg, forma) {
 // Pix promocional que passou do prazo: confere se foi pago; se não, exclui no Asaas e libera para gerar outro
 async function expirarSePreciso(l, cfg) {
   if (l.cert_status !== 'pendente' || !l.cert_expira_em || Date.parse(l.cert_expira_em) > agora()) return l;
-  const s = await comTimeout(asaas.situacao(l.cert_payment_id), 6000).catch(() => null);
+  const s = await comTimeout(pag.situacao(l.cert_payment_id), 6000).catch(() => null);
   if (s?.pago) { await marcarPago(l, s.status, cfg, s.forma); return { ...l, cert_status: 'pago' }; }
   if (!s) return l; // Asaas fora do ar: tenta de novo depois
-  await asaas.cancelar(l.cert_payment_id).catch(e => console.error('cert cancelar', e.message));
+  await pag.cancelar(l.cert_payment_id).catch(e => console.error('cert cancelar', e.message));
   await db.update('sdb_leads', `id=eq.${l.id}`, { cert_status: null, cert_payment_id: null, cert_invoice_url: null, cert_expira_em: null });
   await logEvento('cert_pix_expirado', { lead_id: l.id, payload: { payment: l.cert_payment_id, valor: l.cert_valor } }).catch(() => {});
   return { ...l, cert_status: null, cert_payment_id: null, cert_invoice_url: null, cert_expira_em: null };
@@ -29,7 +29,7 @@ async function expirarSePreciso(l, cfg) {
 
 // Rodada do agendador: exclui os Pix promocionais vencidos (24 h do cadastro ou 10 min da última chance)
 async function expirarVencidos() {
-  if (!process.env.ASAAS_API_KEY) return 0;
+  if (!process.env.ASAAS_API_KEY && !process.env.MP_ACCESS_TOKEN) return 0;
   const cfg = await config();
   const ls = await db.select('sdb_leads', `select=*&cert_status=eq.pendente&cert_expira_em=lt.${encodeURIComponent(new Date(agora()).toISOString())}&limit=20`);
   for (const l of ls) await expirarSePreciso(l, cfg).catch(e => console.error('cert expirar', e.message));
@@ -37,7 +37,7 @@ async function expirarVencidos() {
 }
 
 async function conferirPendentes() {
-  if (!process.env.ASAAS_API_KEY) return 0;
+  if (!process.env.ASAAS_API_KEY && !process.env.MP_ACCESS_TOKEN) return 0;
   const cfg = await config();
   if (Date.now() - (Date.parse(cfg.cert_conferido_em || '') || 0) < 15 * 60e3) return 0;
   await db.upsert('sdb_config', { chave: 'cert_conferido_em', valor: new Date().toISOString() }, 'chave');
@@ -49,7 +49,7 @@ async function conferirPendentes() {
   const ls = await db.select('sdb_leads', `select=*&cert_status=eq.pendente&cert_payment_id=not.is.null&id=in.(${ids.join(',')})&limit=15`);
   let n = 0;
   for (const l of ls) {
-    const s = await comTimeout(asaas.situacao(l.cert_payment_id), 5000);
+    const s = await comTimeout(pag.situacao(l.cert_payment_id), 5000);
     if (s?.pago) {
       await marcarPago(l, s.status, cfg, s.forma);
       n++;

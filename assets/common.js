@@ -7,7 +7,7 @@
     if (token) headers.Authorization = `Bearer ${token}`;
     const r = await fetch(`/api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(data.erro || 'Algo deu errado. Tente de novo.'), { status: r.status });
+    if (!r.ok) throw Object.assign(new Error(data.erro || 'Algo deu errado. Tente de novo.'), { status: r.status, campo: data.campo || null });
     return data;
   }
 
@@ -115,17 +115,15 @@
   }, true);
 
   // Número do suporte (Principal da roleta): vem do painel; o do config-publico.js é só reserva
-  let numeroSuporte = null;
-  let suportePromessa = null;
+  // Dados públicos do painel (WhatsApp do suporte, link do grupo...), buscados uma vez por página
+  let cfgPromessa = null;
+  function cfgPublica() {
+    if (!cfgPromessa) cfgPromessa = fetch('/api/t?cfg=1', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
+    return cfgPromessa;
+  }
   async function suporte() {
-    if (numeroSuporte) return numeroSuporte;
-    if (!suportePromessa) {
-      suportePromessa = fetch('/api/t?cfg=1', { cache: 'no-store' })
-        .then(r => r.json())
-        .then(d => { numeroSuporte = d.whatsapp || C.WHATSAPP_NUMERO; return numeroSuporte; })
-        .catch(() => { numeroSuporte = C.WHATSAPP_NUMERO; return numeroSuporte; });
-    }
-    return suportePromessa;
+    const d = await cfgPublica();
+    return (d && d.whatsapp) || C.WHATSAPP_NUMERO;
   }
   async function whatsLink(msg) {
     return `https://wa.me/${await suporte()}?text=${encodeURIComponent(msg || C.WHATSAPP_PALAVRA || 'SEMANA')}`;
@@ -233,5 +231,5 @@
     else setTimeout(montar, 0);
   })();
 
-  window.sdb = { turma, track, cookieMeta, comUtm, api, store, qs, ir, caminho, DEMO, token, maskWhats, maskCpf, toast, esc, quando, brl, pixel, whatsLink, ligarSuporte, promo, C };
+  window.sdb = { cfgPublica, turma, track, cookieMeta, comUtm, api, store, qs, ir, caminho, DEMO, token, maskWhats, maskCpf, toast, esc, quando, brl, pixel, whatsLink, ligarSuporte, promo, C };
 })();
