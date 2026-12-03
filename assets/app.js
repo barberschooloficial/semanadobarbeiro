@@ -47,7 +47,7 @@
       estado = await api(querOferta ? 'me?oferta=1' : 'me', { token: T }); // ?oferta=1: link da última chance (Bia)
       querOferta = false;
       desvio = Date.parse(estado.agora) - Date.now();
-      if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261129a') {
+      if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261203a') {
         const rk = 'sdb_v_' + estado.app_v;
         if (!sessionStorage.getItem(rk)) { sessionStorage.setItem(rk, '1'); location.reload(); return; }
       }
@@ -267,6 +267,7 @@
     .format(new Date(iso)).replace('.', '').replace(',', '');
 
   function renderModulos(s) {
+    pararContagem('modulo');
     const mods = modulos(s);
     const liberados = mods.filter(m => m.liberado);
     if (modSel == null || !mods.find(m => m.dia === modSel)) modSel = (liberados.find(m => !m.feito) || liberados[0] || mods[0])?.dia;
@@ -297,8 +298,11 @@
       renderPlayer(null);
       $('roletaChamada').innerHTML = '';
       $('modAulas').innerHTML = `<div class="trancado-box"><div class="cadeado">🔒</div><b>Este módulo abre ${esc(quando(m.abre))}</b>
-        <p class="small muted" style="margin:6px 0 0">Você recebe o aviso no WhatsApp assim que ele for liberado.</p>
+        ${s.expirou ? '' : '<p class="rotulo" style="margin:14px 0 6px">Libera em</p><div class="countdown claro" id="cdModulo"></div>'}
+        <p class="small muted" style="margin:10px 0 0">Você recebe o aviso no WhatsApp assim que ele for liberado.</p>
         <ul>${m.aulas.map(a => `<li>Aula ${a.ordem} · ${esc(a.titulo)}</li>`).join('')}</ul></div>`;
+      // contador do módulo aberto na aba (com dias se faltar mais de 24 h); ao zerar, recarrega e o módulo abre
+      if ($('cdModulo')) contagem('modulo', m.abre, $('cdModulo'), Date.parse(m.abre) - agora() > 864e5, () => carregar());
       return;
     }
     // Depois de concluir as 2 aulas do módulo: mostra o convite pulsante e abre o pop-up animado da roleta
@@ -637,9 +641,9 @@
       $('proxLabel').textContent = comecou ? 'Próximo módulo' : 'A Semana do Barbeiro começa';
       $('proxTitulo').textContent = `Módulo ${prox.dia}`;
       $('proxInfo').textContent = `Abre ${quando(prox.abre)}`;
-      // Contador só nas últimas 24h antes do módulo abrir (nada de "dias" antes do 5º dia)
-      if (Date.parse(prox.abre) - agora() <= 864e5) contagem('topo', prox.abre, $('cd'), false, () => carregar());
-      else setTimeout(() => carregar(), Math.min(Date.parse(prox.abre) - agora() - 864e5 + 1000, 2147483647));
+      // O contador fica só no conteúdo central (módulo trancado); aqui só recarrega quando o módulo abrir
+      clearTimeout(ticks.abrir);
+      ticks.abrir = setTimeout(() => carregar(), Math.min(Math.max(Date.parse(prox.abre) - agora() + 1000, 1000), 2147483647));
     } else if (!s.expirou || s.curso.status === 'pago') {
       $('proxLabel').textContent = 'Todos os módulos liberados';
       $('proxTitulo').textContent = s.expirou ? 'Suas aulas continuam abertas' : 'Assista até domingo';
