@@ -734,3 +734,6 @@ footer { border-top: 1px solid #2c251d; }
 .btn.ig { background: linear-gradient(90deg, #f58529, #dd2a7b 55%, #8134af); color: #fff; }
 .tudo-pronto { text-align: center; padding: 18px; border: 2px solid var(--ok); background: var(--ok-fundo); }
 @media (prefers-reduced-motion: reduce) { .btn.pisca { animation: none; outline: 3px solid var(--bronze); outline-offset: 2px; } }
+/* contador do módulo trancado (conteúdo central) */
+.trancado-box .countdown { justify-content: center; }
+.trancado-box .countdown div { min-width: 64px; }
