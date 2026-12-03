@@ -47,7 +47,7 @@
       estado = await api(querOferta ? 'me?oferta=1' : 'me', { token: T }); // ?oferta=1: link da última chance (Bia)
       querOferta = false;
       desvio = Date.parse(estado.agora) - Date.now();
-      if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261129a') {
+      if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261203a') {
         const rk = 'sdb_v_' + estado.app_v;
         if (!sessionStorage.getItem(rk)) { sessionStorage.setItem(rk, '1'); location.reload(); return; }
       }
