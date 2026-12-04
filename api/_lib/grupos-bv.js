@@ -295,12 +295,18 @@ async function proximo() {
 async function resultado(b) {
   const id = Number(b.id);
   if (!Number.isInteger(id)) return { ok: false };
-  const dm = await db.one('sdb_wa_dm', `select=id,tentativas,status,lead_id,texto&id=eq.${id}`);
+  const dm = await db.one('sdb_wa_dm', `select=id,tentativas,status,lead_id,texto,chave&id=eq.${id}`);
   if (!dm || dm.status !== 'pendente') return { ok: true };
   if (b.ok) {
     await db.update('sdb_wa_dm', `id=eq.${id}`, { status: 'enviado', enviado_em: agoraIso(), erro: null, msg_id: txt(b.msg_id, 120) || null });
     // a mensagem levou o link da última chance do certificado: o link passa a valer (10 min contados quando abrir)
     if (dm.lead_id && /[?&]oferta=1/.test(dm.texto || '')) await logEvento('cert_uc_liberada', { lead_id: dm.lead_id, chave: `cert_uc_liberada:${dm.lead_id}` });
+    // mensagem "gerou e não pagou" (chave certdia:<valor>:<lead>): libera o preço especial até 23h59 do dia do envio
+    const m = /^certdia:(\d+(?:\.\d{1,2})?):/.exec(dm.chave || '');
+    if (dm.lead_id && m) {
+      const dia = new Date(agora() - 3 * 3600e3).toISOString().slice(0, 10);
+      await logEvento('cert_oferta_dia', { lead_id: dm.lead_id, chave: `cert_oferta_dia:${dm.lead_id}:${dia}`, payload: { valor: Number(m[1]), ate: Date.parse(`${dia}T23:59:59-03:00`) } }).catch(() => {});
+    }
   }
   else await db.update('sdb_wa_dm', `id=eq.${id}`, { status: (dm.tentativas || 0) >= 3 ? 'falha' : 'pendente', erro: txt(b.erro || 'erro', 200) });
   return { ok: true };

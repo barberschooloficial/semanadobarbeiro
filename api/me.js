@@ -26,8 +26,11 @@ module.exports = handler(['GET'], async (req, res) => {
   const roleta = Object.fromEntries(giros.map(g => [g.dia, { fatia: g.fatia, premio: premio(g.premio, cfg) }]));
   const agora = relogio();
   const j = janela(turmaDo(lead, cfg), cfg);
-  const expirou = agora > j.fim;
+  const fimAcesso = require('./_lib/acesso').acessoAte(lead, j, cfg); // certificado: +30 dias; curso: sem prazo
   const comprou = lead.curso_status === 'pago';
+  const semAcesso = agora > fimAcesso;
+  // expirou = a semana acabou e a pessoa não está nos 30 dias do certificado (quem comprou o curso segue com tudo aberto)
+  const expirou = agora > j.fim && (comprou || semAcesso);
   const vistas = new Set(prog.map(p => p.aula_id));
   // Etapas antes da 1ª aula: (1) estado e cidade, na primeira entrada no app;
   // (2) vídeo de explicação, se estiver ligado no painel, antes de assistir à primeira aula.
@@ -38,7 +41,7 @@ module.exports = handler(['GET'], async (req, res) => {
 
   const lista = aulas.map(a => {
     const libera = j.libera(a.dia);
-    const liberada = agora >= libera && (!expirou || comprou);
+    const liberada = agora >= libera && !semAcesso;
     return {
       id: a.id, ordem: a.ordem, dia: a.dia, titulo: a.titulo, descricao: a.descricao,
       duracao_min: a.duracao_min, libera_em: new Date(libera).toISOString(), liberada,
@@ -93,6 +96,7 @@ module.exports = handler(['GET'], async (req, res) => {
     curso: { status: lead.curso_status },
     barberhub: { status: lead.barberhub_status, preco: cfg.barberhub_preco, ciclo: cfg.barberhub_ciclo, invoice_url: lead.barberhub_status === 'pendente' ? lead.barberhub_invoice_url : null },
     turma: { inicio: j.turma, fim: new Date(j.fim).toISOString() },
+    acesso_ate: Number.isFinite(fimAcesso) ? new Date(fimAcesso).toISOString() : null,
     live: {
       url: cfg.live_url, horario: textoLives(cfg),
       proxima: proximaLive ? { inicio: new Date(proximaLive.inicio).toISOString(), fim: new Date(proximaLive.fim).toISOString(), ao_vivo: agora >= proximaLive.inicio } : null,
@@ -101,6 +105,6 @@ module.exports = handler(['GET'], async (req, res) => {
     entrou_grupo: !!(dmBv || grupoTrilha),
     boas_vindas_youtube_id: introYt,
     boas_vindas_obrigatorio: introObrigatorio && !lead.intro_vista_em && !vistas.size && !comprou,
-    app_v: '20261203a',
+    app_v: '20261204a',
   });
 });

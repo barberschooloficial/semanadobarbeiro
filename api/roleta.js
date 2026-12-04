@@ -37,7 +37,7 @@ module.exports = handler(['POST'], async (req, res) => {
   const t = agora();
   const j = janela(turmaDo(lead, cfg), cfg);
   if (!aulas.length || t < j.libera(dia)) throw fail(400, 'A roleta deste módulo ainda não abriu.');
-  if (t > j.fim && lead.curso_status !== 'pago') throw fail(400, 'A Semana do Barbeiro terminou.');
+  if (t > require('./_lib/acesso').acessoAte(lead, j, cfg)) throw fail(400, 'A Semana do Barbeiro terminou.');
   const vistas = new Set(prog.map(p => p.aula_id));
   if (aulas.some(a => !vistas.has(a.id))) throw fail(400, 'Assista e conclua as 2 aulas deste módulo para liberar a roleta.');
 
