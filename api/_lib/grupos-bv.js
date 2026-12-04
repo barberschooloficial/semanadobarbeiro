@@ -278,6 +278,11 @@ async function proximo() {
       const bv = await db.one('sdb_wa_dm', `select=id&tipo=in.(bv,kw)&lead_id=eq.${d.lead_id}&status=eq.enviado&enviado_em=gte.${encodeURIComponent(new Date(t - 6 * 3600e3).toISOString())}`).catch(() => null);
       if (bv) { await db.update('sdb_wa_dm', `id=eq.${d.id}`, { status: 'cancelado', erro: 'boas-vindas recente já falou do certificado' }); continue; }
     }
+    // disparo "gerou e não pagou" (certdia): no máximo 7 a cada 30 min, mesmo se a fila atrasou (computador fechado)
+    if (String(d.chave || '').startsWith('certdia:')) {
+      const recentes = await db.select('sdb_wa_dm', `select=id&chave=like.certdia:*&status=eq.enviado&enviado_em=gte.${encodeURIComponent(new Date(t - 30 * 60e3).toISOString())}&limit=7`).catch(() => []);
+      if (recentes.length >= Number(cfg.wa_lote_qtd || 7)) continue;
+    }
     if (d.tipo === 'bv' && d.pn) {
       const kw = await db.one('sdb_wa_dm', `select=id&tipo=eq.kw&pn=eq.${d.pn}&status=eq.enviado&enviado_em=gte.${encodeURIComponent(new Date(t - 864e5).toISOString())}`).catch(() => null);
       if (kw) { await db.update('sdb_wa_dm', `id=eq.${d.id}`, { status: 'cancelado', erro: 'a Bia já respondeu o pedido de aulas no privado' }); continue; }
@@ -286,7 +291,7 @@ async function proximo() {
   }
   if (!dm) return null;
   // passou de 2 dias na fila (computador desligado): a boas-vindas perde o sentido
-  if (t - Date.parse(dm.created_at) > 2 * 864e5) { await db.update('sdb_wa_dm', `id=eq.${dm.id}`, { status: 'expirado' }); return null; }
+  if (!String(dm.chave || '').startsWith('certdia:') && t - Date.parse(dm.created_at) > 2 * 864e5) { await db.update('sdb_wa_dm', `id=eq.${dm.id}`, { status: 'expirado' }); return null; }
   const texto = await montar(dm, cfg);
   await db.update('sdb_wa_dm', `id=eq.${dm.id}`, { tentado_em: agoraIso(), tentativas: (dm.tentativas || 0) + 1, texto });
   return { id: dm.id, para: dm.para, texto };
