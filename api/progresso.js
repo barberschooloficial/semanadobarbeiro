@@ -39,7 +39,7 @@ module.exports = handler(['POST'], async (req, res) => {
   const cfg = await config();
   const j = janela(turmaDo(lead, cfg), cfg);
   if (!aula || agora() < j.libera(aula.dia)) throw fail(400, 'Esta aula ainda não foi liberada.');
-  if (agora() > j.fim && lead.curso_status !== 'pago') throw fail(400, 'A sua Semana do Barbeiro terminou.');
+  if (agora() > require('./_lib/acesso').acessoAte(lead, j, cfg)) throw fail(400, 'A sua Semana do Barbeiro terminou.');
 
   await db.upsert('sdb_progresso', { lead_id: lead.id, aula_id: aulaId }, 'lead_id,aula_id');
   const novo = await logEvento('aula_assistida', { lead_id: lead.id, chave: `aula:${lead.id}:${aulaId}`, payload: { ordem: aula.ordem } });
