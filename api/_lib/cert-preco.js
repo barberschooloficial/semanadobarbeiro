@@ -17,6 +17,10 @@ async function precoCert(lead, cfg, t = agora()) {
   const promoV = num(cfg.cert_preco, 19.7), cheio = num(cfg.cert_preco_cheio, 47.7);
   const horas = num(cfg.cert_promo_horas, 24), minUlt = num(cfg.cert_ultima_min, 10);
   if (!(cheio > promoV)) return { valor: promoV, cheio: promoV, promo: false, fase: 'cheio' }; // sem promoção configurada
+  // Oferta do dia (mensagem da Bia para quem gerou e não pagou): vale até 23h59 do dia em que a mensagem saiu
+  const esp = await db.one('sdb_eventos', `select=payload&tipo=eq.cert_oferta_dia&lead_id=eq.${lead.id}&order=created_at.desc`).catch(() => null);
+  const espAte = Number(esp?.payload?.ate), espV = num(esp?.payload?.valor, 0);
+  if (espV && t < espAte) return { valor: espV, cheio, promo: true, fase: 'especial', ate: espAte };
   const fimPromo = Date.parse(lead.created_at) + horas * 3600e3;
   if (t < fimPromo) return { valor: promoV, cheio, promo: true, fase: 'promo', ate: fimPromo };
   if (await eventoDe(lead, 'cert_uc_liberada')) {
