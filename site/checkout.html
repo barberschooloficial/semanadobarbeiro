@@ -12,7 +12,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261130a">
+<link rel="stylesheet" href="/assets/style.css?v=20261204a">
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -25,7 +25,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     <div>
       <span class="pill-ouro" id="ckPill">Oferta 24h</span>
       <h1>Garanta seu <span>Certificado de Participação</span></h1>
-      <p>Com o seu nome, emitido pela Barber School, liberado no app quando você concluir as 10 aulas.</p>
+      <p>Com o seu nome, emitido pela Barber School, liberado no app quando você concluir as 10 aulas. <b class="ck-bonus">+ 30 dias de acesso às aulas</b></p>
       <div class="ck-hero-preco" id="ckHeroPreco"></div>
     </div>
   </div>
@@ -105,6 +105,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       <div class="item"><div><b>Certificado de Participação</b><div class="small muted">Semana do Barbeiro · Barber School</div></div><div class="vl"><s id="rCheio" hidden></s><strong data-preco>R$ 19,70</strong></div></div>
       <div class="prazo" id="rPrazo" hidden>O preço especial termina em<div class="countdown" id="rCd"></div></div>
       <ul class="list-ok" style="margin:14px 0 0">
+        <li><b>Bônus: 30 dias de acesso às aulas da Semana</b></li>
         <li>Certificado digital com o seu nome</li>
         <li>Lista das 10 aulas e a carga horária da semana</li>
         <li>Liberado no seu app quando você concluir as 10 aulas</li>
@@ -163,9 +164,9 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     document.querySelectorAll('[data-preco]').forEach(e => { e.textContent = brl(p.valor); });
     $('rCheio').hidden = !p.promo; $('rCheio').textContent = brl(p.cheio);
     $('ckHeroPreco').innerHTML = p.promo ? `<s>${brl(p.cheio)}</s>${brl(p.valor)}` : brl(p.valor);
-    const bf = p.promo && p.fase !== 'ultima' && typeof sdb.promo === 'function' ? sdb.promo() : null;
-    $('ckPill').textContent = p.fase === 'ultima' ? 'Última chance' : bf || 'Oferta 24h';
-    $('ckFaixa').textContent = p.promo ? (p.fase === 'ultima' ? 'Última chance · preço reservado' : `${bf ? bf + ' · ' : ''}preço especial · 24 horas`) : 'Certificado de Participação';
+    const bf = p.promo && p.fase !== 'ultima' && p.fase !== 'especial' && typeof sdb.promo === 'function' ? sdb.promo() : null;
+    $('ckPill').textContent = p.fase === 'ultima' ? 'Última chance' : p.fase === 'especial' ? 'Só hoje' : bf || 'Oferta 24h';
+    $('ckFaixa').textContent = p.promo ? (p.fase === 'ultima' ? 'Última chance · preço reservado' : p.fase === 'especial' ? 'Nova oportunidade · válida só hoje' : `${bf ? bf + ' · ' : ''}preço especial · 24 horas`) : 'Certificado de Participação';
     if (p.promo && p.ate) {
       $('rPrazo').hidden = false;
       const fim = Date.parse(p.ate), dois = (n) => String(n).padStart(2, '0');
