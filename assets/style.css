@@ -737,3 +737,6 @@ footer { border-top: 1px solid #2c251d; }
 /* contador do módulo trancado (conteúdo central) */
 .trancado-box .countdown { justify-content: center; }
 .trancado-box .countdown div { min-width: 64px; }
+/* bônus do certificado: 30 dias de acesso às aulas */
+.cert-bonus { background: #fdf3dc; border: 1px solid #e8cf94; color: #5a4310; border-radius: 10px; padding: 10px 12px; margin: 8px 0 12px; font-size: .95rem; text-align: left; }
+.ck-bonus { color: #f2d28b; white-space: nowrap; }

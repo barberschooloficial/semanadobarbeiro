@@ -47,7 +47,7 @@
       estado = await api(querOferta ? 'me?oferta=1' : 'me', { token: T }); // ?oferta=1: link da última chance (Bia)
       querOferta = false;
       desvio = Date.parse(estado.agora) - Date.now();
-      if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261203a') {
+      if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261204a') {
         const rk = 'sdb_v_' + estado.app_v;
         if (!sessionStorage.getItem(rk)) { sessionStorage.setItem(rk, '1'); location.reload(); return; }
       }
@@ -646,8 +646,9 @@
       ticks.abrir = setTimeout(() => carregar(), Math.min(Math.max(Date.parse(prox.abre) - agora() + 1000, 1000), 2147483647));
     } else if (!s.expirou || s.curso.status === 'pago') {
       $('proxLabel').textContent = 'Todos os módulos liberados';
-      $('proxTitulo').textContent = s.expirou ? 'Suas aulas continuam abertas' : 'Assista até domingo';
-      $('proxInfo').textContent = s.expirou ? 'Como aluno da Barber School, você segue com acesso às 10 aulas.' : `As aulas ficam no ar até ${quando(s.turma.fim)}.`;
+      const extra = !s.expirou && s.acesso_ate && Date.parse(s.acesso_ate) > Date.parse(s.turma.fim); // 30 dias pelo certificado
+      $('proxTitulo').textContent = s.expirou ? 'Suas aulas continuam abertas' : extra ? 'Acesso de 30 dias pelo certificado' : 'Assista até domingo';
+      $('proxInfo').textContent = s.expirou ? 'Como aluno da Barber School, você segue com acesso às 10 aulas.' : `As aulas ficam no ar até ${quando(extra ? s.acesso_ate : s.turma.fim)}.`;
     } else {
       $('proxLabel').textContent = 'Semana encerrada';
       $('proxTitulo').textContent = 'Obrigado por participar';
@@ -772,7 +773,7 @@
     if (c.liberado) {
       box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Seu certificado está pronto</h3><p class="small muted">Parabéns por concluir as 10 aulas!</p><a class="btn" href="/certificado?t=${T}">Ver e baixar certificado</a>`;
     } else if (c.status === 'pago') {
-      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pago ✓</h3><p class="small muted">Ele libera aqui quando você concluir as 10 aulas (${s.progresso.assistidas}/${s.progresso.total}). Ao terminar cada aula, toque em "Concluir Aula".</p>`;
+      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pago ✓</h3><p class="small" style="margin:0 0 6px">🎁 Você tem <b>30 dias de acesso às aulas</b>${s.acesso_ate ? ` (até ${esc(quando(s.acesso_ate))})` : ''}.</p><p class="small muted">Ele libera aqui quando você concluir as 10 aulas (${s.progresso.assistidas}/${s.progresso.total}). Ao terminar cada aula, toque em "Concluir Aula".</p>`;
     } else if (c.status === 'pendente' && c.invoice_url && c.promo) {
       box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pagamento em aberto</h3>${precoCertHtml(c)}<p class="small muted">Assim que o pagamento cair, ele fica marcado como pago aqui.</p><button class="btn green" id="btnPagarCert">Pagar ${brl(c.preco)}</button><button class="btn ghost" style="margin-top:8px" id="btnRecarregar">Já paguei, atualizar</button>`;
       $('btnRecarregar').onclick = async () => { try { await api('certificado?t=' + T); } catch {} carregar(); };
@@ -780,7 +781,7 @@
     } else if (!c.promo || (s.expirou && s.curso.status !== 'pago')) {
       box.innerHTML = ''; box.hidden = true; // fora das 24h promocionais (ou semana encerrada): o botão sai do ar
     } else {
-      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Opcional · única oportunidade</span><h3 style="margin-top:6px">Certificado de Participação</h3><p class="small muted" style="margin-bottom:10px">Comprove que você fez a Semana do Barbeiro. Certificado digital com seu nome, liberado ao concluir as 10 aulas.</p>${precoCertHtml(c)}<button class="btn green pulsa-cta" id="btnCert" style="margin-top:10px">Quero meu certificado${c.promo ? ` por ${brl(c.preco)}` : ''}</button>`;
+      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Opcional · única oportunidade</span><h3 style="margin-top:6px">Certificado de Participação</h3><p class="small muted" style="margin-bottom:10px">Comprove que você fez a Semana do Barbeiro. Certificado digital com seu nome, liberado ao concluir as 10 aulas.</p><p class="cert-bonus">🎁 <b>Bônus: 30 dias de acesso às aulas</b> da Semana do Barbeiro para rever quando quiser.</p>${precoCertHtml(c)}<button class="btn green pulsa-cta" id="btnCert" style="margin-top:10px">Quero meu certificado${c.promo ? ` por ${brl(c.preco)}` : ''}</button>`;
       $('btnCert').onclick = () => abrirCpf('certificado');
     }
     contaCert(c);
