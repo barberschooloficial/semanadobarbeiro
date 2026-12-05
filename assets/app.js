@@ -638,6 +638,7 @@
     $('cd').innerHTML = ''; $('proxInfo').textContent = '';
     if (prox && !s.expirou) {
       const comecou = mods.some(m => m.liberado);
+      $('painel').style.display = comecou ? '' : 'none'; // antes de começar, o contador fica só no módulo trancado
       $('proxLabel').textContent = comecou ? 'Próximo módulo' : 'A Semana do Barbeiro começa';
       $('proxTitulo').textContent = `Módulo ${prox.dia}`;
       $('proxInfo').textContent = `Abre ${quando(prox.abre)}`;
@@ -645,11 +646,13 @@
       clearTimeout(ticks.abrir);
       ticks.abrir = setTimeout(() => carregar(), Math.min(Math.max(Date.parse(prox.abre) - agora() + 1000, 1000), 2147483647));
     } else if (!s.expirou || s.curso.status === 'pago') {
+      $('painel').style.display = '';
       $('proxLabel').textContent = 'Todos os módulos liberados';
       const extra = !s.expirou && s.acesso_ate && Date.parse(s.acesso_ate) > Date.parse(s.turma.fim); // 90 dias pelo certificado
       $('proxTitulo').textContent = s.expirou ? 'Suas aulas continuam abertas' : extra ? 'Acesso de 90 dias pelo certificado' : 'Assista até domingo';
       $('proxInfo').textContent = s.expirou ? 'Como aluno da Barber School, você segue com acesso às 10 aulas.' : `As aulas ficam no ar até ${quando(extra ? s.acesso_ate : s.turma.fim)}.`;
     } else {
+      $('painel').style.display = '';
       $('proxLabel').textContent = 'Semana encerrada';
       $('proxTitulo').textContent = 'Obrigado por participar';
       $('proxInfo').textContent = `Sua turma terminou ${quando(s.turma.fim)}.`;
