@@ -776,3 +776,8 @@ footer { border-top: 1px solid #2c251d; }
   .oferta-cert h2 { margin-bottom: 4px; }
   .oferta-cert .acoes .cmp { margin-top: 14px; }
 }
+
+.bonus-clube { display: grid; gap: 2px; text-align: left; border: 1.5px dashed #c49a55; margin: 4px 0 12px; }
+.bonus-clube .rotulo { color: #8a6418; }
+.bonus-clube b { font-size: 1.05rem; color: #3d2c08; }
+.bonus-clube span:last-child { font-size: .88rem; }
