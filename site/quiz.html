@@ -34,7 +34,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   <div class="footer-legal">© 2026 Hubimobi Soluções — Marketing Digital. CNPJ 2.386.609/0001-44. A Hubimobi é uma agência independente e não é afiliada à Meta ou ao Google. Meta, Facebook, Instagram, WhatsApp, Google e Google Ads são marcas de seus respectivos proprietários. Números e casos citados são resultados acumulados e específicos de clientes atendidos, não promessa de desempenho: o resultado de cada operação depende de produto, praça, oferta, investimento e da atuação comercial de cada cliente.</div>
 </div></footer>
 <script src="/assets/config-publico.js?v=20261129a"></script>
-<script src="/assets/common.js?v=20261129a"></script>
+<script src="/assets/common.js?v=20261205b"></script>
 <script>
 (() => {
   const { api, token } = sdb;
@@ -53,15 +53,22 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       se: [{ k: 'trabalho', v: ['barbearia'] }, { k: 'experiencia', v: ['tenho_barbearia'] }] },
     { k: 'app_agenda', p: 'Você usa algum app para a agenda da barbearia?', a: 'Agendamento, lembrete, caixa...', se: [{ k: 'experiencia', v: ['tenho_barbearia'] }], o: [
       ['sim', 'Sim, já uso'], ['nao', 'Não uso'], ['quero_usar', 'Não, mas quero usar'], ['quero_trocar', 'Uso, mas quero trocar'] ] },
-    { k: 'objetivo', p: 'O que você quer com a barbearia?', a: '', o: [
+    { k: 'objetivo', p: 'O que você quer com a barbearia?', a: '', se: [{ k: 'experiencia', v: ['nunca_cortei', 'corto_amigos'] }], o: [
       ['nova_profissao', 'Uma nova profissão'], ['renda_extra', 'Uma renda extra'],
       ['melhorar_tecnica', 'Melhorar minha técnica'], ['abrir_barbearia', 'Abrir minha barbearia'] ] },
-    { k: 'material', p: 'Você já tem material de corte?', a: 'Máquina, tesoura, pentes...', o: [
+    { k: 'objetivo_pro', p: 'O que você quer da Semana do Barbeiro?', a: '', se: [{ k: 'experiencia', v: ['trabalho_barbearia', 'tenho_barbearia'] }], o: [
+      ['melhorar_tecnica', 'Melhorar minha técnica e acabamento'], ['cobrar_mais', 'Cobrar mais pelos cortes'],
+      ['mais_clientes', 'Ter mais clientes na cadeira'], ['crescer', 'Crescer minha carreira ou minha barbearia'] ] },
+    { k: 'material', p: 'Você já tem material de corte?', a: 'Máquina, tesoura, pentes...', se: [{ k: 'experiencia', v: ['nunca_cortei', 'corto_amigos'] }], o: [
       ['nao_tenho', 'Ainda não tenho'], ['tenho_basico', 'Tenho o básico'], ['tenho_completo', 'Tenho tudo'] ] },
-    { k: 'horario', p: 'Quando você vai assistir às aulas?', a: 'Um módulo novo sai todo dia às 8h, e as aulas ficam no ar até domingo.', o: [
+    { k: 'dor_barbearia', p: 'Qual a maior dor da sua barbearia hoje?', a: 'Escolha a que mais pesa. Um app com IA resolve boa parte delas.', se: [{ k: 'experiencia', v: ['tenho_barbearia'] }], o: [
+      ['agenda_vazia', 'Agenda com buracos e poucos clientes'], ['faltas', 'Clientes que faltam ou cancelam de última hora'],
+      ['whatsapp', 'Perco horas respondendo e agendando no WhatsApp'], ['numeros', 'Não sei quanto a barbearia realmente lucra'],
+      ['retorno', 'O cliente corta uma vez e não volta'] ] },
+    { k: 'horario', p: 'Quando você vai assistir às aulas?', a: 'Um módulo novo sai todo dia às 8h, e as aulas ficam no ar <b>só até domingo</b>.', o: [
       ['manha', 'De manhã'], ['noite', 'À noite'], ['qualquer', 'Quando der, durante o dia'] ] },
     { k: 'compromisso', p: 'Você se compromete a assistir às 10 aulas até sexta?', a: 'Quem assiste tudo aproveita a semana de verdade.', o: [
-      ['sim', 'Sim, vou assistir todas'], ['talvez', 'Vou tentar'] ] },
+      ['sim', 'Sim, vou assistir todas'], ['talvez', 'Vou tentar'], ['curiosidade', 'Só me cadastrei por curiosidade e não vou assistir'] ] },
   ];
   const resp = {}; let i = 0;
   const el = (id) => document.getElementById(id);
@@ -84,7 +91,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     const q = Q[i];
     el('passo').textContent = `${posicao()} de ${total()}`;
     el('bar').style.width = `${((posicao() - 1) / total()) * 100}%`;
-    el('pergunta').textContent = q.p; el('ajuda').textContent = q.a || '';
+    el('pergunta').textContent = q.p; el('ajuda').innerHTML = q.a || '';
     el('erro').textContent = '';
     el('opts').innerHTML = '';
     if (q.tipo === 'texto') {

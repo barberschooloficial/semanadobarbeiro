@@ -85,7 +85,12 @@ function dorPersonalizada(l = {}) {
     renda_extra: 'O seu objetivo é **fazer uma renda extra** atendendo no seu ritmo e nos seus horários.',
     melhorar_tecnica: 'O seu objetivo é **melhorar a sua técnica** para entregar cortes mais limpos, rápidos e valorizados.',
     abrir_barbearia: 'O seu objetivo é **abrir a sua própria barbearia** com base sólida para começar do jeito certo.',
-  }[q.objetivo] || '';
+    ...{
+      cobrar_mais: 'O seu objetivo é **cobrar mais pelos seus cortes**, com acabamento que justifica o preço.',
+      mais_clientes: 'O seu objetivo é **ter mais clientes na cadeira**, com um trabalho que gera indicação.',
+      crescer: 'O seu objetivo é **crescer na carreira ou na sua barbearia**.',
+    },
+  }[q.objetivo_pro || q.objetivo] || '';
 
   const matTxt = {
     nao_tenho: 'E como você marcou que **ainda não tem material de corte**, lá dentro eu mostro exatamente o que comprar primeiro para não jogar dinheiro fora.',
@@ -107,7 +112,7 @@ function dorWhatsApp(l = {}) {
 function resumoQuiz(l = {}) {
   const q = l.quiz && typeof l.quiz === 'object' ? l.quiz : {};
   const map = Object.fromEntries(PERGUNTAS.map(p => [p.k, Object.fromEntries(p.o)]));
-  const partes = ['experiencia', 'objetivo', 'material']
+  const partes = ['experiencia', 'objetivo', 'objetivo_pro', 'material', 'dor_barbearia']
     .map(k => map[k]?.[q[k]])
     .filter(Boolean);
   if (partes.length) return partes.join(' · ');

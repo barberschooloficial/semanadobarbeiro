@@ -37,6 +37,8 @@ module.exports = handler(['POST'], async (req, res) => {
   const tags = ['sdb_quiz', `sdb_perfil_${perfil}`];
   if (r.trabalho) tags.push(`sdb_trabalho_${r.trabalho}`);
   if (r.app_agenda) tags.push(`sdb_app_agenda_${r.app_agenda}`);
+  if (r.dor_barbearia) tags.push(`sdb_dor_${r.dor_barbearia}`);
+  if (r.compromisso === 'curiosidade') tags.push('sdb_so_curiosidade');
   await comTimeout(manychat.sync(lead, { tags, campos: { perfil } }), 4000);
   await logEvento('quiz', { lead_id: lead.id, payload: { perfil, trabalho: r.trabalho || null, app_agenda: r.app_agenda || null } });
 

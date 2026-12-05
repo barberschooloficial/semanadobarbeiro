@@ -11,15 +11,22 @@ const PERGUNTAS = [
     se: [{ k: 'trabalho', v: ['barbearia'] }, { k: 'experiencia', v: ['tenho_barbearia'] }] },
   { k: 'app_agenda', p: 'Você usa algum app para a agenda da barbearia?', se: [{ k: 'experiencia', v: ['tenho_barbearia'] }], o: [
     ['sim', 'Sim, já uso'], ['nao', 'Não uso'], ['quero_usar', 'Não, mas quero usar'], ['quero_trocar', 'Uso, mas quero trocar']] },
-  { k: 'objetivo', p: 'O que você quer com a barbearia?', o: [
+  { k: 'objetivo', p: 'O que você quer com a barbearia?', se: [{ k: 'experiencia', v: ['nunca_cortei', 'corto_amigos'] }], o: [
     ['nova_profissao', 'Uma nova profissão'], ['renda_extra', 'Uma renda extra'],
     ['melhorar_tecnica', 'Melhorar minha técnica'], ['abrir_barbearia', 'Abrir minha barbearia']] },
-  { k: 'material', p: 'Você já tem material de corte?', o: [
+  { k: 'objetivo_pro', p: 'O que você quer da Semana do Barbeiro?', se: [{ k: 'experiencia', v: ['trabalho_barbearia', 'tenho_barbearia'] }], o: [
+    ['melhorar_tecnica', 'Melhorar minha técnica e acabamento'], ['cobrar_mais', 'Cobrar mais pelos cortes'],
+    ['mais_clientes', 'Ter mais clientes na cadeira'], ['crescer', 'Crescer minha carreira ou minha barbearia']] },
+  { k: 'material', p: 'Você já tem material de corte?', se: [{ k: 'experiencia', v: ['nunca_cortei', 'corto_amigos'] }], o: [
     ['nao_tenho', 'Ainda não tenho'], ['tenho_basico', 'Tenho o básico'], ['tenho_completo', 'Tenho tudo']] },
+  { k: 'dor_barbearia', p: 'Qual a maior dor da sua barbearia hoje?', se: [{ k: 'experiencia', v: ['tenho_barbearia'] }], o: [
+    ['agenda_vazia', 'Agenda com buracos e poucos clientes'], ['faltas', 'Clientes que faltam ou cancelam de última hora'],
+    ['whatsapp', 'Perco horas respondendo e agendando no WhatsApp'], ['numeros', 'Não sei quanto a barbearia realmente lucra'],
+    ['retorno', 'O cliente corta uma vez e não volta']] },
   { k: 'horario', p: 'Quando vai assistir às aulas?', o: [
     ['manha', 'De manhã'], ['noite', 'À noite'], ['qualquer', 'Quando der, durante o dia']] },
   { k: 'compromisso', p: 'Compromisso de assistir às 10 aulas', o: [
-    ['sim', 'Sim, vou assistir todas'], ['talvez', 'Vou tentar']] },
+    ['sim', 'Sim, vou assistir todas'], ['talvez', 'Vou tentar'], ['curiosidade', 'Só me cadastrei por curiosidade e não vou assistir']] },
 ];
 
 // A pergunta vale para estas respostas?
