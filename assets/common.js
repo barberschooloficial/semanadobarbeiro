@@ -217,7 +217,7 @@
     if (DEMO || store.get('sdb_cookies_ok') === '1') return;
     if (/^\/(app|admin)/.test(caminho())) return;
     const montar = () => {
-      if (!document.body || document.getElementById('kpis') || document.getElementById('modAulas') || document.getElementById('fLogin')) return;
+      if (!document.body || document.getElementById('kpis') || document.getElementById('modAulas') || document.getElementById('fLogin') || document.getElementById('lgpd')) return;
       if (document.querySelector('.cookie-bar')) return;
       const bar = document.createElement('div');
       bar.className = 'cookie-bar';

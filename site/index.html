@@ -50,7 +50,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
           <div class="field"><label for="whatsapp">WhatsApp com DDD</label><input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(47) 99999-9999" required></div>
           <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required></div>
           <input class="hp" name="hp_conf" type="text" tabindex="-1" autocomplete="new-password" aria-hidden="true">
-          <label class="check"><input type="checkbox" id="lgpd" required> <span>Aceito receber as aulas e avisos da Semana do Barbeiro por WhatsApp e e-mail. Posso sair quando quiser. <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></span></label>
+          <label class="check"><input type="checkbox" id="lgpd" required> <span>Aceito receber as aulas por WhatsApp e e-mail e o uso de cookies de medição. Posso sair quando quiser. <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a> e <a href="/termos" target="_blank" rel="noopener">Termos</a></span></label>
           <button class="btn pulsa-cta" id="btn" type="submit">Quero minhas aulas grátis</button>
           <p class="erro" id="erro"></p>
         </form>
@@ -122,7 +122,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 </div></footer>
 
 <script src="/assets/config-publico.js?v=20261129a"></script>
-<script src="/assets/common.js?v=20261129a"></script>
+<script src="/assets/common.js?v=20261205b"></script>
 <script>
 (() => {
   const { api, store, qs, maskWhats, pixel } = sdb;
@@ -155,6 +155,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     };
     ['utm_source','utm_medium','utm_campaign','utm_content','origem'].forEach(k => body[k] = store.get('sdb_' + k) || undefined);
     if (!body.lgpd) { erro.textContent = 'Marque a autorização para receber as aulas.'; sdb.track('form_erro', 'lgpd_nao_marcado'); return; }
+    store.set('sdb_cookies_ok', '1');
     btn.disabled = true; btn.textContent = 'Enviando...';
     try {
       const r = await api('lead', { method: 'POST', body });
