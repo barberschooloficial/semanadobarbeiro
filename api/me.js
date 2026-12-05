@@ -110,6 +110,6 @@ module.exports = handler(['GET'], async (req, res) => {
     entrou_grupo: !!(dmBv || grupoTrilha),
     boas_vindas_youtube_id: introYt,
     boas_vindas_obrigatorio: introObrigatorio && !lead.intro_vista_em && !vistas.size && !comprou,
-    app_v: '20261205k',
+    app_v: '20261205l',
   });
 });
