@@ -740,3 +740,10 @@ footer { border-top: 1px solid #2c251d; }
 /* bônus do certificado: 30 dias de acesso às aulas */
 .cert-bonus { background: #fdf3dc; border: 1px solid #e8cf94; color: #5a4310; border-radius: 10px; padding: 10px 12px; margin: 8px 0 12px; font-size: .95rem; text-align: left; }
 .ck-bonus { color: #f2d28b; white-space: nowrap; }
+
+.cmp { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: .93rem; text-align: left; }
+.cmp th, .cmp td { padding: 9px 8px; border-bottom: 1px solid #e8dfcc; vertical-align: middle; }
+.cmp th { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: #7a6a4d; font-weight: 700; }
+.cmp td:nth-child(n+2), .cmp th:nth-child(n+2) { text-align: center; width: 28%; }
+.cmp .com { background: #fdf3dc; color: #5a4310; font-weight: 700; }
+.cmp .nao { color: #a39880; }
