@@ -43,7 +43,14 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   sdb.track('quiz_inicio');
 
   // Mesmas perguntas de api/_lib/quiz-def.js. `se`: só aparece se alguma condição bater; `tipo: 'texto'`: resposta escrita.
+  const UFS = [['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],['SE','Sergipe'],['TO','Tocantins']];
+  const cidadesCache = {};
+  const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let ufSugerida = '';
+  sdb.api('me', { token: t }).then(s => { ufSugerida = s?.aluno?.uf || s?.aluno?.uf_sugerida || ''; const u = document.getElementById('qUf'); if (u && !u.value && ufSugerida) { u.value = ufSugerida; u.onchange && u.onchange(); } }).catch(() => {});
+  // Estado e cidade ficam em colunas próprias do cadastro (não entram nas respostas do quiz)
   const Q = [
+    { k: 'local', p: 'Em que cidade você está?', a: 'Para mostrar o que tem perto de você.', tipo: 'local' },
     { k: 'experiencia', p: 'Você já cortou cabelo?', a: 'Assim o professor Cris Aita sabe por onde começar com você.', o: [
       ['nunca_cortei', 'Nunca peguei numa máquina'], ['corto_amigos', 'Já corto amigos e família'],
       ['trabalho_barbearia', 'Já sou barbeiro'], ['tenho_barbearia', 'Tenho minha barbearia'] ] },
@@ -94,6 +101,44 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     el('pergunta').textContent = q.p; el('ajuda').innerHTML = q.a || '';
     el('erro').textContent = '';
     el('opts').innerHTML = '';
+    if (q.tipo === 'local') {
+      const f = document.createElement('form'); f.className = 'field'; f.style.display = 'grid'; f.style.gap = '10px';
+      f.innerHTML = '<select id="qUf" required><option value="">Estado</option>' + UFS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('') + '</select>'
+        + '<input type="text" id="qCidade" maxlength="60" autocomplete="address-level2" list="qCidades" placeholder="Escolha o estado primeiro" disabled required><datalist id="qCidades"></datalist>'
+        + '<button class="btn" type="submit">Continuar</button>';
+      el('opts').appendChild(f);
+      const sel = el('qUf'), inp = el('qCidade');
+      const carregar = async (uf) => {
+        inp.disabled = !uf; inp.placeholder = uf ? 'Digite a sua cidade' : 'Escolha o estado primeiro';
+        el('qCidades').innerHTML = '';
+        if (!uf) return;
+        try {
+          if (!cidadesCache[uf]) {
+            const r = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`);
+            cidadesCache[uf] = r.ok ? (await r.json()).map(c => c.nome) : [];
+          }
+          el('qCidades').innerHTML = cidadesCache[uf].map(n => `<option value="${sdb.esc(n)}">`).join('');
+        } catch { /* sem a lista do IBGE a pessoa digita a cidade */ }
+      };
+      sel.value = resp.uf_ || ufSugerida || ''; inp.value = resp.cidade_ || '';
+      carregar(sel.value);
+      sel.onchange = () => { inp.value = ''; carregar(sel.value); };
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        const uf = sel.value, cidade = inp.value.replace(/\s+/g, ' ').trim();
+        if (!uf) { el('erro').textContent = 'Escolha o seu estado.'; return; }
+        if (cidade.length < 2) { el('erro').textContent = 'Escreva a sua cidade.'; return; }
+        const oficial = cidadesCache[uf]?.find(n => norm(n) === norm(cidade)) || cidade;
+        const b = f.querySelector('button'); b.disabled = true;
+        try {
+          await api('progresso', { method: 'POST', token: t, body: { acao: 'local', uf, cidade: oficial } });
+          resp.uf_ = uf; resp.cidade_ = oficial;
+          sdb.track('quiz_passo', `1_local`);
+          next();
+        } catch (err) { el('erro').textContent = err.message; b.disabled = false; }
+      };
+      return;
+    }
     if (q.tipo === 'texto') {
       const f = document.createElement('form'); f.className = 'field'; f.style.display = 'grid'; f.style.gap = '10px';
       f.innerHTML = '<input type="text" id="resp" maxlength="80" autocomplete="organization" required><button class="btn" type="submit">Continuar</button>';
@@ -119,7 +164,8 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     el('bar').style.width = '100%';
     el('opts').innerHTML = '<p class="muted">Confirmando sua vaga...</p>';
     try {
-      await api('quiz', { method: 'POST', body: { token: t, respostas: resp } });
+      const { uf_, cidade_, ...respostas } = resp;
+      await api('quiz', { method: 'POST', body: { token: t, respostas } });
       sdb.track('quiz_fim');
       sdb.ir('/certificado?t=' + t);
     } catch (e) {
