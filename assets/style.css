@@ -755,3 +755,16 @@ footer { border-top: 1px solid #2c251d; }
 .lock-aula .thumb i { position: relative; z-index: 1; font-style: normal; font-size: 1.15rem; }
 .lock-aula .corpo { padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
 .lock-aula .corpo b { font-size: .95rem; line-height: 1.3; color: var(--tinta); }
+
+/* Certificado chamando atenção: imagem que pula, botão com brilho e barra fixa no celular */
+@keyframes cert-pula { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 15% { transform: translateY(-11px) rotate(-1.3deg); } 30% { transform: translateY(0) rotate(1deg); } 45% { transform: translateY(-5px) rotate(0); } }
+.cert-preview-img.salta { animation: cert-pula 2.4s ease-in-out infinite; transform-origin: center bottom; }
+.cta-forte { position: relative; overflow: hidden; }
+.cta-forte::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: cta-brilho 2.2s ease-in-out infinite; pointer-events: none; }
+@keyframes cta-brilho { 0%, 45% { left: -60%; } 100% { left: 130%; } }
+.barra-cert { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; background: rgba(23,19,15,.97); color: #f6f2ea; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 10px; align-items: center; justify-content: space-between; box-shadow: 0 -10px 28px rgba(0,0,0,.35); border-top: 1px solid rgba(196,154,85,.5); }
+.barra-cert span { font-size: .84rem; line-height: 1.3; }
+.barra-cert b { color: #e8cf94; }
+.barra-cert .btn { width: auto; flex-shrink: 0; padding: 10px 16px; min-height: 0; font-size: .85rem; }
+@media (max-width: 720px) { .barra-cert.on { display: flex; } body.com-barra-cert { padding-bottom: 88px; } }
+@media (prefers-reduced-motion: reduce) { .cert-preview-img.salta, .cta-forte::after { animation: none; } }

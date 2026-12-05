@@ -778,15 +778,16 @@
     } else if (c.status === 'pago') {
       box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pago ✓</h3><p class="small" style="margin:0 0 6px">🎁 Você tem <b>90 dias de acesso às aulas</b>${s.acesso_ate ? ` (até ${esc(quando(s.acesso_ate))})` : ''}.</p><p class="small muted">Ele libera aqui quando você concluir as 10 aulas (${s.progresso.assistidas}/${s.progresso.total}). Ao terminar cada aula, toque em "Concluir Aula".</p>${s.bonus ? `<div style="display:grid;gap:8px;margin-top:12px"><a class="btn green" target="_blank" rel="noopener" href="${esc(s.bonus.barbeearia_url)}">Ativar meus 30 dias da Barbeearia.app</a><a class="btn" target="_blank" rel="noopener" href="${esc(s.bonus.clube_url)}">Acessar o Clube do Barbeiro</a>${s.bonus.grupo_url ? `<a class="btn wa" target="_blank" rel="noopener" href="${esc(s.bonus.grupo_url)}">Grupo de dúvidas com o professor Cris Aita</a>` : ''}${s.bonus.curso_url && s.curso.status !== 'pago' ? `<a class="btn pulsa-cta" target="_blank" rel="noopener" href="${esc(s.bonus.curso_url)}">Curso Barber School com desconto${s.bonus.curso_por ? ` por R$ ${esc(s.bonus.curso_por)}` : ''}</a>` : ''}</div>` : ''}`;
     } else if (c.status === 'pendente' && c.invoice_url && c.promo) {
-      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pagamento em aberto</h3>${precoCertHtml(c)}<p class="small muted">Assim que o pagamento cair, ele fica marcado como pago aqui.</p><button class="btn green" id="btnPagarCert">Pagar ${brl(c.preco)}</button><button class="btn ghost" style="margin-top:8px" id="btnRecarregar">Já paguei, atualizar</button>`;
+      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Certificado</span><h3 style="margin-top:6px">Pagamento em aberto</h3>${precoCertHtml(c)}<p class="small muted">Assim que o pagamento cair, ele fica marcado como pago aqui.</p><button class="btn green pulsa-cta cta-forte" id="btnPagarCert">Pagar ${brl(c.preco)}</button><button class="btn ghost" style="margin-top:8px" id="btnRecarregar">Já paguei, atualizar</button>`;
       $('btnRecarregar').onclick = async () => { try { await api('certificado?t=' + T); } catch {} carregar(); };
       $('btnPagarCert').onclick = () => { abrirCpf('certificado'); cobrarCert({ token: T, origem: 'app' }); };
     } else if (!c.promo || (s.expirou && s.curso.status !== 'pago')) {
       box.innerHTML = ''; box.hidden = true; // fora das 24h promocionais (ou semana encerrada): o botão sai do ar
     } else {
-      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Opcional · única oportunidade</span><h3 style="margin-top:6px">Certificado de Participação</h3><p class="small muted" style="margin-bottom:10px">Tenha na sua parede um <b>Certificado assinado por Cris Aita</b>, comprovando a sua participação na Semana do Barbeiro.</p><table class="cmp"><thead><tr><th></th><th>Sem certificado</th><th class="com">Com certificado</th></tr></thead><tbody><tr><td>Liberação das aulas</td><td>1 módulo por dia</td><td class="com">Todas na hora</td></tr><tr><td>Tempo para assistir</td><td>7 dias</td><td class="com">90 dias</td></tr><tr><td>Certificado assinado por Cris Aita</td><td class="nao">—</td><td class="com">✓</td></tr></tbody></table><p class="small muted" style="margin:0 0 12px;text-align:left">Para todos: 30 dias grátis da Barbeearia.app, Clube do Barbeiro, desconto no curso e grupo de WhatsApp com o professor Cris Aita.</p>${precoCertHtml(c)}<button class="btn green pulsa-cta" id="btnCert" style="margin-top:10px">Quero meu certificado${c.promo ? ` por ${brl(c.preco)}` : ''}</button>`;
+      box.innerHTML = `<img class="cert-preview-img salta" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Opcional · única oportunidade</span><h3 style="margin-top:6px">Certificado de Participação</h3><p class="small muted" style="margin-bottom:10px">Tenha na sua parede um <b>Certificado assinado por Cris Aita</b>, comprovando a sua participação na Semana do Barbeiro.</p><table class="cmp"><thead><tr><th></th><th>Sem certificado</th><th class="com">Com certificado</th></tr></thead><tbody><tr><td>Liberação das aulas</td><td>1 módulo por dia</td><td class="com">Todas na hora</td></tr><tr><td>Tempo para assistir</td><td>7 dias</td><td class="com">90 dias</td></tr><tr><td>Certificado assinado por Cris Aita</td><td class="nao">—</td><td class="com">✓</td></tr></tbody></table><p class="small muted" style="margin:0 0 12px;text-align:left">Para todos: 30 dias grátis da Barbeearia.app, Clube do Barbeiro, desconto no curso e grupo de WhatsApp com o professor Cris Aita.</p>${precoCertHtml(c)}<button class="btn green pulsa-cta cta-forte" id="btnCert" style="margin-top:10px">Quero meu certificado${c.promo ? ` por ${brl(c.preco)}` : ''}</button>`;
       $('btnCert').onclick = () => abrirCpf('certificado');
     }
+    setBarraCert(!!($('btnCert') || $('btnPagarCert')), c);
     contaCert(c);
     // Link direto de compra (?comprar=certificado, usado no catálogo do WhatsApp): depois do login já abre o pagamento
     if (querCert) {
@@ -794,6 +795,20 @@
       if ($('btnCert')) abrirCpf('certificado');
       else if (!box.hidden) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+  }
+
+  // Barra fixa no rodapé do celular enquanto o certificado está à venda
+  function setBarraCert(mostrar, c) {
+    let bar = $('barraCert');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'barraCert'; bar.className = 'barra-cert';
+      bar.innerHTML = '<span><b>Pague o certificado</b> e libere todas as aulas agora</span><button type="button" class="btn green pulsa-cta cta-forte" id="btnBarraCert"></button>';
+      document.body.appendChild(bar);
+      $('btnBarraCert').onclick = () => { const b = $('btnCert') || $('btnPagarCert'); if (b) b.click(); };
+    }
+    $('btnBarraCert').textContent = c && c.preco ? `Quero por ${brl(c.preco)}` : 'Quero agora';
+    bar.classList.toggle('on', !!mostrar);
+    document.body.classList.toggle('com-barra-cert', !!mostrar);
   }
 
   function renderBarberhub(s) {
