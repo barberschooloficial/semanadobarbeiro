@@ -23,19 +23,20 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   <h1>Falta pouco! Faça estes <span id="eTotH">4</span> passos</h1>
   <p class="muted" id="pagoMsg" hidden>✓ Pagamento do certificado confirmado. Você tem 90 dias para assistir às 10 aulas, e o certificado fica disponível no seu app quando você concluir todas.</p>
 
-  <div class="card" id="semanaTem">
-    <b>O que você tem na Semana do Barbeiro</b>
-    <ul class="list-ok" style="margin:10px 0 12px">
-      <li>10 aulas completas, uma por dia, liberadas às 8h</li>
-      <li>Lives com o professor Cris Aita, segunda e sexta, das 19h às 20h</li>
-      <li>Roleta diária com prêmios no app</li>
+  <div class="modal" id="semanaTem" role="dialog" aria-modal="true" aria-labelledby="semanaTemT"><div class="box sm" style="padding:18px 18px 16px">
+    <b id="semanaTemT" style="display:block;font-size:1.05rem">O que você tem na Semana do Barbeiro</b>
+    <ul class="list-ok" style="margin:8px 0 10px;font-size:.92rem;line-height:1.3">
+      <li><b>10 aulas completas</b>, uma por dia, liberadas às 8h</li>
+      <li><b>Lives com o professor Cris Aita</b>, segunda e sexta, das 19h às 20h</li>
+      <li><b>Roleta diária</b> com prêmios no app</li>
       <li><b>30 dias grátis</b> da Barbeearia.app</li>
       <li>Acesso ao <b>Clube do Barbeiro</b></li>
       <li><b>Desconto</b> no Curso Profissionalizante Barber School</li>
       <li>Grupo de WhatsApp para tirar dúvidas com o <b>professor Cris Aita</b></li>
     </ul>
     <p class="cert-bonus" style="margin:0">⏳ Sem o certificado, você tem <b>7 dias</b> para assistir às aulas (de segunda a domingo, até 23h59) e <b>só 1 chance</b> de participar da Semana do Barbeiro. Com o certificado, são <b>90 dias</b> de acesso.</p>
-  </div>
+    <button type="button" class="btn" id="semanaTemOk" style="margin-top:12px">Entendi, ver os passos</button>
+  </div></div>
 
   <div class="card" id="bonusPago" hidden>
     <b>🎁 Seus bônus</b>
@@ -110,7 +111,11 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   $('ig').href = `https://www.instagram.com/${C.INSTAGRAM}/`;
   const pagou = !!qs('pago');
   if (pagou) $('pagoMsg').hidden = false;
-  $('semanaTem').hidden = pagou;
+  const pop = $('semanaTem'), fecha = () => pop.classList.remove('on');
+  if (!pagou) { pop.classList.add('on'); sdb.track('popup_semana_vista'); }
+  $('semanaTemOk').onclick = fecha;
+  pop.addEventListener('click', (e) => { if (e.target === pop) fecha(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecha(); });
   if (pagou && t) sdb.api('me', { token: t }).then(s => {
     const b = s && s.bonus; if (!b) return;
     $('bBarb').href = b.barbeearia_url; $('bClube').href = b.clube_url;
