@@ -768,3 +768,11 @@ footer { border-top: 1px solid #2c251d; }
 .barra-cert .btn { width: auto; flex-shrink: 0; padding: 10px 16px; min-height: 0; font-size: .85rem; }
 @media (max-width: 720px) { .barra-cert.on { display: flex; } body.com-barra-cert { padding-bottom: 88px; } }
 @media (prefers-reduced-motion: reduce) { .cert-preview-img.salta, .cta-forte::after { animation: none; } }
+
+/* Revisão mobile: oferta do certificado mais compacta, preço e botão mais acima */
+.cmp td:first-child { font-size: .88rem; }
+@media (max-width: 720px) {
+  .oferta-cert .cert-preview-img { max-width: 250px; margin-bottom: 10px; }
+  .oferta-cert h2 { margin-bottom: 4px; }
+  .oferta-cert .acoes .cmp { margin-top: 14px; }
+}

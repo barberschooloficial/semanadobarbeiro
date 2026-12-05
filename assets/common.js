@@ -214,7 +214,7 @@
 
   // Banner discreto de consentimento de cookies apenas nas páginas públicas (/site)
   (function initCookieBanner() {
-    if (DEMO || store.get('sdb_cookies_ok') === '1') return;
+    if (DEMO || store.get('sdb_cookies_ok') === '1' || token()) return; // quem já se cadastrou aceitou no formulário
     if (/^\/(app|admin)/.test(caminho())) return;
     const montar = () => {
       if (!document.body || document.getElementById('kpis') || document.getElementById('modAulas') || document.getElementById('fLogin') || document.getElementById('lgpd')) return;
