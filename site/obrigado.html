@@ -21,7 +21,37 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   <div class="top"><a class="brand" href="/"><img src="/assets/img/logo.png" alt="Barber School" width="46" height="46"><span><b>Semana do Barbeiro</b><small>Barber School</small></span></a></div>
   <span class="tag">✓ Inscrição concluída</span>
   <h1>Falta pouco! Faça estes <span id="eTotH">4</span> passos</h1>
-  <p class="muted" id="pagoMsg" hidden>✓ Pagamento do certificado confirmado. Ele fica disponível no seu app quando você concluir as 10 aulas.</p>
+  <p class="muted" id="pagoMsg" hidden>✓ Pagamento do certificado confirmado. Você tem 90 dias para assistir às 10 aulas, e o certificado fica disponível no seu app quando você concluir todas.</p>
+
+  <div class="card" id="semanaTem">
+    <b>O que você tem na Semana do Barbeiro</b>
+    <ul class="list-ok" style="margin:10px 0 12px">
+      <li>10 aulas completas, uma por dia, liberadas às 8h</li>
+      <li>Lives com o professor Cris Aita, segunda e sexta, das 19h às 20h</li>
+      <li>Roleta diária com prêmios no app</li>
+      <li><b>30 dias grátis</b> da Barbeearia.app</li>
+      <li>Acesso ao <b>Clube do Barbeiro</b></li>
+      <li><b>Desconto</b> no Curso Profissionalizante Barber School</li>
+      <li>Grupo de WhatsApp para tirar dúvidas com o <b>professor Cris Aita</b></li>
+    </ul>
+    <p class="cert-bonus" style="margin:0">⏳ Sem o certificado, você tem <b>7 dias</b> para assistir às aulas (de segunda a domingo, até 23h59) e <b>só 1 chance</b> de participar da Semana do Barbeiro. Com o certificado, são <b>90 dias</b> de acesso.</p>
+  </div>
+
+  <div class="card" id="bonusPago" hidden>
+    <b>🎁 Seus bônus</b>
+    <p class="small muted" style="margin:4px 0 10px">Tudo liberado. Toque para ativar:</p>
+    <a class="btn green" id="bBarb" data-track="bonus_barbeearia" target="_blank" rel="noopener">Ativar meus 30 dias da Barbeearia.app</a>
+    <a class="btn" id="bClube" data-track="bonus_clube" target="_blank" rel="noopener" style="margin-top:8px">Acessar o Clube do Barbeiro</a>
+    <a class="btn wa" id="bGrupo" data-track="bonus_grupo" target="_blank" rel="noopener" style="margin-top:8px" hidden>Entrar no grupo de dúvidas com o professor Cris Aita</a>
+  </div>
+
+  <div class="card oferta-cert" id="upsellCurso" hidden>
+    <span class="tag cheia">Desconto liberado para você</span>
+    <h2 style="margin:6px 0">Curso Profissionalizante Barber School</h2>
+    <p class="small muted">Do básico ao avançado, com o professor Cris Aita. Garantia de 7 dias pela Hotmart.</p>
+    <div class="price" id="upPreco"></div>
+    <a class="btn green pulsa-cta" id="upBtn" data-track="upsell_curso_clique" target="_blank" rel="noopener">Quero o curso com desconto</a>
+  </div>
 
   <div class="etapas-topo"><div class="etapas-cont"><span id="eNum">1</span> de <span id="eTot">4</span><small>passos</small></div><span class="small muted" id="eTxt">Comece pelo WhatsApp</span></div>
   <div class="etapas-barra"><i id="eBarra"></i></div>
@@ -78,7 +108,21 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     : `O primeiro módulo abre segunda, ${ini}, às 8h. Salve este link nos favoritos.`;
   whatsLink(`${C.WHATSAPP_PALAVRA} - quero receber as aulas`).then(u => { $('zap').href = u; });
   $('ig').href = `https://www.instagram.com/${C.INSTAGRAM}/`;
-  if (qs('pago')) $('pagoMsg').hidden = false;
+  const pagou = !!qs('pago');
+  if (pagou) $('pagoMsg').hidden = false;
+  $('semanaTem').hidden = pagou;
+  if (pagou && t) sdb.api('me', { token: t }).then(s => {
+    const b = s && s.bonus; if (!b) return;
+    $('bBarb').href = b.barbeearia_url; $('bClube').href = b.clube_url;
+    if (b.grupo_url) { $('bGrupo').href = b.grupo_url; $('bGrupo').hidden = false; }
+    $('bonusPago').hidden = false;
+    if (b.curso_url) {
+      $('upBtn').href = b.curso_url;
+      $('upPreco').innerHTML = b.curso_de && b.curso_por ? `<s>R$ ${b.curso_de}</s> R$ ${b.curso_por}` : '';
+      $('upsellCurso').hidden = false;
+      sdb.track('upsell_curso_visto');
+    }
+  }).catch(() => {});
 
   // Passos em ordem: o botão do passo atual pisca; ao clicar, o passo fica feito e o próximo começa a piscar.
   // O progresso fica guardado neste aparelho (se a pessoa voltar à página, continua de onde parou).

@@ -50,4 +50,4 @@ function sortear(dia) {
   return { codigo, fatia: indices[Math.floor(Math.random() * indices.length)] };
 }
 
-module.exports = { FATIAS, PREMIO_DO_DIA, premio, sortear };
+module.exports = { FATIAS, PREMIO_DO_DIA, premio, sortear, urlBarbeearia };
