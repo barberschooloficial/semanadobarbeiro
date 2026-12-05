@@ -29,6 +29,24 @@ async function aberturaAutomatica(c, u) {
 async function contatoGet(req, res) {
   const u = new URL(req.url, 'http://x');
   const o = u.searchParams.get('o'), r = u.searchParams.get('r');
+  // Miniatura da aula (módulos ainda trancados): o servidor busca a imagem, o link do vídeo nunca vai para o aluno
+  const capaId = u.searchParams.get('capa');
+  if (capaId) {
+    const a = /^\d{1,9}$/.test(capaId) ? await db.one('sdb_aulas', `id=eq.${capaId}&ativo=eq.true&select=youtube_id`).catch(() => null) : null;
+    const yt = a && /^[\w-]{6,20}$/.test(a.youtube_id || '') ? a.youtube_id : null;
+    if (yt) {
+      try {
+        const img = await fetch(`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`);
+        if (img.ok) {
+          const buf = Buffer.from(await img.arrayBuffer());
+          res.statusCode = 200; res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'public, max-age=86400');
+          return res.end(buf);
+        }
+      } catch { /* cai na imagem padrão */ }
+    }
+    res.statusCode = 302; res.setHeader('Location', '/assets/img/aula.jpg'); res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.end();
+  }
   // Dados públicos que mudam pelo painel (Roleta de Números): número Principal para recebimento (/obrigado e suporte no app)
   if (u.searchParams.get('cfg')) {
     const cfg = await config().catch(() => ({}));

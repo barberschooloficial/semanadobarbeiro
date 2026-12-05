@@ -747,3 +747,11 @@ footer { border-top: 1px solid #2c251d; }
 .cmp td:nth-child(n+2), .cmp th:nth-child(n+2) { text-align: center; width: 28%; }
 .cmp .com { background: #fdf3dc; color: #5a4310; font-weight: 700; }
 .cmp .nao { color: #a39880; }
+
+.lock-aulas { display: grid; gap: 10px; margin: 14px 0 0; text-align: left; }
+.lock-aula { display: grid; grid-template-columns: 96px 1fr; align-items: center; background: var(--cartao); border: 1.5px solid var(--linha); border-radius: 12px; overflow: hidden; }
+.lock-aula .thumb { position: relative; align-self: stretch; min-height: 72px; background: var(--escuro) center/cover; display: grid; place-items: center; }
+.lock-aula .thumb::after { content: ''; position: absolute; inset: 0; background: rgba(23,19,15,.35); }
+.lock-aula .thumb i { position: relative; z-index: 1; font-style: normal; font-size: 1.15rem; }
+.lock-aula .corpo { padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.lock-aula .corpo b { font-size: .95rem; line-height: 1.3; color: var(--tinta); }

@@ -41,10 +41,10 @@ module.exports = handler(['GET'], async (req, res) => {
 
   const lista = aulas.map(a => {
     const libera = j.libera(a.dia);
-    const liberada = agora >= libera && !semAcesso;
+    const liberada = (agora >= libera || lead.cert_status === 'pago') && !semAcesso; // certificado pago: as 10 aulas abertas na hora
     return {
       id: a.id, ordem: a.ordem, dia: a.dia, titulo: a.titulo, descricao: a.descricao,
-      duracao_min: a.duracao_min, libera_em: new Date(libera).toISOString(), liberada,
+      duracao_min: a.duracao_min, libera_em: new Date(libera).toISOString(), liberada, capa: `/api/t?capa=${a.id}`,
       youtube_id: liberada && !etapa ? a.youtube_id : null,   // vídeo bloqueado (ou etapa pendente) nunca sai do servidor
       assistida: vistas.has(a.id),
     };
@@ -110,6 +110,6 @@ module.exports = handler(['GET'], async (req, res) => {
     entrou_grupo: !!(dmBv || grupoTrilha),
     boas_vindas_youtube_id: introYt,
     boas_vindas_obrigatorio: introObrigatorio && !lead.intro_vista_em && !vistas.size && !comprou,
-    app_v: '20261205d',
+    app_v: '20261205e',
   });
 });

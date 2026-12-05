@@ -300,7 +300,7 @@
       $('modAulas').innerHTML = `<div class="trancado-box"><div class="cadeado">🔒</div><b>Este módulo abre ${esc(quando(m.abre))}</b>
         ${s.expirou ? '' : '<p class="rotulo" style="margin:14px 0 6px">Libera em</p><div class="countdown claro" id="cdModulo"></div>'}
         <p class="small muted" style="margin:10px 0 0">Você recebe o aviso no WhatsApp assim que ele for liberado.</p>
-        <ul>${m.aulas.map(a => `<li>Aula ${a.ordem} · ${esc(a.titulo)}</li>`).join('')}</ul></div>`;
+        <div class="lock-aulas">${m.aulas.map(a => `<div class="lock-aula"><span class="thumb" style="background-image:${capa(a)}"><i>🔒</i></span><span class="corpo"><span class="rotulo">Aula ${a.ordem}</span><b>${esc(a.titulo)}</b></span></div>`).join('')}</div></div>`;
       // contador do módulo aberto na aba (com dias se faltar mais de 24 h); ao zerar, recarrega e o módulo abre
       if ($('cdModulo')) contagem('modulo', m.abre, $('cdModulo'), Date.parse(m.abre) - agora() > 864e5, () => carregar());
       return;
@@ -754,7 +754,7 @@
   }
 
   // Capa da aula: miniatura do próprio vídeo no YouTube (cai na imagem padrão se não houver)
-  const capa = (a) => a && /^[\w-]{6,20}$/.test(a.youtube_id || '') ? `url('https://i.ytimg.com/vi/${a.youtube_id}/hqdefault.jpg'), url('/assets/img/aula.jpg')` : `url('/assets/img/aula.jpg')`;
+  const capa = (a) => a && /^[\w-]{6,20}$/.test(a.youtube_id || '') ? `url('https://i.ytimg.com/vi/${a.youtube_id}/hqdefault.jpg'), url('/assets/img/aula.jpg')` : a && a.capa ? `url('${a.capa}'), url('/assets/img/aula.jpg')` : `url('/assets/img/aula.jpg')`;
   let querOferta = qs('oferta') === '1';
   let querCert = qs('comprar') === 'certificado' || querOferta;
   // Preço do certificado: de R$ 47,70 por R$ 19,70 (24 h do cadastro ou última chance de 10 min), no Pix ou no cartão
@@ -784,7 +784,7 @@
     } else if (!c.promo || (s.expirou && s.curso.status !== 'pago')) {
       box.innerHTML = ''; box.hidden = true; // fora das 24h promocionais (ou semana encerrada): o botão sai do ar
     } else {
-      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Opcional · única oportunidade</span><h3 style="margin-top:6px">Certificado de Participação</h3><p class="small muted" style="margin-bottom:10px">Tenha na sua parede um <b>Certificado assinado por Cris Aita</b>, comprovando a sua participação na Semana do Barbeiro.</p><table class="cmp"><thead><tr><th></th><th>Sem certificado</th><th class="com">Com certificado</th></tr></thead><tbody><tr><td>As 10 aulas</td><td>✓</td><td class="com">✓</td></tr><tr><td>Tempo para assistir</td><td>7 dias</td><td class="com">90 dias</td></tr><tr><td>Certificado assinado por Cris Aita</td><td class="nao">—</td><td class="com">✓</td></tr></tbody></table><p class="small muted" style="margin:0 0 12px;text-align:left">Para todos: 30 dias grátis da Barbeearia.app, Clube do Barbeiro, desconto no curso e grupo de WhatsApp com o professor Cris Aita.</p>${precoCertHtml(c)}<button class="btn green pulsa-cta" id="btnCert" style="margin-top:10px">Quero meu certificado${c.promo ? ` por ${brl(c.preco)}` : ''}</button>`;
+      box.innerHTML = `<img class="cert-preview-img" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado Semana do Barbeiro" width="842" height="595"><span class="rotulo">Opcional · única oportunidade</span><h3 style="margin-top:6px">Certificado de Participação</h3><p class="small muted" style="margin-bottom:10px">Tenha na sua parede um <b>Certificado assinado por Cris Aita</b>, comprovando a sua participação na Semana do Barbeiro.</p><table class="cmp"><thead><tr><th></th><th>Sem certificado</th><th class="com">Com certificado</th></tr></thead><tbody><tr><td>Liberação das aulas</td><td>1 módulo por dia</td><td class="com">Todas na hora</td></tr><tr><td>Tempo para assistir</td><td>7 dias</td><td class="com">90 dias</td></tr><tr><td>Certificado assinado por Cris Aita</td><td class="nao">—</td><td class="com">✓</td></tr></tbody></table><p class="small muted" style="margin:0 0 12px;text-align:left">Para todos: 30 dias grátis da Barbeearia.app, Clube do Barbeiro, desconto no curso e grupo de WhatsApp com o professor Cris Aita.</p>${precoCertHtml(c)}<button class="btn green pulsa-cta" id="btnCert" style="margin-top:10px">Quero meu certificado${c.promo ? ` por ${brl(c.preco)}` : ''}</button>`;
       $('btnCert').onclick = () => abrirCpf('certificado');
     }
     contaCert(c);
