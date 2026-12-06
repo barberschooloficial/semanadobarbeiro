@@ -308,14 +308,83 @@
   .roleta-wa-ctls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .fila-nav-item { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--papel-2); }
   @media (max-width: 560px) { .ficha { width: 100%; } .kpi b { font-size: 1.9rem; } .dl { grid-template-columns: 1fr; gap: 0; } .dl dt { font-size: .76rem; margin-top: 8px; } .dl dt:first-child { margin-top: 0; } }
+
+  /* ===== Polimento do painel =====
+     Regras (emilkowalski/skills): tudo que se toca responde ao toque (scale .97), curvas fortes de ease-out,
+     só transform/opacity em movimento, nada animado no que se usa dezenas de vezes por dia (troca de aba),
+     números com largura fixa e animação de entrada só onde explica algo (ficha lateral e aviso). */
+  :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); --sombra-1: 0 1px 2px rgba(21,18,14,.05), 0 10px 28px -18px rgba(21,18,14,.22); }
+  body.adm .wrap { max-width: 1240px; }
+  body.adm .card { border-radius: 14px; box-shadow: var(--sombra-1); }
+  body.adm h3 { letter-spacing: .01em; }
+  body.adm :is(td, th, .kpi b, .sdr-kpi b, .resumo-enq b, .extras b, .contagem b, .regua-nums b, .cmp4-kpi dd, .etapa-barra span, .barra-num, .cmp4-b em, .cmp4-delta) { font-variant-numeric: tabular-nums; }
+
+  /* Cabeçalho: ação de atualizar com hora da última leitura */
+  body.adm .adm-head { border-bottom: 0; padding-bottom: 6px; }
+  .adm-acoes { display: flex; align-items: center; gap: 10px; }
+  .adm-acoes small { font-size: .76rem; color: var(--muted); white-space: nowrap; }
+  #atualizar { min-width: 118px; }
+
+  /* Abas: fixas no topo ao rolar e em uma linha só (rolagem lateral no celular) */
+  body.adm .adm-tabs { position: sticky; top: 0; z-index: 30; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 8px calc(-1 * max(18px, env(safe-area-inset-left, 0px))) 18px; padding: 10px max(18px, env(safe-area-inset-left, 0px)); background: rgba(237, 231, 220, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--linha); }
+  body.adm .adm-tabs::-webkit-scrollbar { display: none; }
+  body.adm .adm-tabs button { white-space: nowrap; padding: 9px 15px; }
+  body.adm .adm-tabs button:not([aria-selected="true"]):hover { border-color: var(--tinta-2); color: var(--tinta); }
+  @media (max-width: 760px) { body.adm .adm-tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); } }
+
+  /* Tudo que se toca responde: escala curta no toque, sem "pulo" no hover */
+  body.adm :is(.btn, .adm-tabs button, .sdr-kpi, .aluno, .cat-chips button, .fechar, .chip-filtro button, .sdr-vars button, .barra, .etapa.clicavel, .ver-envios, .cancelar) { transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+  body.adm :is(.btn, .adm-tabs button, .sdr-kpi, .aluno, .cat-chips button, .fechar, .chip-filtro button, .sdr-vars button):active { transform: scale(.97); }
+  body.adm :is(.barra, .etapa.clicavel):active { transform: scale(.99); }
+  body.adm .btn[disabled] { cursor: progress; }
+  body.adm .aluno:hover { box-shadow: var(--sombra-1); }
+
+  /* Campos: anel de foco visível e transição só de cor */
+  body.adm :is(input, select, textarea) { transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+  body.adm :is(input, select, textarea):focus-visible { outline: none; border-color: var(--bronze); box-shadow: 0 0 0 3px rgba(138, 103, 48, .18); }
+  body.adm :is(select, input[type=text], input[type=search], input[type=password], input[type=email], input[type=tel]) { min-height: 46px; padding-top: 11px; padding-bottom: 11px; }
+  body.adm .filtros-r select { min-height: 46px; }
+
+  /* Tabelas: linha destacada ao passar o mouse, cabeçalho fixo dentro da rolagem */
+  body.adm td { transition: background-color 120ms ease; }
+  body.adm tr:hover > td { background: rgba(237, 231, 220, .6); }
+  body.adm .rolagem th { position: sticky; top: 0; background: var(--cartao); z-index: 1; }
+
+  /* Ficha lateral: entra deslizando da direita (curva de gaveta do iOS); o fundo escurece junto */
+  body.adm .ficha-fundo { transition: background-color 260ms ease; }
+  body.adm .ficha-fundo .ficha { transition: transform 420ms var(--ease-drawer); will-change: transform; }
+  @starting-style { body.adm .ficha-fundo { background-color: rgba(21, 18, 14, 0); } body.adm .ficha-fundo .ficha { transform: translateX(100%); } }
+
+  /* Aviso (toast): sobe 8px e aparece */
+  .toast.on { transition: opacity 260ms ease, transform 260ms var(--ease-out); }
+  @starting-style { .toast.on { opacity: 0; transform: translate(-50%, 8px); } }
+
+  /* Funil: a regra .etapa da página dos 4 passos (opacidade .55, espaçamento) vazava para cá e deixava o funil apagado */
+  body.adm .funil .etapa { opacity: 1; margin: 0 -6px; padding: 4px 6px; border-radius: 10px; }
+  @media (max-width: 560px) { .adm-acoes small { display: none; } }
+
+  /* Login */
+  body.adm #f { box-shadow: var(--sombra-1); border-radius: 16px; }
+
+  /* Comparativo: no celular os resumos por turma viram uma faixa que rola de lado */
+  body.adm .cmp4-kpi { border-radius: 12px; }
+  @media (max-width: 760px) {
+    body.adm .cmp4-kpis { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 6px; }
+    body.adm .cmp4-kpis::-webkit-scrollbar { display: none; }
+    body.adm .cmp4-kpi { scroll-snap-align: start; }
+    body.adm .cmp4-b { grid-template-columns: 1fr 104px; }
+    body.adm .cmp4-leg { font-size: .74rem; gap: 4px 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { body.adm *, body.adm *::before, body.adm *::after, .toast.on { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
 </style>
 </head>
-<body>
+<body class="adm">
 <div class="pole"></div>
 <div class="wrap" style="padding-bottom:48px">
   <div class="adm-head">
     <span class="brand"><img src="/assets/img/logo.png" alt="" width="46" height="46"><span><b>Painel da Semana</b><small>Semana do Barbeiro</small></span></span>
-    <button class="btn sm ghost" id="atualizar" hidden>Atualizar</button>
+    <div class="adm-acoes"><small id="atualizadoEm" aria-live="polite"></small><button class="btn sm ghost" id="atualizar" hidden>Atualizar</button></div>
   </div>
 
   <form id="f" class="card narrow" style="margin:28px auto 0">
@@ -753,8 +822,24 @@
     if (nome === 'mensagens') carregarMensagens();
     if (nome === 'config') carregarConfig();
     window.scrollTo({ top: 0 });
+    try { history.replaceState(null, '', nome === 'resumo' ? location.pathname : `#${nome}`); } catch { /* sem histórico */ }
+    const ativa = document.querySelector(`[data-aba="${nome}"]`);
+    if (ativa) ativa.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-  document.querySelectorAll('[data-aba]').forEach(b => { b.onclick = () => abrirAba(b.dataset.aba); });
+  const ABAS = [...document.querySelectorAll('[data-aba]')];
+  ABAS.forEach((b, i) => {
+    b.onclick = () => abrirAba(b.dataset.aba);
+    b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    b.onkeydown = (e) => {
+      const passo = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!passo) return;
+      e.preventDefault();
+      const prox = ABAS[(i + passo + ABAS.length) % ABAS.length];
+      abrirAba(prox.dataset.aba); prox.focus();
+    };
+  });
+  new MutationObserver(() => ABAS.forEach(b => { b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1; })).observe(document.querySelector('.adm-tabs'), { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+  const marcaHora = () => { const t = `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; $('atualizadoEm').textContent = t; $('atualizar').title = t; };
 
   // ---------- visão geral ----------
   const brlA = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -2250,15 +2335,23 @@
     KEY = key;
     await carregarResumo();
     $('f').hidden = true; $('out').hidden = false; $('atualizar').hidden = false;
+    marcaHora();
+    const doLink = location.hash.slice(1);
+    if (doLink && doLink !== 'resumo' && document.querySelector(`[data-aba="${doLink}"]`)) abrirAba(doLink);
   }
   const salva = ss.get('sdb_admin');
   if (salva) entrar(salva).catch(() => { KEY = null; ss.del('sdb_admin'); });
   $('f').onsubmit = async (e) => { e.preventDefault(); $('e').textContent = ''; try { await entrar($('k').value); ss.set('sdb_admin', $('k').value); } catch (err) { KEY = null; $('e').textContent = err.message; } };
   $('atualizar').onclick = async () => {
-    delete cache.enquete; delete cache.alunos; SDR_ST.dados = null; D.dados = null; LD.resumo = null; G.dados = null; M.dados = null;
-    await carregarResumo();
-    const aba = document.querySelector('[data-aba][aria-selected="true"]').dataset.aba;
-    if (aba !== 'resumo') abrirAba(aba);
+    const bt = $('atualizar'); if (bt.disabled) return;
+    bt.disabled = true; bt.textContent = 'Atualizando…';
+    try {
+      delete cache.enquete; delete cache.alunos; SDR_ST.dados = null; D.dados = null; LD.resumo = null; G.dados = null; M.dados = null;
+      await carregarResumo();
+      const aba = document.querySelector('[data-aba][aria-selected="true"]').dataset.aba;
+      if (aba !== 'resumo') abrirAba(aba);
+      marcaHora();
+    } catch (e) { sdb.toast(e.message); } finally { bt.disabled = false; bt.textContent = 'Atualizar'; }
   };
 })();
 </script>
