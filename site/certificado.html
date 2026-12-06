@@ -12,7 +12,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261206b">
+<link rel="stylesheet" href="/assets/style.css?v=20261206c">
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -27,11 +27,10 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   <div class="card oferta-cert" id="oferta" hidden>
     <img class="cert-preview-img salta" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado da Semana do Barbeiro" width="842" height="595">
     <h2>Certificado de Participação</h2>
-    <p style="margin:0 0 8px">Tenha na sua parede um <b>Certificado assinado por Cris Aita</b>, comprovando a sua participação na Semana do Barbeiro. Pendure, poste no Instagram e mostre para os seus clientes.</p>
+    <p style="margin:0 0 8px">Tenha na sua parede um <b>Certificado assinado por Cris Aita</b>, comprovando a sua participação na Semana do Barbeiro.</p>
     <div class="cert-bf-box">
-      <div class="cert-bf-top"><span class="bf-pill" id="tagPromo" hidden></span><span class="rotulo">Só nas primeiras 24 horas</span></div>
+      <div class="cert-bf-top"><span class="bf-pill" id="tagPromo" hidden></span><span class="rotulo">Garanta seu certificado com desconto</span></div>
       <div class="price" id="preco">R$ 19,70</div>
-      <div class="countdown" id="cdCert" style="margin:4px 0 0" hidden></div>
       <p class="small" style="margin:10px 0 0;color:#d9c9a3">Pagamento único, no Pix ou cartão. <b>Sem mensalidade.</b></p>
     </div>
     <div class="acoes">
@@ -84,15 +83,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     $('oferta').hidden = false; $('certExpirado').hidden = true;
     $('preco').innerHTML = p.promo ? `<s>${brl(p.cheio)}</s>${brl(p.valor)}` : brl(p.valor);
     const bf = p.promo && p.fase !== 'ultima' && typeof sdb.promo === 'function' ? sdb.promo() : null;
-    $('tagPromo').hidden = !p.promo; $('tagPromo').textContent = bf || 'OFERTA 24H';
-    const cd = $('cdCert');
-    if (p.promo && p.ate) {
-      cd.hidden = false;
-      const fim = Date.parse(p.ate), dois = (n) => String(n).padStart(2, '0');
-      const pinta = () => { const r = Math.max(0, fim - Date.now()); const h = Math.floor(r / 3600e3), m = Math.floor(r % 3600e3 / 60e3), s = Math.floor(r % 60e3 / 1e3);
-        cd.innerHTML = `<div><b>${dois(h)}</b><span>horas</span></div><div><b>${dois(m)}</b><span>min</span></div><div><b>${dois(s)}</b><span>seg</span></div>`; if (!r) { clearInterval(tc); location.reload(); } };
-      const tc = setInterval(pinta, 1000); pinta();
-    } else cd.hidden = true;
+    $('tagPromo').hidden = !p.promo; $('tagPromo').textContent = bf || 'OPORTUNIDADE';
   }
   function liberar(motivo) {
     if (liberada) return; liberada = true;

@@ -783,3 +783,11 @@ footer { border-top: 1px solid #2c251d; }
 .bonus-clube span:last-child { font-size: .88rem; }
 
 .link-nao { display: block; text-align: center; margin: 14px 0 2px; font-size: .88rem; color: #7a6a4d; text-decoration: underline; }
+
+/* Pix no celular: copiar o código vem antes do QR (no próprio aparelho ninguém lê QR) */
+@media (max-width: 720px) {
+  #ckPix:not([hidden]) { display: flex; flex-direction: column; }
+  #ckPix #pixQr { order: 5; align-self: center; width: 150px; height: 150px; margin-top: 12px; }
+  #ckPix .pix-espera { order: 6; }
+  #ckPix #pixCartao { order: 7; text-align: center; }
+}
