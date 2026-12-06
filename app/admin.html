@@ -24,6 +24,21 @@
 
   /* Enquete */
 
+  /* Mapa do Brasil por estado */
+  .mapa-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; margin-top: 10px; align-items: start; }
+  @media (max-width: 860px) { .mapa-grid { grid-template-columns: minmax(0, 1fr); } }
+  .mapa-br svg { width: 100%; height: auto; display: block; }
+  .mapa-br path { stroke: #fffaf0; stroke-width: 1; cursor: pointer; transition: opacity .15s; }
+  .mapa-br path:hover { opacity: .8; }
+  .mapa-br path.sel { stroke: #15120e; stroke-width: 2.2; }
+  .mapa-br text { font: 800 11px var(--f-texto); fill: #15120e; pointer-events: none; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: rgba(255,250,240,.85); stroke-width: 3px; }
+  .mapa-br text.esc { fill: #fff8ea; stroke: rgba(21,18,14,.55); }
+  .mapa-leg { display: flex; align-items: center; gap: 8px; font-size: .74rem; color: var(--muted); margin-top: 6px; }
+  .mapa-leg span { flex: 1; max-width: 160px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #efe4cc, #6f5225); }
+  .mapa-lado h4 { margin: 0 0 4px; font-size: 1.1rem; }
+  .mapa-lado .rolagem { max-height: 420px; overflow: auto; margin: 0; }
+  .mapa-lado .rolagem table { min-width: 0; }
+  .mapa-lado tr[data-uf] { cursor: pointer; } .mapa-lado tr[data-uf]:hover td { background: var(--papel); }
   /* Comparativo dos últimos 4 lançamentos */
   .cmp4-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; margin: 6px 0 12px; }
   .cmp4-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
@@ -338,6 +353,14 @@
         <div class="extras" id="extras"></div>
       </div>
       <div class="kpis" id="kpis"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="funil-cab"><h3>Cadastros por estado</h3><span class="small muted" id="mapaSub"></span></div>
+        <div class="mapa-grid">
+          <div><div class="mapa-br" id="mapaBr"></div><div class="mapa-leg">menos<span></span>mais</div></div>
+          <div class="mapa-lado" id="mapaLado"></div>
+        </div>
+        <p class="small muted" style="margin:8px 0 0">Clique num estado para ver as cidades. Mapa: @svg-maps/brazil (CC BY 4.0).</p>
+      </div>
       <div class="card" style="margin-top:14px">
         <div class="funil-cab"><h3>Rastreamento ativo</h3><span class="small muted" id="rastSub"></span></div>
         <div id="rastSelos" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
@@ -696,6 +719,7 @@
 
 <script src="/assets/config-publico.js?v=20261129a"></script>
 <script src="/assets/common.js?v=20261129a"></script>
+<script src="/assets/mapa-brasil.js?v=20261206a"></script>
 <script>
 (() => {
   const { esc } = sdb;
@@ -746,6 +770,7 @@
       $('rCamp').onchange = (e) => { R.campanha = e.target.value; carregarResumo(); };
     }
     renderComparativo(d.comparativo, d.turma_atual);
+    renderMapa(d);
     // Funil: largura proporcional ao topo; mostra % da etapa anterior e % do total
     const E = d.etapas, topo = Math.max(...E.map(e => e.v), 1);
     $('funilSub').textContent = [R.turma ? `Turma ${rot(R.turma)}` : 'Todas as turmas', R.campanha || 'todas as campanhas'].join(' · ');
@@ -897,6 +922,45 @@
         <div class="cmp4-barras">${C.map((t, i) => { const tx = taxa(t, k, base); return `<div class="cmp4-b" title="${esc(nome(t))}"><span class="tr"><span style="width:${t.v[k] / max * 100}%;background:${cor(i)}"></span></span><em><b>${t.v[k].toLocaleString('pt-BR')}</b>${tx != null ? ` · ${f1(tx)}%` : ''}</em></div>`; }).join('')}</div>
         <div class="cmp4-delta" title="Variação da turma mais recente contra a anterior">${delta}</div></div>`;
     }).join('');
+  }
+
+  // Mapa do Brasil: cor pela quantidade de cadastros; clique mostra as cidades
+  let mapaUf = '';
+  function renderMapa(d) {
+    const M = window.MAPA_BR; if (!M) { $('mapaBr').innerHTML = '<p class="muted small">Mapa indisponível.</p>'; return; }
+    const dados = d.mapa || {}, ufs = Object.keys(dados);
+    const total = ufs.reduce((s, u) => s + dados[u].n, 0), max = Math.max(1, ...ufs.map(u => dados[u].n));
+    const nomeUf = Object.fromEntries(M.estados.map(e => [e.uf, e.nome]));
+    $('mapaSub').textContent = `${total.toLocaleString('pt-BR')} com estado em ${ufs.length} UFs${d.mapa_sem_uf ? ` · ${d.mapa_sem_uf} sem estado` : ''} · ${R.turma ? `Turma ${rot(R.turma)}` : 'todas as turmas'}`;
+    const cor = (n) => { if (!n) return '#e9e2d4'; const t = Math.sqrt(n / max); const mix = (a, b) => Math.round(a + (b - a) * t); return `rgb(${mix(239, 111)},${mix(228, 82)},${mix(204, 37)})`; };
+    $('mapaBr').innerHTML = `<svg viewBox="${M.viewBox}" role="img" aria-label="Mapa do Brasil com cadastros por estado">${M.estados.map(e => { const n = dados[e.uf]?.n || 0; return `<path data-uf="${e.uf}" d="${e.d}" fill="${cor(n)}"${e.uf === mapaUf ? ' class="sel"' : ''}><title>${esc(e.nome)}: ${n} cadastro(s)</title></path>`; }).join('')}<g id="mapaTxt"></g></svg>`;
+    const g = $('mapaBr').querySelector('#mapaTxt');
+    const pos = Object.fromEntries(M.estados.map(e => [e.uf, e]));
+    $('mapaBr').querySelectorAll('path').forEach(p => {
+      const uf = p.dataset.uf, n = dados[uf]?.n || 0;
+      p.onclick = () => { mapaUf = mapaUf === uf ? '' : uf; renderMapa(d); };
+      if (!n) return;
+      const e = pos[uf], pequeno = !!e.peq;
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', e.cx); t.setAttribute('y', e.cy);
+      if (pequeno) t.setAttribute('font-size', '9');
+      if (Math.sqrt(n / max) > .55) t.setAttribute('class', 'esc');
+      t.textContent = pequeno ? n : `${uf} ${n}`;
+      g.appendChild(t);
+    });
+    if (mapaUf) {
+      const m = dados[mapaUf] || { n: 0, cert: 0, cidades: {} };
+      const cid = Object.entries(m.cidades).sort((a, b) => b[1] - a[1]);
+      $('mapaLado').innerHTML = `<h4>${esc(nomeUf[mapaUf] || mapaUf)} <small class="muted">(${mapaUf})</small></h4>
+        <p class="small muted" style="margin:0 0 8px">${m.n} cadastro(s) · ${pctN(m.n, total).toLocaleString('pt-BR')}% do total · ${m.cert} certificado(s) · ${cid.length} cidade(s) · <a href="#" id="mapaVolta">ver todos os estados</a></p>
+        <div class="rolagem"><table><tr><th>Cidade</th><th class="n">Cadastros</th><th class="n">%</th></tr>${cid.map(([c, n]) => `<tr><td>${esc(c)}</td><td class="n">${n}</td><td class="n">${pctN(n, m.n).toLocaleString('pt-BR')}%</td></tr>`).join('') || '<tr><td class="muted" colspan="3">Nenhum cadastro neste estado</td></tr>'}</table></div>`;
+      $('mapaVolta').onclick = (e) => { e.preventDefault(); mapaUf = ''; renderMapa(d); };
+    } else {
+      const rk = ufs.sort((a, b) => dados[b].n - dados[a].n);
+      $('mapaLado').innerHTML = `<h4>Ranking de estados</h4><p class="small muted" style="margin:0 0 8px">Clique num estado (no mapa ou na lista) para ver as cidades.</p>
+        <div class="rolagem"><table><tr><th>Estado</th><th class="n">Cadastros</th><th class="n">%</th><th class="n">Cert.</th></tr>${rk.map(u => `<tr data-uf="${u}"><td>${esc(nomeUf[u] || u)} <small class="muted">${u}</small></td><td class="n">${dados[u].n}</td><td class="n">${pctN(dados[u].n, total).toLocaleString('pt-BR')}%</td><td class="n">${dados[u].cert}</td></tr>`).join('') || '<tr><td class="muted" colspan="4">Sem cadastros com estado ainda</td></tr>'}</table></div>`;
+      $('mapaLado').querySelectorAll('[data-uf]').forEach(tr => tr.onclick = () => { mapaUf = tr.dataset.uf; renderMapa(d); });
+    }
   }
 
   // ---------- enquete ----------

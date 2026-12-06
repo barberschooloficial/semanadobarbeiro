@@ -66,7 +66,7 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     const turma = /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get('turma') || '') ? u.searchParams.get('turma') : '';
     const campanha = (u.searchParams.get('campanha') || '').slice(0, 100);
     const [leadsTodos, prog, trilha, aulas] = await Promise.all([
-      todos('sdb_leads', 'select=id,perfil,turma_inicio,utm_source,utm_medium,utm_campaign,quiz_at,last_seen_at,cert_status,cert_criado_em,cert_valor,curso_status,barberhub_status,created_at&order=created_at.asc'),
+      todos('sdb_leads', 'select=id,perfil,uf,cidade,turma_inicio,utm_source,utm_medium,utm_campaign,quiz_at,last_seen_at,cert_status,cert_criado_em,cert_valor,curso_status,barberhub_status,created_at&order=created_at.asc'),
       todos('sdb_progresso', 'select=lead_id,aula_id'),
       todos('sdb_trilha', 'select=sessao,lead_id,tipo,pagina,detalhe,utm_source,utm_medium,utm_campaign,ref,created_at&order=id.asc'),
       db.select('sdb_aulas', 'select=id,ordem,titulo&ativo=eq.true&order=ordem.asc'),
@@ -285,9 +285,19 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
         },
       };
     });
+    // Mapa: cadastros por estado e cidade (respeita os filtros de turma e campanha)
+    const mapa = {}; let semUf = 0;
+    leads.forEach(l => {
+      const uf = String(l.uf || '').trim().toUpperCase();
+      if (!/^[A-Z]{2}$/.test(uf)) { semUf++; return; }
+      const m = mapa[uf] = mapa[uf] || { n: 0, cert: 0, cidades: {} };
+      m.n++; if (l.cert_status === 'pago') m.cert++;
+      const c = String(l.cidade || '').trim() || '(cidade não informada)';
+      m.cidades[c] = (m.cidades[c] || 0) + 1;
+    });
     const vistosPorAula = {}; prog.filter(p => ids.has(p.lead_id)).forEach(p => { vistosPorAula[p.aula_id] = (vistosPorAula[p.aula_id] || 0) + 1; });
     return send(res, 200, {
-      filtro: { turma, campanha }, turma_atual: segundaDa(agora()), comparativo,
+      filtro: { turma, campanha }, turma_atual: segundaDa(agora()), comparativo, mapa, mapa_sem_uf: semUf,
       etapas, fluxo_site, paginas, quiz_passos, acoes, erros_form,
       acessos_por_dia, acessos_por_hora, referrers, rastreamento, meta_ads,
       extras: { certificados: n(l => l.cert_status === 'pago'), barbeearia: n(l => l.barberhub_status === 'pago'), receita: receitaDe(leads) },
