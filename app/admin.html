@@ -449,26 +449,150 @@
   /* Barra de proporção em tabela */
   .bar-td { width: 40%; } .bar-td .barrinha { height: 8px; }
 
-  /* Celular e tablet: menu vira barra no topo com rolagem lateral */
   @media (max-width: 1023px) {
-    .adm-app { grid-template-columns: minmax(0, 1fr); }
-    .adm-side { position: sticky; top: 0; z-index: 40; height: auto; overflow: visible; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px 8px; }
-    .side-brand { border: 0; padding: 0; flex: 1; min-width: 0; }
-    .side-brand img { width: 32px; height: 32px; }
-    .side-pe { margin: 0; border: 0; padding: 0; display: flex; align-items: center; }
-    .side-pe small { display: none; }
-    body.adm .side-pe .btn { width: auto; padding: 8px 12px; font-size: .76rem; }
-    body.adm .adm-side .adm-tabs { order: 3; flex: 1 0 100%; flex-direction: row; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
-    body.adm .adm-side .adm-tabs::-webkit-scrollbar { display: none; }
-    .nav-grupo { display: none; }
-    body.adm .adm-side .adm-tabs button { width: auto; padding: 8px 12px; font-size: .84rem; }
-    body.adm .adm-side .adm-tabs button[aria-selected="true"] { box-shadow: inset 0 -2px 0 #c49a55; }
     .adm-main { padding: 0 16px 56px; }
     .pg-cab { position: static; padding-top: 18px; }
     .pg-cab h1 { font-size: 1.9rem; }
     body.adm .pg-cab .filtros-r { grid-template-columns: 1fr 1fr; width: 100%; }
     body.adm .adm-main .card { padding: 16px; }
   }
+
+  /* ===== Menu responsivo com ícones =====
+     ≥1200px: lateral completo (pode recolher para só ícones) · 768–1199px: só ícones com dica ao passar o mouse
+     <768px: barra no topo com botão de menu; o menu entra deslizando da esquerda por cima da página */
+  .adm-side svg, .mob-bar svg, .side-pe svg { width: 19px; height: 19px; flex-shrink: 0; }
+  body.adm .adm-side .adm-tabs button { gap: 12px; }
+  body.adm .adm-side .adm-tabs button svg { opacity: .8; }
+  body.adm .adm-side .adm-tabs button[aria-selected="true"] svg { opacity: 1; color: #e8c78a; }
+  body.adm .side-pe .btn { gap: 8px; }
+  .mini-tg { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: #a99878; font: 600 .8rem var(--f-texto); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out); }
+  .mini-tg:hover { background: rgba(255, 248, 234, .07); color: #efe6d4; }
+  .mini-tg:active { transform: scale(.97); }
+  .ico-bt { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .ico-bt:hover { background: rgba(255, 248, 234, .08); }
+  .ico-bt:active { transform: scale(.94); }
+  .mob-bar, .side-fundo, .side-x { display: none; }
+  .girando svg { animation: girar 700ms linear infinite; } @keyframes girar { to { transform: rotate(360deg); } }
+
+  /* Só ícones: menu recolhido (escolha do usuário) ou tela média */
+  body.menu-mini .adm-app { grid-template-columns: 76px minmax(0, 1fr); }
+  @media (min-width: 768px) and (max-width: 1199px) { .adm-app { grid-template-columns: 76px minmax(0, 1fr); } }
+  @media (min-width: 768px) {
+    body.menu-mini .adm-side, .adm-side { transition: none; }
+  }
+  @media (min-width: 1200px) {
+    body.menu-mini .adm-side { padding-inline: 10px; align-items: stretch; }
+    body.adm.menu-mini .side-pe .btn span { display: none !important; }
+    body.menu-mini .side-brand span, body.menu-mini .nav-grupo, body.menu-mini .adm-side .adm-tabs button span, body.menu-mini .side-pe small, body.menu-mini .side-pe .btn span, body.menu-mini .mini-tg span { display: none; }
+    body.menu-mini .side-brand { justify-content: center; padding-inline: 0; }
+    body.menu-mini .nav-grupo { display: block; height: 1px; padding: 0; margin: 10px 8px; background: rgba(232, 217, 184, .14); font-size: 0; }
+    body.menu-mini .adm-side .adm-tabs button, body.menu-mini .mini-tg { justify-content: center; padding: 11px 0; }
+    body.adm.menu-mini .side-pe .btn { width: 44px; height: 44px; min-height: 0; padding: 0; margin: 0 auto; border-radius: 12px; }
+    body.menu-mini .mini-tg svg { transform: scaleX(-1); }
+  }
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .adm-side { padding-inline: 10px; }
+    .side-brand span, body.adm .adm-side .adm-tabs button span, .side-pe small, body.adm .side-pe .btn span, .mini-tg { display: none !important; }
+    .side-brand { justify-content: center; padding-inline: 0; }
+    .nav-grupo { height: 1px; padding: 0; margin: 10px 8px; background: rgba(232, 217, 184, .14); font-size: 0; }
+    body.adm .adm-side .adm-tabs button { justify-content: center; padding: 11px 0; }
+    body.adm .side-pe .btn { width: 44px; height: 44px; min-height: 0; padding: 0; margin: 0 auto; border-radius: 12px; }
+  }
+  /* Dica com o nome ao passar o mouse quando só há ícones */
+  @media (min-width: 768px) {
+    .adm-side [data-rot] { position: relative; }
+    .adm-side [data-rot]::after { content: attr(data-rot); position: absolute; left: calc(100% + 12px); top: 50%; z-index: 80; transform: translateY(-50%) scale(.97); transform-origin: left center; padding: 6px 10px; border-radius: 8px; background: var(--tinta); color: #fff8ea; font: 600 .78rem var(--f-texto); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 125ms ease, transform 125ms var(--ease-out); box-shadow: 0 8px 20px -8px rgba(0,0,0,.5); }
+  }
+  @media (min-width: 1200px) { body:not(.menu-mini) .adm-side [data-rot]::after { display: none; } body.menu-mini .adm-side [data-rot]:hover::after { opacity: 1; transform: translateY(-50%) scale(1); } }
+  @media (min-width: 768px) and (max-width: 1199px) { .adm-side [data-rot]:hover::after { opacity: 1; transform: translateY(-50%) scale(1); } }
+
+  /* Celular: barra no topo + menu deslizante */
+  @media (max-width: 767px) {
+    .adm-app { grid-template-columns: minmax(0, 1fr); }
+    .mob-bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 6px; padding: 8px 8px; background: var(--escuro); color: #efe6d4; box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+    .mob-tit { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .mob-tit img { width: 28px; height: 28px; border-radius: 50%; background: #fffaf0; }
+    .mob-tit b { font: 400 1.15rem/1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; color: #fff8ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .adm-side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: min(84vw, 290px); height: 100dvh; flex-direction: column; flex-wrap: nowrap; align-items: stretch; padding: 16px 12px 14px; transform: translateX(-102%); visibility: hidden; transition: transform 320ms var(--ease-drawer), visibility 0s linear 320ms; overflow-y: auto; }
+    body.menu-aberto .adm-side { transform: translateX(0); visibility: visible; transition: transform 320ms var(--ease-drawer), visibility 0s; box-shadow: 20px 0 60px -30px rgba(0,0,0,.7); }
+    .side-x { display: inline-grid; margin-left: auto; color: #d6c9b0; }
+    .side-brand { border-bottom: 1px solid rgba(232, 217, 184, .14); padding: 2px 0 12px 8px; flex: none; }
+    body.adm .adm-side .adm-tabs { order: 0; flex: none; flex-direction: column; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .nav-grupo { display: block; }
+    body.adm .adm-side .adm-tabs button { width: 100%; padding: 11px 12px; font-size: .95rem; }
+    body.adm .adm-side .adm-tabs button[aria-selected="true"] { box-shadow: inset 3px 0 0 #c49a55; }
+    .side-pe { margin-top: auto; display: grid; border-top: 1px solid rgba(232, 217, 184, .14); padding: 12px 6px 2px; }
+    .side-pe small { display: block; }
+    .mini-tg { display: none; }
+    body.adm .side-pe .btn { width: 100%; }
+    .side-fundo { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(21, 18, 14, .5); opacity: 0; pointer-events: none; transition: opacity 260ms ease; }
+    body.menu-aberto .side-fundo { opacity: 1; pointer-events: auto; }
+    .pg-cab { padding-top: 14px; }
+  }
+
+  /* ===== Páginas internas ===== */
+  /* Botões do painel: sólidos e calmos (gradiente, brilho e caixa alta são da página de venda) */
+  body.adm .adm-main .btn, body.adm .ficha .btn { border-radius: 10px; background: var(--tinta); color: #fff8ea; box-shadow: none; text-transform: none; letter-spacing: .01em; font: 700 .9rem var(--f-texto); padding: 12px 18px; min-height: 44px; animation: none; isolation: auto; }
+  body.adm .adm-main .btn:hover, body.adm .ficha .btn:hover { background: #2a231c; box-shadow: none; transform: none; }
+  body.adm .adm-main .btn:active, body.adm .ficha .btn:active { transform: scale(.97); }
+  body.adm .btn::after { display: none !important; }
+  body.adm .adm-main .btn.sm, body.adm .ficha .btn.sm { padding: 8px 14px; min-height: 36px; font-size: .82rem; }
+  body.adm .adm-main .btn.green, body.adm .ficha .btn.green { background: var(--bronze); }
+  body.adm .adm-main .btn.green:hover, body.adm .ficha .btn.green:hover { background: #765626; }
+  body.adm .adm-main :is(.btn.ghost, .btn.nao), body.adm .ficha :is(.btn.ghost, .btn.nao) { background: var(--cartao); color: var(--tinta-2); border: 1.5px solid var(--linha); }
+  body.adm .adm-main :is(.btn.ghost, .btn.nao):hover, body.adm .ficha :is(.btn.ghost, .btn.nao):hover { background: var(--papel-2); border-color: var(--tinta-2); color: var(--tinta); }
+  body.adm .adm-main .btn[disabled] { opacity: .55; filter: none; }
+
+  /* Nada estoura a largura no celular */
+  body.adm .adm-main section > *, body.adm .grid > *, body.adm .cfg-grid > * { min-width: 0; }
+  body.adm .cfg-grid { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { body.adm .cfg-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  body.adm .dest { grid-template-columns: auto minmax(0, 1fr) auto; }
+  body.adm .dest .ctl, body.adm .canais, body.adm .linha-acoes { flex-wrap: wrap; min-width: 0; }
+  body.adm .canal-st { max-width: 100%; white-space: normal; }
+
+  /* Barras de filtro viram uma faixa única de ferramentas */
+  body.adm section > .filtros, body.adm .enq-ctrl { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; box-shadow: var(--sombra-1); margin-bottom: 14px; }
+  body.adm .filtros label:not(.check), body.adm .enq-ctrl label, body.adm .filtros-d label { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  body.adm .filtros :is(select, input), body.adm .enq-ctrl select { min-height: 42px; padding-top: 9px; padding-bottom: 9px; font-size: .92rem; background-color: var(--papel-2); }
+  body.adm .filtros .btn { min-height: 42px; align-self: end; }
+  .filtros:has(#rwModo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body.adm .check span { min-width: 0; overflow-wrap: anywhere; }
+  body.adm .check input { width: 18px !important; height: 18px; min-height: 0; flex: none; padding: 0; }
+  .filtros:has(#rwModo) .check { grid-column: 1 / -1; display: flex; width: 100%; white-space: normal; align-self: start !important; margin: 0; padding: 0 !important; }
+  @media (max-width: 759px) { .filtros:has(#rwModo) { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Alunos: lista em linhas, como uma tabela, em vez de cartões soltos */
+  body.adm .conta-lista { margin: 4px 2px 8px; }
+  body.adm .conta-lista b { font: 400 1.4rem var(--f-display); }
+  body.adm #lista { gap: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; box-shadow: var(--sombra-1); }
+  body.adm #lista .aluno { border: 0; border-top: 1px solid var(--linha); border-radius: 0; padding: 12px 16px; box-shadow: none; background: transparent; }
+  body.adm #lista .aluno:first-child { border-top: 0; }
+  body.adm #lista .aluno:hover { background: var(--papel-2); box-shadow: none; }
+  body.adm #lista .aluno:active { transform: none; background: var(--papel); }
+  body.adm #lista .aluno b { font-size: .95rem; }
+  @media (max-width: 899px) { body.adm #lista .aluno { grid-template-columns: minmax(0, 1fr); } body.adm #lista .aluno .selos { justify-content: flex-start; grid-row: 3; } }
+  @media (min-width: 900px) {
+    body.adm #lista .aluno { grid-template-columns: 220px minmax(0, 1fr) 320px; align-items: center; }
+    body.adm #lista .aluno .selos { justify-content: flex-end; }
+    body.adm #lista .aluno .sub { grid-column: 2; grid-row: 1; }
+    body.adm #lista .aluno .selos { grid-column: 3; grid-row: 1; }
+  }
+
+  /* SDR: o cartão de título repetia o nome da página; ficam só as ações */
+  body.adm section[data-painel="sdr"] > .card:first-child { background: none; border: 0; box-shadow: none; padding: 0; margin-bottom: 10px !important; }
+  body.adm section[data-painel="sdr"] > .card:first-child .hist-cab > div:first-child { display: none; }
+  body.adm section[data-painel="sdr"] > .card:first-child .hist-cab { justify-content: flex-end; margin: 0; }
+  body.adm .sdr-kpi { border-radius: 12px; background: var(--cartao); box-shadow: var(--sombra-1); }
+  body.adm .sdr-col { background: rgba(246, 242, 234, .7); }
+  body.adm .sdr-card { border-radius: 12px; }
+
+  /* Mensagens: cada mensagem é uma linha de lista, não uma caixa */
+  body.adm .msg-grupo .msg { border: 0; border-top: 1px solid var(--linha); border-radius: 0; padding: 12px 4px; background: none; }
+  body.adm .msg-grupo .msg:hover { background: var(--papel-2); }
+
+  /* Configurações: o cartão de título repetia o cabeçalho */
+  body.adm section[data-painel="config"] > .card:first-child { display: none; }
 
   @media (prefers-reduced-motion: reduce) { body.adm *, body.adm *::before, body.adm *::after, .toast.on { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
 </style>
@@ -487,27 +611,37 @@
   </form>
 </div>
 <div id="out" class="adm-app" hidden>
-  <aside class="adm-side">
-    <div class="side-brand"><img src="/assets/img/logo.png" alt="" width="38" height="38"><span><b>Painel da Semana</b><small>Semana do Barbeiro</small></span></div>
+  <div class="mob-bar">
+    <button type="button" class="ico-bt" id="menuTg" aria-label="Abrir menu" aria-expanded="false" aria-controls="admSide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+    <span class="mob-tit"><img src="/assets/img/logo.png" alt="" width="28" height="28"><b id="mobTit">Visão geral</b></span>
+    <button type="button" class="ico-bt" id="mobAtualizar" aria-label="Atualizar dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+  </div>
+  <div class="side-fundo" id="sideFundo" hidden></div>
+  <aside class="adm-side" id="admSide">
+    <div class="side-brand"><img src="/assets/img/logo.png" alt="" width="38" height="38"><span><b>Painel da Semana</b><small>Semana do Barbeiro</small></span>
+      <button type="button" class="ico-bt side-x" id="menuFechar" aria-label="Fechar menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <nav class="adm-tabs" role="tablist" aria-label="Seções do painel" aria-orientation="vertical">
       <span class="nav-grupo">Análise</span>
-      <button role="tab" data-aba="resumo" aria-selected="true">Visão geral</button>
-      <button role="tab" data-aba="lanc" aria-selected="false">Lançamentos</button>
-      <button role="tab" data-aba="trafego" aria-selected="false">Tráfego e campanhas</button>
-      <button role="tab" data-aba="site" aria-selected="false">Site e app</button>
-      <button role="tab" data-aba="enquete" aria-selected="false">Enquete</button>
+      <button role="tab" data-aba="resumo" data-rot="Visão geral" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Visão geral</span></button>
+      <button role="tab" data-aba="lanc" data-rot="Lançamentos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span>Lançamentos</span></button>
+      <button role="tab" data-aba="trafego" data-rot="Tráfego e campanhas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg><span>Tráfego e campanhas</span></button>
+      <button role="tab" data-aba="site" data-rot="Site e app" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span>Site e app</span></button>
+      <button role="tab" data-aba="enquete" data-rot="Enquete" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Enquete</span></button>
       <span class="nav-grupo">Pessoas</span>
-      <button role="tab" data-aba="alunos" aria-selected="false">Alunos</button>
-      <button role="tab" data-aba="sdr" aria-selected="false">Pipeline SDR</button>
-      <button role="tab" data-aba="leads" aria-selected="false">Leads</button>
+      <button role="tab" data-aba="alunos" data-rot="Alunos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Alunos</span></button>
+      <button role="tab" data-aba="sdr" data-rot="Pipeline SDR" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/></svg><span>Pipeline SDR</span></button>
+      <button role="tab" data-aba="leads" data-rot="Leads" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Leads</span></button>
       <span class="nav-grupo">Comunicação</span>
-      <button role="tab" data-aba="mensagens" aria-selected="false">Mensagens</button>
-      <button role="tab" data-aba="disparos" aria-selected="false">Disparos</button>
-      <button role="tab" data-aba="grupos" aria-selected="false">Grupos</button>
+      <button role="tab" data-aba="mensagens" data-rot="Mensagens" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Mensagens</span></button>
+      <button role="tab" data-aba="disparos" data-rot="Disparos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span>Disparos</span></button>
+      <button role="tab" data-aba="grupos" data-rot="Grupos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Grupos</span></button>
       <span class="nav-grupo">Sistema</span>
-      <button role="tab" data-aba="config" aria-selected="false">Configurações</button>
+      <button role="tab" data-aba="config" data-rot="Configurações" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg><span>Configurações</span></button>
     </nav>
-    <div class="side-pe"><small id="atualizadoEm" aria-live="polite"></small><button class="btn sm" id="atualizar" type="button">Atualizar dados</button></div>
+    <div class="side-pe"><small id="atualizadoEm" aria-live="polite"></small>
+      <button class="btn sm" id="atualizar" type="button" data-rot="Atualizar dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>Atualizar dados</span></button>
+      <button type="button" class="mini-tg" id="miniTg" data-rot="Expandir menu" aria-label="Recolher menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg><span>Recolher menu</span></button>
+    </div>
   </aside>
   <main class="adm-main">
     <header class="pg-cab">
@@ -938,7 +1072,7 @@
 
   // ---------- abas ----------
   function abrirAba(nome) {
-    const pg = PAGINAS[nome] || [nome, '']; $('pgTitulo').textContent = pg[0]; $('pgSub').textContent = pg[1];
+    const pg = PAGINAS[nome] || [nome, '']; $('pgTitulo').textContent = pg[0]; $('pgSub').textContent = pg[1]; $('mobTit').textContent = pg[0];
     $('filtrosR').hidden = !COM_FILTRO.includes(nome); document.title = `${pg[0]} · Painel da Semana`;
     document.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === nome)));
     document.querySelectorAll('[data-painel]').forEach(p => { p.hidden = p.dataset.painel !== nome; });
@@ -968,6 +1102,28 @@
     };
   });
   new MutationObserver(() => ABAS.forEach(b => { b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1; })).observe(document.querySelector('.adm-tabs'), { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+
+  // ---------- menu: abrir no celular, recolher no computador ----------
+  const abrirMenu = (sim) => {
+    document.body.classList.toggle('menu-aberto', sim);
+    $('menuTg').setAttribute('aria-expanded', String(sim));
+    $('sideFundo').hidden = false;
+    if (sim) (document.querySelector('.adm-tabs [aria-selected="true"]') || ABAS[0]).focus({ preventScroll: true });
+  };
+  $('menuTg').onclick = () => abrirMenu(!document.body.classList.contains('menu-aberto'));
+  $('menuFechar').onclick = () => abrirMenu(false);
+  $('sideFundo').onclick = () => abrirMenu(false);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-aberto')) { abrirMenu(false); $('menuTg').focus(); } });
+  ABAS.forEach(b => b.addEventListener('click', () => { if (document.body.classList.contains('menu-aberto')) abrirMenu(false); }));
+  $('mobAtualizar').onclick = () => $('atualizar').click();
+  const aplicaMini = (sim) => {
+    document.body.classList.toggle('menu-mini', sim);
+    $('miniTg').setAttribute('aria-label', sim ? 'Expandir menu' : 'Recolher menu');
+    $('miniTg').dataset.rot = sim ? 'Expandir menu' : 'Recolher menu';
+    $('miniTg').querySelector('span').textContent = sim ? 'Expandir menu' : 'Recolher menu';
+  };
+  try { aplicaMini(localStorage.getItem('adm_menu') === 'mini'); } catch { /* sem armazenamento */ }
+  $('miniTg').onclick = () => { const sim = !document.body.classList.contains('menu-mini'); aplicaMini(sim); try { localStorage.setItem('adm_menu', sim ? 'mini' : ''); } catch { /* sem armazenamento */ } };
   const marcaHora = () => { const t = `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; $('atualizadoEm').textContent = t; $('atualizar').title = t; };
 
   // ---------- visão geral ----------
@@ -1103,12 +1259,12 @@
     site: ['Site e app', 'Onde os visitantes avançam, param ou erram'],
     enquete: ['Enquete', 'Respostas do quiz, por lançamento'],
     alunos: ['Alunos', 'Busca, filtros, ficha de cada pessoa e exportação'],
-    sdr: ['Pipeline SDR', 'Atendimento um a um, por etapa'],
+    sdr: ['Pipeline SDR', 'Controle o funil dos leads, registre anotações e dispare mensagens personalizadas por etapa'],
     leads: ['Leads', 'Listas importadas e blocos de envio'],
     mensagens: ['Mensagens', 'Textos automáticos de e-mail e WhatsApp'],
     disparos: ['Disparos', 'Envios para turmas e listas'],
     grupos: ['Grupos', 'Grupos de WhatsApp e destinos'],
-    config: ['Configurações', 'Preços, links, integrações e aulas'],
+    config: ['Configurações', 'Preços, links, integrações e aulas. O que você muda aqui vale em até 1 minuto, sem publicar nada.'],
   };
   const COM_FILTRO = ['resumo', 'lanc', 'trafego', 'site'];
   const f1 = (x) => Number(x || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
@@ -2590,14 +2746,14 @@
   $('f').onsubmit = async (e) => { e.preventDefault(); $('e').textContent = ''; try { await entrar($('k').value); ss.set('sdb_admin', $('k').value); } catch (err) { KEY = null; $('e').textContent = err.message; } };
   $('atualizar').onclick = async () => {
     const bt = $('atualizar'); if (bt.disabled) return;
-    bt.disabled = true; bt.textContent = 'Atualizando…';
+    bt.disabled = true; bt.querySelector('span').textContent = 'Atualizando…'; $('mobAtualizar').classList.add('girando');
     try {
       delete cache.enquete; delete cache.alunos; SDR_ST.dados = null; D.dados = null; LD.resumo = null; G.dados = null; M.dados = null;
       await carregarResumo();
       const aba = document.querySelector('[data-aba][aria-selected="true"]').dataset.aba;
       if (aba !== 'resumo') abrirAba(aba);
       marcaHora();
-    } catch (e) { sdb.toast(e.message); } finally { bt.disabled = false; bt.textContent = 'Atualizar'; }
+    } catch (e) { sdb.toast(e.message); } finally { bt.disabled = false; bt.querySelector('span').textContent = 'Atualizar dados'; $('mobAtualizar').classList.remove('girando'); }
   };
 })();
 </script>
