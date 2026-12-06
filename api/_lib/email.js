@@ -20,15 +20,15 @@ function corpoHtml(texto) {
     const b = bloco.trim();
     const botao = b.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
     if (botao) {
-      return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0"><tr><td style="border-radius:999px;background:#15120e;border:2px solid #e8d9b8">
-        <a href="${esc(botao[2])}" style="display:inline-block;padding:15px 30px;font:800 14px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#f6f2ea;text-decoration:none">${esc(botao[1])}</a></td></tr></table>`;
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0"><tr><td align="center" style="border-radius:999px;background:#15120e;border:2px solid #e8d9b8">
+        <a href="${esc(botao[2])}" style="display:block;padding:17px 20px;font:800 15px Arial,sans-serif;letter-spacing:1.5px;text-align:center;text-transform:uppercase;color:#f6f2ea;text-decoration:none">${esc(botao[1])}</a></td></tr></table>`;
     }
     return `<p style="margin:0 0 16px">${b.split('\n').map(inline).join('<br>')}</p>`;
   }).join('\n');
 }
 
 function layout({ corpo, descadastro, preheader, pixel }) {
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Semana do Barbeiro</title></head>
 <body style="margin:0;background:#ede7dc">
 <span style="display:none;max-height:0;overflow:hidden">${esc(preheader || '')}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ede7dc"><tr><td align="center" style="padding:24px 12px">
@@ -39,8 +39,14 @@ function layout({ corpo, descadastro, preheader, pixel }) {
 <tr><td style="padding:0 26px 26px;font:15px/1.5 Arial,sans-serif;color:#3b342b;border-top:0">
 <p style="margin:8px 0 0"><b>Cris Aita e Luciano Leal</b><br><span style="color:#6f6556">Barber School</span><br><a href="https://www.barberschool.com.br" style="color:#8a6730">www.barberschool.com.br</a></p></td></tr>
 <tr><td style="background:#f6f2ea;padding:16px 26px;font:12px/1.5 Arial,sans-serif;color:#6f6556;border-top:1px solid #d9cfbe">
-Você recebe este e-mail porque se cadastrou na Semana do Barbeiro. <a href="${esc(descadastro)}" style="color:#6f6556">Não quero mais receber e-mails</a>.</td></tr>
+Você recebe este e-mail porque se cadastrou na Semana do Barbeiro. <a href="${esc(descadastro)}" style="color:#6f6556">Não quero mais receber e-mails</a>.<br>Barber School · Hubimobi Soluções — Marketing Digital · CNPJ 2.386.609/0001-44</td></tr>
 </table></td></tr></table>${pixel ? `<img src="${esc(pixel)}" width="1" height="1" alt="" style="display:block;border:0">` : ''}</body></html>`;
+}
+
+// Prévia que aparece ao lado do assunto na caixa de entrada: a primeira frase do e-mail
+function previa(texto) {
+  const t = String(texto || '').split(/\n\s*\n/).map(b => b.trim()).find(b => b && !/^\[[^\]]+\]\(/.test(b)) || '';
+  return t.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').slice(0, 120);
 }
 
 function textoPuro(texto, descadastro) {
@@ -57,7 +63,7 @@ function montar(m) {
   return {
     ref: m.ref, para: m.para, assunto: m.assunto,
     from: m.from || process.env.EMAIL_FROM || 'Cris Aita | Barber School <aulas@semanadobarbeiro.com.br>',
-    html: layout({ corpo: corpoHtml(m.texto), descadastro: m.descadastro, preheader: m.preheader, pixel: m.pixel }),
+    html: layout({ corpo: corpoHtml(m.texto), descadastro: m.descadastro, preheader: m.preheader || previa(m.texto), pixel: m.pixel }),
     text: textoPuro(m.texto, m.descadastro),
     reply_to: process.env.EMAIL_REPLY_TO || undefined,
     headers: { 'List-Unsubscribe': `<${m.descadastro}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },

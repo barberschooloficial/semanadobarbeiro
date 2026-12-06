@@ -8,15 +8,15 @@ const BTN = '[Assistir agora]({{app_link}})';
 
 const MODULOS = [
   ['Módulo 1 liberado: Mid Fade com Pompadour', 'O degradê médio passo a passo e as dicas do professor Cris Aita sobre tesouras: como escolher, usar e cuidar.'],
-  ['Módulo 2: comece pela bancada', 'O que você precisa ter na bancada e qual pente usar em cada etapa do corte.'],
-  ['O corte que todo mundo erra (redemoinho)', 'A dica que resolve o redemoinho sem estragar o corte e a risca na navalha com segurança, no Corte Razor Part.'],
-  ['Barba passo a passo + Flat Top', 'Preparação, toalha quente, desenho e acabamento da barba. E o Flat Top com High Fade.'],
-  ['Último módulo (e uma surpresa)', 'High Fade em "V" atrás e a progressiva masculina, o serviço que aumenta o ticket da cadeira.'],
+  ['Módulo 2 liberado: sua bancada e os pentes', 'O que você precisa ter na bancada e qual pente usar em cada etapa do corte.'],
+  ['Módulo 3: o corte que todo mundo erra', 'A dica que resolve o redemoinho sem estragar o corte e a risca na navalha com segurança, no Corte Razor Part.'],
+  ['Módulo 4 liberado: barba passo a passo', 'Preparação, toalha quente, desenho e acabamento da barba. E o Flat Top com High Fade.'],
+  ['Módulo 5: o último (e uma surpresa)', 'High Fade em "V" atrás e a progressiva masculina, o serviço que aumenta o ticket da cadeira.'],
 ];
 
 const COPIES = [
   { id: 'email_boas_vindas', canal: 'email', titulo: 'Logo após o cadastro (automático)', automatico: true,
-    assunto: 'Sua vaga está confirmada, {{nome}}: veja como acessar as aulas',
+    assunto: '{{nome}}, sua vaga está confirmada. Acesse aqui',
     texto: `Olá, {{nome}}! Aqui é o professor Cris Aita, criador da Barber School.
 
 Sua vaga na **Semana do Barbeiro** está confirmada. São 10 aulas completas do meu curso, de graça: um módulo por dia, direto no celular.
@@ -42,7 +42,7 @@ As aulas ficam no ar até {{fim}}, às 23h59. Depois de concluir as 2 aulas de c
 Um conselho que eu sempre dou: **não parem de buscar evoluir, nunca!**` },
 
   { id: 'email_vespera', canal: 'email', titulo: 'Véspera (domingo)', quando: { dia: -1, hora: '19:00' }, filtro: {},
-    assunto: 'Amanhã às 8h começa',
+    assunto: '{{nome}}, amanhã às 8h sai o Módulo 1',
     texto: `{{nome}}, amanhã às 8h eu libero o Módulo 1: o Corte Mid Fade com Pompadour e as minhas dicas sobre tesouras.
 
 Depois de assistir às 2 aulas você gira uma roleta. No primeiro dia todo mundo ganha um prêmio.
@@ -58,9 +58,13 @@ Na segunda e na sexta, das 19h às 20h, tem live comigo no Instagram para tirar 
 
 ${txt}
 
+**Toque no botão para assistir:**
+
+${BTN}
+
 Conclua as 2 aulas do dia para girar a roleta: cada dia tem um prêmio diferente.
 
-${BTN}${i === 0 || i === 4 ? '\n\nHoje das 19h às 20h tem live comigo no Instagram para tirar as dúvidas.' : ''}`,
+Sem o certificado, as aulas ficam no ar só até domingo, às 23h59.${i === 0 || i === 4 ? '\n\nHoje das 19h às 20h tem live comigo no Instagram para tirar as dúvidas.' : ''}`,
   })),
 
   ...MODULOS.map((_, i) => ({
@@ -89,7 +93,7 @@ Traga a sua dúvida que eu respondo ao vivo.
   })),
 
   { id: 'email_oferta', canal: 'email', titulo: 'Oferta aberta (sexta)', quando: { dia: 4, hora: '12:00' }, filtro: { sem_curso: true },
-    assunto: 'Você completou a Semana. Agora é com você.',
+    assunto: 'Seu desconto no curso completo vale até domingo',
     texto: `{{nome}}, essas 10 aulas são uma parte do curso completo da Barber School.
 
 No curso você aprende do básico ao avançado, em mais de 40 horas de aula, com certificado e o grupo de alunos onde eu acompanho a evolução de cada um.
@@ -149,7 +153,7 @@ Por isso os alunos da Barber School têm um grupo exclusivo: lá eles mostram a 
 A condição da Semana vai até {{prazo}}.` },
 
   { id: 'email_ultima', canal: 'email', titulo: 'Última chamada (domingo)', quando: { dia: 6, hora: '18:00' }, filtro: { sem_curso: true },
-    assunto: 'Hoje às 23h59 acaba',
+    assunto: '{{nome}}, hoje às 23h59 o desconto acaba',
     texto: `{{nome}}, é hoje. Às 23h59 o curso volta para R$ 297 e as aulas da Semana saem do ar.
 
 Se você quer ser barbeiro profissional, este é o melhor momento para começar.

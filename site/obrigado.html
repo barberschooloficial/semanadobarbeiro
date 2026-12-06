@@ -12,7 +12,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261205g">
+<link rel="stylesheet" href="/assets/style.css?v=20261206d">
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -47,11 +47,19 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   </div>
 
   <div class="card oferta-cert" id="upsellCurso" hidden>
-    <span class="tag cheia">Desconto liberado para você</span>
-    <h2 style="margin:6px 0">Curso Profissionalizante Barber School</h2>
-    <p class="small muted">Do básico ao avançado, com o professor Cris Aita. Garantia de 7 dias pela Hotmart.</p>
-    <div class="price" id="upPreco"></div>
-    <a class="btn green pulsa-cta" id="upBtn" data-track="upsell_curso_clique" target="_blank" rel="noopener">Quero o curso com desconto</a>
+    <span class="tag cheia">✓ Certificado garantido</span>
+    <h2 style="margin:8px 0 4px">Agora vire barbeiro profissional</h2>
+    <p style="margin:0 0 6px"><b>Curso Profissionalizante Barber School</b>, com o professor Cris Aita. Do zero ao avançado, pelo celular, no seu horário.</p>
+    <ul class="list-ok" id="upItens" style="margin:8px 0 12px;text-align:left;font-size:.93rem"></ul>
+    <div class="cert-bf-box">
+      <div class="cert-bf-top"><span class="bf-pill">Desconto de aluno</span><span class="rotulo">Só para quem fez a Semana</span></div>
+      <div class="price" id="upPreco"></div>
+      <p class="small" style="margin:10px 0 0;color:#d9c9a3">Compra pela Hotmart, com <b>garantia de 7 dias</b>.</p>
+    </div>
+    <div class="acoes">
+      <a class="btn green pulsa-cta cta-forte" id="upBtn" data-track="upsell_curso_clique" target="_blank" rel="noopener">Quero o curso com desconto</a>
+      <a class="btn nao" id="upNao" data-track="upsell_curso_recusou" href="#etapas">Agora não. Ver meus próximos passos</a>
+    </div>
   </div>
 
   <div class="etapas-topo"><div class="etapas-cont"><span id="eNum">1</span> de <span id="eTot">4</span><small>passos</small></div><span class="small muted" id="eTxt">Comece pelo WhatsApp</span></div>
@@ -124,6 +132,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     if (b.curso_url) {
       $('upBtn').href = b.curso_url;
       $('upPreco').innerHTML = b.curso_de && b.curso_por ? `<s>R$ ${b.curso_de}</s> R$ ${b.curso_por}` : '';
+      $('upItens').innerHTML = ((window.SDB || {}).CURSO_ITENS || []).map(i => `<li>${sdb.esc(i)}</li>`).join('');
       $('upsellCurso').hidden = false;
       sdb.track('upsell_curso_visto');
     }
