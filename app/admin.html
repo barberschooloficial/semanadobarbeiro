@@ -376,52 +376,160 @@
     body.adm .cmp4-leg { font-size: .74rem; gap: 4px 10px; }
   }
 
+  /* ===== Estrutura nova: menu lateral agrupado + página com título e filtros ===== */
+  .adm-app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+  .adm-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--escuro); color: #efe6d4; padding: 18px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .side-brand { display: flex; gap: 10px; align-items: center; padding: 2px 8px 14px; border-bottom: 1px solid rgba(232, 217, 184, .14); }
+  .side-brand img { width: 38px; height: 38px; border-radius: 50%; background: #fffaf0; flex-shrink: 0; }
+  .side-brand b { display: block; font: 400 1.08rem/1 var(--f-display); letter-spacing: .02em; text-transform: uppercase; color: #fff8ea; }
+  .side-brand small { display: block; margin-top: 3px; font-size: .64rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #c49a55; }
+  body.adm .adm-side .adm-tabs { position: static; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .nav-grupo { font-size: .64rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #8f8068; padding: 14px 10px 6px; }
+  body.adm .adm-side .adm-tabs button { display: flex; align-items: center; width: 100%; text-align: left; border: 0; border-radius: 9px; background: transparent; color: #d6c9b0; padding: 9px 12px; font: 600 .9rem var(--f-texto); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  body.adm .adm-side .adm-tabs button:hover { background: rgba(255, 248, 234, .07); color: #fff8ea; }
+  body.adm .adm-side .adm-tabs button[aria-selected="true"] { background: rgba(196, 154, 85, .2); color: #fff8ea; box-shadow: inset 3px 0 0 #c49a55; }
+  body.adm .adm-side .adm-tabs button:focus-visible { outline: 2px solid #c49a55; outline-offset: 1px; }
+  .side-pe { margin-top: auto; display: grid; gap: 8px; padding: 14px 8px 2px; border-top: 1px solid rgba(232, 217, 184, .14); }
+  .side-pe small { font-size: .74rem; color: #a99878; }
+  body.adm .side-pe .btn { width: 100%; background: transparent; color: #efe6d4; border: 1.5px solid rgba(232, 217, 184, .3); text-transform: none; letter-spacing: 0; font-weight: 700; }
+  body.adm .side-pe .btn:hover { background: rgba(255, 248, 234, .08); }
+  .adm-main { min-width: 0; padding: 0 32px 64px; max-width: 1360px; }
+  .pg-cab { position: sticky; top: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0 14px; margin-bottom: 18px; background: rgba(237, 231, 220, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--linha); }
+  .pg-cab h1 { font-size: 2.3rem; line-height: 1; margin: 0; letter-spacing: .005em; }
+  .pg-cab p { margin: 6px 0 0; font-size: .88rem; }
+  body.adm .pg-cab .filtros-r { margin: 0; display: grid; grid-template-columns: 200px 230px; gap: 10px; }
+  body.adm .pg-cab .filtros-r label { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  body.adm .pg-cab .filtros-r select { min-height: 40px; padding: 8px 34px 8px 12px; font-size: .9rem; background-color: var(--cartao); }
+  body.adm .adm-main .card { padding: 20px 22px; }
+  body.adm .adm-main h3 { font-size: 1.35rem; }
+
+  /* Visão geral: números-chave no topo */
+  .kpi-topo { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kt { display: grid; align-content: start; gap: 3px; text-align: left; background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; box-shadow: var(--sombra-1); font: inherit; color: inherit; cursor: pointer; transition: transform 160ms var(--ease-out), border-color 150ms ease; }
+  .kt.estatico { cursor: default; }
+  .kt:not(.estatico):hover { border-color: var(--bronze); }
+  .kt:not(.estatico):active { transform: scale(.98); }
+  .kt small { font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .kt b { font: 400 2.15rem/1.05 var(--f-display); font-variant-numeric: tabular-nums; color: var(--tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kt em { font-style: normal; font-size: .78rem; color: var(--muted); line-height: 1.3; }
+  .kt-d { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: .72rem; color: var(--muted); }
+  .kt-d i { font-style: normal; }
+  .delta { display: inline-block; font-size: .72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .delta.up { background: #e3f0e6; color: #1f7a3a; } .delta.down { background: #f8e1df; color: #b3261e; }
+  @media (max-width: 1360px) { .kpi-topo { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .kpi-topo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .kt { padding: 12px; } .kt b { font-size: 1.75rem; } }
+
+  .gv-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+  .gv-lado { display: grid; gap: 16px; }
+  @media (max-width: 1100px) { .gv-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* O que olhar agora */
+  .alertas { display: grid; gap: 8px; margin-top: 10px; }
+  .alerta { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 12px 14px; border-radius: 12px; background: var(--papel-2); border: 1px solid var(--linha); }
+  .alerta > i { width: 10px; height: 10px; border-radius: 50%; background: var(--bronze); margin-top: 5px; }
+  .alerta.ruim > i { background: var(--vermelho); } .alerta.bom > i { background: var(--ok); } .alerta.info > i { background: var(--azul); }
+  .alerta b { display: block; font-size: .92rem; line-height: 1.3; }
+  .alerta span { display: block; font-size: .82rem; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+  .alerta .btn { grid-column: 2; justify-self: start; width: auto; margin-top: 6px; padding: 7px 12px; font-size: .74rem; }
+
+  /* Gráfico de colunas */
+  body.adm .adm-main .funil .etapa { grid-template-columns: minmax(150px, 42%) 1fr; gap: 14px; }
+  body.adm .adm-main .funil .etapa-barra { justify-content: flex-start; height: 34px; }
+  body.adm .adm-main .funil .etapa-barra span { justify-content: flex-start; padding: 0 12px; font-size: 1.05rem; }
+  body.adm .adm-main .funil { gap: 4px; }
+  @media (max-width: 560px) { body.adm .adm-main .funil .etapa { grid-template-columns: minmax(0, 1fr); gap: 4px; } body.adm .adm-main .funil .etapa-barra { height: 30px; } }
+  .gcol { display: flex; align-items: flex-end; gap: 4px; height: 150px; padding-top: 18px; margin-top: 10px; border-bottom: 1px solid var(--linha); }
+  .gcol > div { position: relative; flex: 1; min-width: 0; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--bronze-2), var(--bronze)); transition: background-color 120ms ease, filter 120ms ease; }
+  .gcol > div:hover { filter: brightness(.75); }
+  .gcol > div span { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: .64rem; font-weight: 800; color: var(--tinta-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .gcol-rot { display: flex; gap: 4px; margin-top: 5px; font-size: .64rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .gcol-rot span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: visible; }
+  .det { margin-top: 12px; } .det summary { cursor: pointer; font-size: .82rem; font-weight: 700; color: var(--bronze); }
+
+  /* Barra de proporção em tabela */
+  .bar-td { width: 40%; } .bar-td .barrinha { height: 8px; }
+
+  /* Celular e tablet: menu vira barra no topo com rolagem lateral */
+  @media (max-width: 1023px) {
+    .adm-app { grid-template-columns: minmax(0, 1fr); }
+    .adm-side { position: sticky; top: 0; z-index: 40; height: auto; overflow: visible; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px 8px; }
+    .side-brand { border: 0; padding: 0; flex: 1; min-width: 0; }
+    .side-brand img { width: 32px; height: 32px; }
+    .side-pe { margin: 0; border: 0; padding: 0; display: flex; align-items: center; }
+    .side-pe small { display: none; }
+    body.adm .side-pe .btn { width: auto; padding: 8px 12px; font-size: .76rem; }
+    body.adm .adm-side .adm-tabs { order: 3; flex: 1 0 100%; flex-direction: row; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+    body.adm .adm-side .adm-tabs::-webkit-scrollbar { display: none; }
+    .nav-grupo { display: none; }
+    body.adm .adm-side .adm-tabs button { width: auto; padding: 8px 12px; font-size: .84rem; }
+    body.adm .adm-side .adm-tabs button[aria-selected="true"] { box-shadow: inset 0 -2px 0 #c49a55; }
+    .adm-main { padding: 0 16px 56px; }
+    .pg-cab { position: static; padding-top: 18px; }
+    .pg-cab h1 { font-size: 1.9rem; }
+    body.adm .pg-cab .filtros-r { grid-template-columns: 1fr 1fr; width: 100%; }
+    body.adm .adm-main .card { padding: 16px; }
+  }
+
   @media (prefers-reduced-motion: reduce) { body.adm *, body.adm *::before, body.adm *::after, .toast.on { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
 </style>
 </head>
 <body class="adm">
 <div class="pole"></div>
-<div class="wrap" style="padding-bottom:48px">
+<div class="wrap" id="loginWrap" style="padding-bottom:48px">
   <div class="adm-head">
     <span class="brand"><img src="/assets/img/logo.png" alt="" width="46" height="46"><span><b>Painel da Semana</b><small>Semana do Barbeiro</small></span></span>
-    <div class="adm-acoes"><small id="atualizadoEm" aria-live="polite"></small><button class="btn sm ghost" id="atualizar" hidden>Atualizar</button></div>
+    
   </div>
 
   <form id="f" class="card narrow" style="margin:28px auto 0">
     <label for="k">Senha do painel</label><input id="k" type="password" autocomplete="current-password">
     <button class="btn" style="margin-top:12px">Entrar</button><p class="erro" id="e"></p>
   </form>
-
-  <div id="out" hidden>
-    <div class="adm-tabs" role="tablist">
+</div>
+<div id="out" class="adm-app" hidden>
+  <aside class="adm-side">
+    <div class="side-brand"><img src="/assets/img/logo.png" alt="" width="38" height="38"><span><b>Painel da Semana</b><small>Semana do Barbeiro</small></span></div>
+    <nav class="adm-tabs" role="tablist" aria-label="Seções do painel" aria-orientation="vertical">
+      <span class="nav-grupo">Análise</span>
       <button role="tab" data-aba="resumo" aria-selected="true">Visão geral</button>
+      <button role="tab" data-aba="lanc" aria-selected="false">Lançamentos</button>
+      <button role="tab" data-aba="trafego" aria-selected="false">Tráfego e campanhas</button>
+      <button role="tab" data-aba="site" aria-selected="false">Site e app</button>
       <button role="tab" data-aba="enquete" aria-selected="false">Enquete</button>
+      <span class="nav-grupo">Pessoas</span>
       <button role="tab" data-aba="alunos" aria-selected="false">Alunos</button>
       <button role="tab" data-aba="sdr" aria-selected="false">Pipeline SDR</button>
       <button role="tab" data-aba="leads" aria-selected="false">Leads</button>
+      <span class="nav-grupo">Comunicação</span>
       <button role="tab" data-aba="mensagens" aria-selected="false">Mensagens</button>
       <button role="tab" data-aba="disparos" aria-selected="false">Disparos</button>
       <button role="tab" data-aba="grupos" aria-selected="false">Grupos</button>
+      <span class="nav-grupo">Sistema</span>
       <button role="tab" data-aba="config" aria-selected="false">Configurações</button>
-    </div>
-
-    <section data-painel="resumo">
-      <div class="filtros-r">
+    </nav>
+    <div class="side-pe"><small id="atualizadoEm" aria-live="polite"></small><button class="btn sm" id="atualizar" type="button">Atualizar dados</button></div>
+  </aside>
+  <main class="adm-main">
+    <header class="pg-cab">
+      <div><h1 id="pgTitulo">Visão geral</h1><p id="pgSub" class="muted">Os números que decidem a semana</p></div>
+      <div class="filtros-r" id="filtrosR">
         <div><label for="rTurma">Turma</label><select id="rTurma"><option value="">Todas as turmas</option></select></div>
         <div><label for="rCamp">Campanha</label><select id="rCamp"><option value="">Todas as campanhas</option></select></div>
       </div>
-      <div class="card" id="cmp4Card" style="margin-bottom:14px" hidden>
-        <div class="funil-cab"><h3>Últimos 4 lançamentos</h3><span class="small muted">Cada barra é uma turma. % de cadastro = sobre as visitas; as demais = sobre os cadastros. Variação = turma mais recente contra a anterior.</span></div>
-        <div class="cmp4-leg" id="cmp4Leg"></div>
-        <div class="cmp4-kpis" id="cmp4Kpis"></div>
-        <div id="cmp4"></div>
-      </div>
-      <div class="card funil-card">
+    </header>
+    <section data-painel="resumo">
+      <div class="kpi-topo" id="kpiTopo"></div>
+      <div class="gv-grid">
+      <div class="card funil-card" style="margin:0">
         <div class="funil-cab"><h3>Funil de conversão</h3><span class="small muted" id="funilSub"></span></div>
         <div class="funil" id="funil"></div>
         <div class="extras" id="extras"></div>
       </div>
-      <div class="kpis" id="kpis"></div>
+        <div class="gv-lado">
+          <div class="card"><div class="funil-cab"><h3>O que olhar agora</h3><span class="small muted">Gerado pelos números</span></div><div class="alertas" id="alertas"></div></div>
+          <div class="card"><div class="funil-cab"><h3>Cadastros por dia</h3><span class="small muted" id="gDiasSub"></span></div><div id="gDias"></div></div>
+        </div>
+      </div>
       <div class="card" style="margin-top:14px">
         <div class="funil-cab"><h3>Cadastros por estado</h3><span class="small muted" id="mapaSub"></span></div>
         <div class="mapa-grid">
@@ -430,39 +538,58 @@
         </div>
         <p class="small muted" style="margin:8px 0 0">Clique num estado para ver as cidades. Mapa: @svg-maps/brazil (CC BY 4.0).</p>
       </div>
-      <div class="card" style="margin-top:14px">
-        <div class="funil-cab"><h3>Rastreamento ativo</h3><span class="small muted" id="rastSub"></span></div>
-        <div id="rastSelos" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+      <div class="kpis" id="kpis" hidden></div>
+    </section>
+
+    <section data-painel="lanc" hidden>
+      <div class="card" id="cmp4Card" style="margin-bottom:14px">
+        <div class="funil-cab"><h3>Últimos 4 lançamentos</h3><span class="small muted">Cada barra é uma turma. % de cadastro = sobre as visitas; as demais = sobre os cadastros. Variação = turma mais recente contra a anterior.</span></div>
+        <div class="cmp4-leg" id="cmp4Leg"></div>
+        <div class="cmp4-kpis" id="cmp4Kpis"></div>
+        <div id="cmp4"></div>
       </div>
-      <div class="card funil-card" style="margin-top:14px">
-        <div class="funil-cab"><h3>Fluxo detalhado do site e abandono</h3><span class="small muted">Onde os visitantes avançam ou param, da landing até a compra</span></div>
-        <div class="funil" id="fluxoSite"></div>
-      </div>
-      <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h3>Acessos por página</h3><p class="small muted" style="margin-top:-4px">Visualizações e sessões únicas em cada tela do site e do app.</p><table id="tPaginas"></table></div>
-        <div class="card"><h3>Onde param no Quiz</h3><p class="small muted" style="margin-top:-4px">Retenção pergunta a pergunta (1 a 5).</p><table id="tQuizPassos"></table></div>
-      </div>
-      <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h3>Ações e cliques no site</h3><table id="tAcoes"></table></div>
-        <div class="card"><h3>Erros no formulário (impediram avanço)</h3><table id="tErrosForm"></table><h3 style="margin-top:18px">Sites de referência (referrer)</h3><table id="tRefs"></table></div>
-      </div>
-      <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h3>Acessos por dia</h3><table id="tAcessosDia"></table></div>
-        <div class="card"><h3>Acessos por hora (Brasília)</h3><table id="tAcessosHora"></table></div>
-      </div>
-      <div class="card" style="margin-top:14px"><h3>Canais</h3><p class="small muted" style="margin-top:-4px">De onde veio cada pessoa: anúncio, Instagram (bio, stories, direct), e-mail, WhatsApp, busca. Links sem UTM são classificados pelo site de origem.</p><div class="rolagem"><table id="tCanais"></table></div></div>
-      <div class="card" style="margin-top:14px">
+      <div class="card"><h3>Turmas</h3><p class="small muted" style="margin-top:-4px">Todas as turmas, da mais recente para a mais antiga.</p><div class="rolagem"><table id="tTurmas"></table></div></div>
+      <div class="card" style="margin-top:14px"><h3>Aulas assistidas</h3><p class="small muted" style="margin-top:-4px">Quantas pessoas viram cada aula. A queda mostra onde a turma desiste.</p><table id="tAulas"></table></div>
+    </section>
+
+    <section data-painel="trafego" hidden>
+      <div class="kpi-topo" id="kpiTrafego"></div>
+      <div class="card" style="margin-top:0">
         <div class="funil-cab"><h3>Meta Ads — Campanhas</h3><span class="small muted" id="metaAdsSub"></span></div>
         <div id="metaAdsKpis" class="extras" style="margin-top:10px;padding-top:10px" hidden></div>
         <div id="metaAdsMsg" class="small muted"></div>
         <div class="rolagem"><table id="tMetaAds"></table></div>
       </div>
       <div class="card" style="margin-top:14px"><h3>Campanhas</h3><p class="small muted" style="margin-top:-4px">Pela utm_campaign do link (o primeiro anúncio ou post que trouxe a pessoa). Clique numa linha para filtrar o funil.</p><div class="rolagem"><table id="tCamp"></table></div></div>
-      <div class="card" style="margin-top:14px"><h3>Turmas</h3><div class="rolagem"><table id="tTurmas"></table></div></div>
+      <div class="card" style="margin-top:14px"><h3>Canais</h3><p class="small muted" style="margin-top:-4px">De onde veio cada pessoa: anúncio, Instagram (bio, stories, direct), e-mail, WhatsApp, busca. Links sem UTM são classificados pelo site de origem.</p><div class="rolagem"><table id="tCanais"></table></div></div>
       <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h3>Aulas assistidas</h3><table id="tAulas"></table></div>
-        <div class="card"><h3>Cadastros por dia</h3><table id="tDias"></table><h3 style="margin-top:18px">Origem (utm_source)</h3><table id="tOrig"></table></div>
+        <div class="card"><h3>Origem (utm_source)</h3><table id="tOrig"></table></div>
+        <div class="card"><h3>Sites de referência</h3><table id="tRefs"></table></div>
       </div>
+      <div class="card" style="margin-top:14px">
+        <div class="funil-cab"><h3>Rastreamento ativo</h3><span class="small muted" id="rastSub"></span></div>
+        <div id="rastSelos" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section data-painel="site" hidden>
+      <div class="card funil-card" style="margin-top:0">
+        <div class="funil-cab"><h3>Fluxo detalhado do site e abandono</h3><span class="small muted">Onde os visitantes avançam ou param, da landing até a compra</span></div>
+        <div class="funil" id="fluxoSite"></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><div class="funil-cab"><h3>Acessos por dia</h3><span class="small muted">sessões únicas</span></div><div id="gAcessos"></div><details class="det"><summary>Ver tabela</summary><table id="tAcessosDia"></table></details></div>
+        <div class="card"><h3>Acessos por hora (Brasília)</h3><table id="tAcessosHora"></table></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Acessos por página</h3><p class="small muted" style="margin-top:-4px">Visualizações e sessões únicas em cada tela do site e do app.</p><table id="tPaginas"></table></div>
+        <div class="card"><h3>Onde param no Quiz</h3><p class="small muted" style="margin-top:-4px">Retenção pergunta a pergunta.</p><table id="tQuizPassos"></table></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Ações e cliques no site</h3><table id="tAcoes"></table></div>
+        <div class="card"><h3>Erros no formulário</h3><p class="small muted" style="margin-top:-4px">Mensagens de erro que impediram a pessoa de avançar.</p><table id="tErrosForm"></table></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>Cadastros por dia (tabela)</h3><table id="tDias"></table></div>
     </section>
 
     <section data-painel="enquete" hidden>
@@ -780,7 +907,7 @@
         <div id="gHist"></div>
       </div>
     </section>
-  </div>
+  </main>
 </div>
 
 <div class="ficha-fundo" id="fichaFundo" hidden><aside class="ficha" id="ficha" role="dialog" aria-modal="true" aria-label="Ficha do aluno"></aside></div>
@@ -811,6 +938,8 @@
 
   // ---------- abas ----------
   function abrirAba(nome) {
+    const pg = PAGINAS[nome] || [nome, '']; $('pgTitulo').textContent = pg[0]; $('pgSub').textContent = pg[1];
+    $('filtrosR').hidden = !COM_FILTRO.includes(nome); document.title = `${pg[0]} · Painel da Semana`;
     document.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === nome)));
     document.querySelectorAll('[data-painel]').forEach(p => { p.hidden = p.dataset.painel !== nome; });
     if (nome === 'enquete') carregarEnquete();
@@ -831,7 +960,7 @@
     b.onclick = () => abrirAba(b.dataset.aba);
     b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
     b.onkeydown = (e) => {
-      const passo = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      const passo = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0;
       if (!passo) return;
       e.preventDefault();
       const prox = ABAS[(i + passo + ABAS.length) % ABAS.length];
@@ -856,6 +985,7 @@
     }
     renderComparativo(d.comparativo, d.turma_atual);
     renderMapa(d);
+    renderTopo(d); renderAlertas(d); renderGraficos(d); renderTrafego(d);
     // Funil: largura proporcional ao topo; mostra % da etapa anterior e % do total
     const E = d.etapas, topo = Math.max(...E.map(e => e.v), 1);
     $('funilSub').textContent = [R.turma ? `Turma ${rot(R.turma)}` : 'Todas as turmas', R.campanha || 'todas as campanhas'].join(' · ');
@@ -864,7 +994,7 @@
       const pAnt = ant ? (e.v / ant * 100) : null, pTop = E[0].v ? (e.v / E[0].v * 100) : null;
       const fmt = (x) => x == null ? '—' : `${x.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
       const temIds = e.ids && e.ids.length;
-      return `<div class="etapa${temIds ? ' clicavel' : ''}"${temIds ? ` data-fidx="${i}" role="button" tabindex="0"` : ''}><div class="etapa-nome">${esc(e.nome)}<small>${i ? `${fmt(pAnt)} da etapa anterior · ${fmt(pTop)} do total` : 'topo do funil'}${temIds ? ` · <b>Ver ${e.ids.length} leads →</b>` : ''}</small></div>
+      return `<div class="etapa${temIds ? ' clicavel' : ''}"${temIds ? ` data-fidx="${i}" role="button" tabindex="0"` : ''}><div class="etapa-nome">${esc(e.nome)}<small>${i ? `${fmt(pAnt)} da anterior · ${fmt(pTop)} do total` : 'topo do funil'}${temIds ? ` · <b>Ver ${e.ids.length} leads →</b>` : ''}</small></div>
         <div class="etapa-barra"><span style="width:${Math.max(e.v / topo * 100, 0)}%">${e.v.toLocaleString('pt-BR')}</span></div></div>`;
     }).join('');
     $('funil').querySelectorAll('[data-fidx]').forEach(el => el.onclick = () => { const e = E[Number(el.dataset.fidx)]; if (e?.ids?.length) irAlunos({ ids: new Set(e.ids), idsTitulo: e.nome }); });
@@ -882,7 +1012,8 @@
     $('tCamp').querySelectorAll('[data-camp]').forEach(tr => tr.onclick = () => { R.campanha = tr.dataset.camp; $('rCamp').value = R.campanha; carregarResumo(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('tTurmas').innerHTML = '<tr><th>Turma</th><th class="n">Cadastros</th><th class="n">Assistiram</th><th class="n">Cursos</th><th class="n">Conv. venda</th><th class="n">Receita</th></tr>' +
       d.turmas.map(t => `<tr><td>${rot(t.turma)}${t.turma === d.turma_atual ? ' <small class="muted">(atual)</small>' : ''}</td><td class="n">${t.cadastros}</td><td class="n">${t.assistiram}</td><td class="n">${t.cursos}</td><td class="n">${pc(t.cursos, t.cadastros)}</td><td class="n">${brlA(t.receita)}</td></tr>`).join('');
-    $('tAulas').innerHTML = '<tr><th>Aula</th><th class="n">Alunos</th></tr>' + d.aulas.map(a => `<tr><td>${a.ordem}. ${esc(a.titulo)}</td><td class="n">${a.assistiram}</td></tr>`).join('');
+    const a0 = Math.max(...d.aulas.map(a => a.assistiram), 1);
+    $('tAulas').innerHTML = '<tr><th>Aula</th><th></th><th class="n">Alunos</th><th class="n">% da maior</th></tr>' + d.aulas.map(a => `<tr><td>${a.ordem}. ${esc(a.titulo)}</td><td class="bar-td"><div class="barrinha"><span style="width:${a.assistiram / a0 * 100}%"></span></div></td><td class="n">${a.assistiram}</td><td class="n">${f1(a.assistiram / a0 * 100)}%</td></tr>`).join('');
     $('tDias').innerHTML = tabela(d.cadastros_por_dia) || '<tr><td class="muted">Nenhum cadastro ainda</td></tr>';
     $('tOrig').innerHTML = tabela(d.por_origem) || '<tr><td class="muted">—</td></tr>';
 
@@ -963,6 +1094,121 @@
       (hrs.map(h => `<tr><td>${esc(h.hora)}</td><td style="width:45%"><div class="barrinha"><span style="width:${Math.round(h.sessoes / maxH * 100)}%"></span></div></td><td class="n">${h.sessoes}</td><td class="n">${h.views}</td></tr>`).join('') || '<tr><td class="muted" colspan="4">Sem acessos ainda</td></tr>');
   }
 
+
+  // ---------- páginas: título, subtítulo e filtros ----------
+  const PAGINAS = {
+    resumo: ['Visão geral', 'Os números que decidem a semana. Clique num número para ver as pessoas.'],
+    lanc: ['Lançamentos', 'Comparação entre turmas, aulas assistidas e receita'],
+    trafego: ['Tráfego e campanhas', 'De onde vêm as pessoas e quanto custa cada cadastro'],
+    site: ['Site e app', 'Onde os visitantes avançam, param ou erram'],
+    enquete: ['Enquete', 'Respostas do quiz, por lançamento'],
+    alunos: ['Alunos', 'Busca, filtros, ficha de cada pessoa e exportação'],
+    sdr: ['Pipeline SDR', 'Atendimento um a um, por etapa'],
+    leads: ['Leads', 'Listas importadas e blocos de envio'],
+    mensagens: ['Mensagens', 'Textos automáticos de e-mail e WhatsApp'],
+    disparos: ['Disparos', 'Envios para turmas e listas'],
+    grupos: ['Grupos', 'Grupos de WhatsApp e destinos'],
+    config: ['Configurações', 'Preços, links, integrações e aulas'],
+  };
+  const COM_FILTRO = ['resumo', 'lanc', 'trafego', 'site'];
+  const f1 = (x) => Number(x || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  const nEt = (d, ini) => ((d.etapas || []).find(e => e.nome.toLowerCase().startsWith(ini)) || {}).v || 0;
+
+  // Números-chave do topo, com variação contra a turma anterior quando uma turma está filtrada
+  function renderTopo(d) {
+    const C = d.comparativo || [];
+    const i = R.turma && !R.campanha ? C.findIndex(t => t.turma === R.turma) : -1;
+    const at = i >= 0 ? C[i] : null, ant = i > 0 ? C[i - 1] : null;
+    const pt = (a, b) => b ? `${f1(a / b * 100)}%` : '—';
+    const vis = nEt(d, 'visitaram'), cad = nEt(d, 'cadastraram'), ass = nEt(d, 'assistiram 1'), cur = nEt(d, 'compraram');
+    const cert = d.extras?.certificados || 0, rec = d.extras?.receita || 0, spend = d.meta_ads?.totais?.spend || 0;
+    const delta = (k) => {
+      if (!at || !ant) return '';
+      const a = k === 'receita' ? at.receita : at.v[k], b = k === 'receita' ? ant.receita : ant.v[k];
+      if (!b) return a ? '<span class="delta up">novo</span>' : '';
+      const x = (a - b) / b * 100;
+      return `<span class="delta ${x >= 0 ? 'up' : 'down'}">${x > 0 ? '+' : ''}${f1(x)}%</span>`;
+    };
+    const itens = [
+      ['Visitas', vis.toLocaleString('pt-BR'), 'sessões no site', delta('visitas'), () => abrirAba('site')],
+      ['Cadastros', cad.toLocaleString('pt-BR'), `${pt(cad, vis)} das visitas`, delta('cadastros'), () => irAlunos({ turma: R.turma })],
+      ['Assistiram', ass.toLocaleString('pt-BR'), `${pt(ass, cad)} dos cadastros`, delta('aula1'), () => irAlunos({ sit: 'assistiu', turma: R.turma })],
+      ['Certificados', cert.toLocaleString('pt-BR'), `${pt(cert, cad)} dos cadastros`, delta('cert_pago'), () => irAlunos({ sit: 'cert_pago', turma: R.turma })],
+      ['Cursos', cur.toLocaleString('pt-BR'), `${pt(cur, cad)} dos cadastros`, delta('curso_pago'), () => irAlunos({ sit: 'curso', turma: R.turma })],
+      ['Receita', brlA(rec), spend ? `ROAS ${f1(rec / spend)}x sobre ${brlA(spend)}` : 'total do período', delta('receita'), () => abrirAba('lanc')],
+    ];
+    $('kpiTopo').innerHTML = '';
+    itens.forEach(([t, v, sub, dl, fn]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'kt';
+      b.innerHTML = `<small>${t}</small><b title="${esc(v)}">${v}</b><em>${sub}</em>${dl ? `<span class="kt-d">${dl}<i>vs turma ${rot(ant.turma)}</i></span>` : ''}`;
+      b.onclick = fn; $('kpiTopo').appendChild(b);
+    });
+  }
+
+  // "O que olhar agora": pontos de atenção calculados a partir dos números, cada um com uma ação
+  function renderAlertas(d) {
+    const A = [], E = d.etapas || [];
+    let pior = null;
+    for (let i = 1; i < E.length; i++) { const a = E[i - 1], b = E[i]; if (a.v < 10 || b.v > a.v || E.slice(i + 1).some(x => x.v > b.v)) continue; /* etapa seguinte maior = falha de registro, não perda real */ const r = b.v / a.v; if (!pior || r < pior.r) pior = { r, a, b }; }
+    if (pior) {
+      let ids = null;
+      if (pior.a.ids && pior.b.ids) { const chegou = new Set(pior.b.ids); ids = pior.a.ids.filter(x => !chegou.has(x)); }
+      A.push({ tom: 'ruim', t: `Maior perda do funil: ${pior.a.nome} → ${pior.b.nome}`, s: `Só ${f1(pior.r * 100)}% avançam. ${(pior.a.v - pior.b.v).toLocaleString('pt-BR')} pessoas param nesta etapa.`, acao: ids && ids.length ? ['Ver quem parou', () => irAlunos({ ids: new Set(ids), idsTitulo: `Pararam depois de: ${pior.a.nome}` })] : null });
+    }
+    const C = d.comparativo || [], t = (R.turma && C.find(x => x.turma === R.turma)) || C[C.length - 1];
+    if (t) { const pend = t.v.cert_cobranca - t.v.cert_pago; if (pend > 0) A.push({ tom: 'ruim', t: `${pend} geraram o pagamento do certificado e não pagaram`, s: `Turma ${rot(t.turma)}. Um lembrete com o link de pagamento costuma recuperar parte.`, acao: ['Ver lista', () => irAlunos({ sit: 'cert_pendente', turma: t.turma })] }); }
+    const cs = (d.campanhas || []).filter(c => c.campanha && c.cadastros >= 10);
+    if (cs.length > 1) {
+      const best = cs.slice().sort((a, b) => b.certificados / b.cadastros - a.certificados / a.cadastros)[0];
+      if (best.certificados) A.push({ tom: 'bom', t: `Campanha que mais vende: ${best.campanha}`, s: `${f1(best.certificados / best.cadastros * 100)}% dos cadastros compraram o certificado (${best.certificados} de ${best.cadastros}).`, acao: ['Filtrar por ela', () => { R.campanha = best.campanha; $('rCamp').value = best.campanha; carregarResumo(); }] });
+    }
+    const spend = d.meta_ads?.totais?.spend, cad = nEt(d, 'cadastraram');
+    if (spend && cad) A.push({ tom: 'info', t: `Custo por cadastro: ${brlA(spend / cad)}`, s: `${brlA(spend)} investidos no Meta Ads no período para ${cad.toLocaleString('pt-BR')} cadastros.`, acao: ['Ver campanhas', () => abrirAba('trafego')] });
+    const qp = d.quiz_passos || []; let pq = null;
+    for (let i = 1; i < qp.length; i++) { const a = qp[i - 1].v, b = qp[i].v; if (a >= 10 && a > b && !/só para quem/i.test(qp[i].etapa) && (!pq || (a - b) / a > pq.p)) pq = { p: (a - b) / a, nome: qp[i].etapa, n: a - b }; }
+    if (pq && pq.p >= .15) A.push({ tom: 'ruim', t: `Quiz: ${f1(pq.p * 100)}% desistem em "${pq.nome}"`, s: `${pq.n.toLocaleString('pt-BR')} pessoas pararam nessa pergunta.`, acao: ['Ver no Site e app', () => abrirAba('site')] });
+    const ef = (d.erros_form || [])[0];
+    if (ef && ef.total >= 3) A.push({ tom: 'ruim', t: `Erro mais comum no cadastro: "${ef.motivo}"`, s: `${ef.total} vezes. Pode estar travando cadastros.`, acao: ['Ver erros', () => abrirAba('site')] });
+    if (!A.length) A.push({ tom: 'bom', t: 'Nada fora do normal', s: 'Nenhum ponto de atenção para este filtro.' });
+    $('alertas').innerHTML = '';
+    A.slice(0, 5).forEach(a => {
+      const el = document.createElement('div'); el.className = `alerta ${a.tom}`;
+      el.innerHTML = `<i></i><div><b>${esc(a.t)}</b><span>${esc(a.s)}</span></div>`;
+      if (a.acao) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost'; b.textContent = `${a.acao[0]} →`; b.onclick = a.acao[1]; el.appendChild(b); }
+      $('alertas').appendChild(el);
+    });
+  }
+
+  // Gráfico de colunas simples (CSS): itens = [{ r: rótulo, v: valor, t: dica }]
+  function grafCol(el, itens) {
+    if (!itens.length) { el.innerHTML = '<p class="small muted" style="margin:10px 0 0">Sem dados ainda.</p>'; return; }
+    const max = Math.max(...itens.map(x => x.v), 1), mostra = itens.length <= 16, passo = Math.ceil(itens.length / 8);
+    el.innerHTML = `<div class="gcol">${itens.map(x => `<div title="${esc(x.t || x.r)}: ${x.v.toLocaleString('pt-BR')}" style="height:${x.v ? Math.max(x.v / max * 100, 2) : 0}%">${mostra && x.v ? `<span>${x.v.toLocaleString('pt-BR')}</span>` : ''}</div>`).join('')}</div>`
+      + `<div class="gcol-rot">${itens.map((x, i) => `<span>${i % passo === 0 ? esc(x.r) : ''}</span>`).join('')}</div>`;
+  }
+  const diaCurto = (s) => { s = String(s || ''); const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}` : s.slice(0, 5); };
+
+  function renderGraficos(d) {
+    const dias = Object.entries(d.cadastros_por_dia || {}).map(([k, v]) => ({ k: k.includes('/') ? k.split('/').reverse().join('-') : k, r: diaCurto(k.includes('/') ? k.split('/').reverse().join('-') : k), v, t: k }))
+      .sort((a, b) => a.k < b.k ? -1 : 1).slice(-21);
+    $('gDiasSub').textContent = dias.length ? `${dias.reduce((s, x) => s + x.v, 0).toLocaleString('pt-BR')} em ${dias.length} dia(s)` : '';
+    grafCol($('gDias'), dias);
+    grafCol($('gAcessos'), (d.acessos_por_dia || []).slice(-21).map(x => ({ r: diaCurto(x.dia), v: x.sessoes || 0, t: x.dia })));
+  }
+
+  function renderTrafego(d) {
+    const ma = d.meta_ads || {}, mt = ma.configurado && !ma.erro ? (ma.totais || {}) : null;
+    const vis = nEt(d, 'visitaram'), cad = nEt(d, 'cadastraram'), rec = d.extras?.receita || 0;
+    const it = [
+      ['Visitas', vis.toLocaleString('pt-BR'), 'sessões no site'],
+      ['Cadastros', cad.toLocaleString('pt-BR'), vis ? `${f1(cad / vis * 100)}% das visitas` : '—'],
+      ['Investido', mt ? brlA(mt.spend) : '—', mt ? `${(mt.clicks || 0).toLocaleString('pt-BR')} cliques no anúncio` : 'Meta Ads não conectado'],
+      ['Custo por cadastro', mt && cad ? brlA(mt.spend / cad) : '—', 'investido ÷ cadastros'],
+      ['CTR', mt && mt.impressions ? `${f1(mt.clicks / mt.impressions * 100)}%` : '—', 'cliques ÷ impressões'],
+      ['ROAS', mt && mt.spend ? `${f1(rec / mt.spend)}x` : '—', 'receita ÷ investido'],
+    ];
+    $('kpiTrafego').innerHTML = it.map(([t, v, s]) => `<div class="kt estatico"><small>${t}</small><b title="${esc(v)}">${v}</b><em>${s}</em></div>`).join('');
+  }
 
   // Comparativo dos últimos 4 lançamentos: barras por etapa, % e variação da turma mais recente
   const CORES4 = ['#d9c9a3', '#b9a888', '#a9813f', '#2a2219'];
@@ -2334,7 +2580,7 @@
   async function entrar(key) {
     KEY = key;
     await carregarResumo();
-    $('f').hidden = true; $('out').hidden = false; $('atualizar').hidden = false;
+    $('f').hidden = true; $('loginWrap').hidden = true; $('out').hidden = false; $('atualizar').hidden = false;
     marcaHora();
     const doLink = location.hash.slice(1);
     if (doLink && doLink !== 'resumo' && document.querySelector(`[data-aba="${doLink}"]`)) abrirAba(doLink);
