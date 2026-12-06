@@ -781,3 +781,5 @@ footer { border-top: 1px solid #2c251d; }
 .bonus-clube .rotulo { color: #8a6418; }
 .bonus-clube b { font-size: 1.05rem; color: #3d2c08; }
 .bonus-clube span:last-child { font-size: .88rem; }
+
+.link-nao { display: block; text-align: center; margin: 14px 0 2px; font-size: .88rem; color: #7a6a4d; text-decoration: underline; }
