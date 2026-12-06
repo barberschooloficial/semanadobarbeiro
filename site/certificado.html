@@ -12,7 +12,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261206a">
+<link rel="stylesheet" href="/assets/style.css?v=20261206b">
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -22,7 +22,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   <div class="progress"><i style="width:100%"></i></div>
 
   <span class="tag cheia">✓ Vaga confirmada</span>
-  <h1 style="margin-bottom:6px">Suas 10 aulas<span class="script">são 100% grátis</span></h1>
+  <h1 style="margin-bottom:6px">Libere as 10 aulas agora<span class="script">e receba o seu certificado</span></h1>
 
   <div class="card oferta-cert" id="oferta" hidden>
     <img class="cert-preview-img salta" src="/assets/img/certificado-modelo.png" alt="Modelo do Certificado da Semana do Barbeiro" width="842" height="595">
@@ -37,8 +37,9 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     <div class="acoes">
       <a class="btn green pulsa-cta cta-forte" id="quero" data-track="cert_quero" href="#">Eu quero meu certificado</a>
     <table class="cmp"><thead><tr><th></th><th>Sem</th><th class="com">Com certificado</th></tr></thead><tbody><tr><td>Aulas liberadas</td><td>2 por dia</td><td class="com">Todas</td></tr><tr><td>Prazo</td><td>7 dias</td><td class="com">90 dias</td></tr><tr><td>Certificado assinado</td><td class="nao">—</td><td class="com">✓</td></tr></tbody></table><p style="margin:4px 0 0;text-align:left"><b>Além de:</b></p><ul class="list-ok" style="margin:2px 0 12px;text-align:left;font-size:.93rem"><li><b>Acesso ao Clube do Barbeiro</b>, com descontos em produtos para barbeiros</li><li><b>30 dias grátis</b> da Barbeearia.app</li><li><b>Desconto</b> no Curso Profissionalizante Barber School</li></ul>
-      <p class="small muted" style="margin:10px 0 0;text-align:center">🔒 Pagamento seguro · Pix aprovado na hora</p>
-      <a class="link-nao" id="nao" data-track="cert_recusou" href="/obrigado">Não quero, vou seguir só com as aulas grátis</a>
+      <a class="btn green pulsa-cta cta-forte" id="quero2" data-track="cert_quero_fim" href="#">Sim, eu quero meu certificado</a>
+      <p class="small muted" style="margin:0;text-align:center">🔒 Pagamento seguro · Pix aprovado na hora</p>
+      <a class="btn nao" id="nao" data-track="cert_recusou" href="/obrigado">Não quero. Vou assistir grátis, 2 aulas por dia</a>
     </div>
   </div>
 
@@ -72,7 +73,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
   const $ = (id) => document.getElementById(id);
   const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   $('nao').href = $('seguir').href = '/obrigado?t=' + t;
-  $('quero').href = '/checkout?t=' + t;
+  $('quero').href = $('quero2').href = '/checkout?t=' + t;
   let dados = null, liberada = false;
 
   // Oferta enxuta: só o preço (de/por + contagem de 24 h) e os dois botões
@@ -129,10 +130,15 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 
   // Barra fixa no celular: aparece quando o botão principal sai da tela
   $('barraBtn').onclick = () => $('quero').click();
-  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
-    const on = !$('oferta').hidden && !e.isIntersecting;
-    $('barraCert').classList.toggle('on', on); document.body.classList.toggle('com-barra-cert', on);
-  }).observe($('quero'));
+  if ('IntersectionObserver' in window) {
+    const vis = new Set();
+    const io = new IntersectionObserver((es) => {
+      es.forEach(e => e.isIntersecting ? vis.add(e.target.id) : vis.delete(e.target.id));
+      const on = !$('oferta').hidden && !vis.size;
+      $('barraCert').classList.toggle('on', on); document.body.classList.toggle('com-barra-cert', on);
+    });
+    io.observe($('quero')); io.observe($('quero2'));
+  }
 
   sdb.api('certificado?t=' + t).then(r => {
     if (r.status === 'pago') return sdb.ir('/obrigado?t=' + t + '&pago=1');
