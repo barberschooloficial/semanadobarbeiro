@@ -1,6 +1,6 @@
 // GET /api/admin — painel (protegido pela senha ADMIN_KEY)
 //   ?ver=resumo (padrão) → funil, aulas, origem, cadastros por dia
-//   ?ver=enquete         → respostas do quiz agrupadas para os gráficos
+//   ?ver=enquete         → respostas do quiz agrupadas para os gráficos (total e por turma)
 //   ?ver=alunos          → lista de cadastros (para filtrar e exportar os disparos)
 //   ?ver=aluno&id=<uuid> → ficha completa de um aluno
 const crypto = require('crypto');
@@ -261,9 +261,33 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
       const L = leadsTodos.filter(l => l.turma === t);
       return { turma: t, cadastros: L.length, assistiram: L.filter(l => nAulas[l.id] > 0).length, cursos: L.filter(l => l.curso_status === 'pago').length, receita: receitaDe(L) };
     });
+    // Comparativo dos últimos 4 lançamentos (turmas), sempre sem filtro de campanha
+    const porTipo = {};
+    trilha.forEach(x => { if (!x.lead_id) return; const k = x.tipo === 'visita' ? `v:${x.pagina}` : x.tipo; (porTipo[k] = porTipo[k] || new Set()).add(x.lead_id); });
+    const tem = (k, id) => !!porTipo[k] && porTipo[k].has(id);
+    const turmaHoje = segundaDa(agora());
+    const comparativo = [...new Set(leadsTodos.map(l => l.turma))].sort().reverse().slice(0, 4).reverse().map(t => {
+      const L = leadsTodos.filter(l => l.turma === t);
+      const ini = em(t, -4), fim = em(t, 3);
+      const visitasT = new Set(trilha.filter(x => { if (x.tipo !== 'visita' || !String(x.pagina || '').startsWith('site/')) return false; const ms = Date.parse(x.created_at); return ms >= ini && ms < fim; }).map(x => x.sessao)).size;
+      const c = (f) => L.filter(f).length;
+      return {
+        turma: t, atual: t === turmaHoje, fase: t > turmaHoje ? 'captando' : t === turmaHoje ? 'em andamento' : 'encerrada', receita: receitaDe(L),
+        v: {
+          visitas: visitasT, cadastros: L.length, quiz: c(l => l.quiz_at), app: c(l => l.last_seen_at),
+          aula1: c(l => nAulas[l.id] > 0), aulas10: c(l => nAulas[l.id] >= total),
+          cert_viu: c(l => l.cert_status || l.cert_criado_em || tem('v:site/certificado', l.id) || tem('cert_iniciar', l.id)),
+          cert_cobranca: c(l => l.cert_status === 'pendente' || l.cert_status === 'pago' || l.cert_criado_em || tem('cert_pix', l.id) || tem('cert_cartao', l.id)),
+          cert_pago: c(l => l.cert_status === 'pago'),
+          curso_viu: c(l => tem('oferta_vista', l.id) || tem('upsell_curso_visto', l.id)),
+          curso_clique: c(l => tem('checkout_clique', l.id) || tem('upsell_curso_clique', l.id)),
+          curso_pago: c(l => l.curso_status === 'pago'),
+        },
+      };
+    });
     const vistosPorAula = {}; prog.filter(p => ids.has(p.lead_id)).forEach(p => { vistosPorAula[p.aula_id] = (vistosPorAula[p.aula_id] || 0) + 1; });
     return send(res, 200, {
-      filtro: { turma, campanha }, turma_atual: segundaDa(agora()),
+      filtro: { turma, campanha }, turma_atual: segundaDa(agora()), comparativo,
       etapas, fluxo_site, paginas, quiz_passos, acoes, erros_form,
       acessos_por_dia, acessos_por_hora, referrers, rastreamento, meta_ads,
       extras: { certificados: n(l => l.cert_status === 'pago'), barbeearia: n(l => l.barberhub_status === 'pago'), receita: receitaDe(leads) },
@@ -276,14 +300,21 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
   }
 
   if (ver === 'enquete') {
-    const leads = await todos('sdb_leads', 'select=quiz,perfil,utm_source,quiz_at&order=created_at.desc');
+    const cfg = await config();
+    const leads = await todos('sdb_leads', 'select=quiz,perfil,utm_source,quiz_at,turma_inicio,created_at&order=created_at.desc');
+    leads.forEach(l => { l.turma = turmaDo(l, cfg); });
     const resp = leads.filter(l => l.quiz_at && l.quiz);
+    // Contagem total e por turma (lançamento) de cada resposta, para filtrar e comparar no painel
+    const porTurma = (f) => resp.reduce((m, l) => { if (f(l)) m[l.turma] = (m[l.turma] || 0) + 1; return m; }, {});
+    const opc = (v, t, f) => { const por = porTurma(f); return { v, t, n: Object.values(por).reduce((s, x) => s + x, 0), por }; };
     return send(res, 200, {
       cadastros: leads.length,
       responderam: resp.length,
+      turma_atual: segundaDa(agora()),
+      turmas: [...new Set(leads.map(l => l.turma))].sort().reverse().map(t => ({ turma: t, cadastros: leads.filter(l => l.turma === t).length, responderam: resp.filter(l => l.turma === t).length })),
       perguntas: [
-        { k: 'perfil', p: 'Perfil (calculado pelo quiz)', o: Object.entries(PERFIS).map(([v, t]) => ({ v, t, n: resp.filter(l => l.perfil === v).length })) },
-        ...PERGUNTAS.filter(q => q.tipo !== 'texto').map(q => ({ k: q.k, p: q.p, o: q.o.map(([v, t]) => ({ v, t, n: resp.filter(l => l.quiz[q.k] === v).length })) })),
+        { k: 'perfil', p: 'Perfil (calculado pelo quiz)', o: Object.entries(PERFIS).map(([v, t]) => opc(v, t, l => l.perfil === v)) },
+        ...PERGUNTAS.filter(q => q.tipo !== 'texto').map(q => ({ k: q.k, p: q.p, o: q.o.map(([v, t]) => opc(v, t, l => l.quiz[q.k] === v)) })),
       ],
       origem: conta(leads, l => l.utm_source),
     });

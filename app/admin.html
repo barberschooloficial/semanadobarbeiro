@@ -23,6 +23,36 @@
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 
   /* Enquete */
+
+  /* Comparativo dos últimos 4 lançamentos */
+  .cmp4-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; margin: 6px 0 12px; }
+  .cmp4-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .cmp4-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .cmp4-kpi { border: 1.5px solid var(--linha); border-radius: 12px; padding: 10px 12px; background: var(--papel-2); }
+  .cmp4-kpi .t { display: flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-2); margin-bottom: 6px; }
+  .cmp4-kpi .t i { width: 10px; height: 10px; border-radius: 3px; }
+  .cmp4-kpi dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 0; font-size: .82rem; }
+  .cmp4-kpi dt { color: var(--muted); } .cmp4-kpi dd { margin: 0; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .cmp4-kpi dd small { display: block; font-size: .68rem; font-weight: 700; }
+  .cmp4-linha { display: grid; grid-template-columns: 220px 1fr 96px; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linha); align-items: center; }
+  .cmp4-nome b { display: block; font-size: .9rem; } .cmp4-nome small { color: var(--muted); font-size: .74rem; }
+  .cmp4-barras { display: grid; gap: 3px; }
+  .cmp4-b { display: grid; grid-template-columns: 1fr 128px; gap: 8px; align-items: center; font-size: .78rem; }
+  .cmp4-b .tr { height: 13px; background: var(--papel); border-radius: 999px; overflow: hidden; }
+  .cmp4-b .tr span { display: block; height: 100%; border-radius: 999px; min-width: 2px; }
+  .cmp4-b em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--tinta-2); text-align: right; white-space: nowrap; }
+  .cmp4-delta { text-align: right; font-weight: 800; font-size: .86rem; font-variant-numeric: tabular-nums; }
+  .up { color: #1f7a3a; } .down { color: #b3261e; } .flat { color: var(--muted); }
+  @media (max-width: 760px) { .cmp4-kpis { grid-template-columns: 1fr 1fr; } .cmp4-linha { grid-template-columns: 1fr; gap: 6px; } .cmp4-delta { text-align: left; } }
+  /* Enquete: filtro e comparação entre lançamentos */
+  .enq-ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }
+  .enq-ctrl label { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .enq-ctrl select { min-width: 200px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--linha); background: var(--papel-2); font: inherit; }
+  .barra-trilho.dupla { height: auto; background: none; display: grid; gap: 3px; }
+  .barra-trilho.dupla span { height: 10px; }
+  .barra-trilho.dupla .a { background: var(--bronze) !important; } .barra-trilho.dupla .b { background: #3a3128 !important; }
+  .barra-trilho.dupla .fundo { background: var(--papel); border-radius: 999px; overflow: hidden; height: 10px; }
+  .enq-delta { font-weight: 800; margin-left: 6px; }
   .enq-grid { display: grid; gap: 14px; }
   @media (min-width: 860px) { .enq-grid { grid-template-columns: 1fr 1fr; } }
   .enq h3 { font-size: 1.5rem; margin-bottom: 2px; }
@@ -296,6 +326,12 @@
         <div><label for="rTurma">Turma</label><select id="rTurma"><option value="">Todas as turmas</option></select></div>
         <div><label for="rCamp">Campanha</label><select id="rCamp"><option value="">Todas as campanhas</option></select></div>
       </div>
+      <div class="card" id="cmp4Card" style="margin-bottom:14px" hidden>
+        <div class="funil-cab"><h3>Últimos 4 lançamentos</h3><span class="small muted">Cada barra é uma turma. % de cadastro = sobre as visitas; as demais = sobre os cadastros. Variação = turma mais recente contra a anterior.</span></div>
+        <div class="cmp4-leg" id="cmp4Leg"></div>
+        <div class="cmp4-kpis" id="cmp4Kpis"></div>
+        <div id="cmp4"></div>
+      </div>
       <div class="card funil-card">
         <div class="funil-cab"><h3>Funil de conversão</h3><span class="small muted" id="funilSub"></span></div>
         <div class="funil" id="funil"></div>
@@ -338,6 +374,11 @@
     </section>
 
     <section data-painel="enquete" hidden>
+      <div class="enq-ctrl">
+        <div><label for="eqTurma">Lançamento</label><select id="eqTurma"></select></div>
+        <div><label for="eqComp">Comparar com</label><select id="eqComp"></select></div>
+      </div>
+      <div class="cmp4-leg" id="eqLeg" hidden></div>
       <div class="resumo-enq" id="enqResumo"></div>
       <p class="small muted" style="margin:-6px 0 14px">Clique numa resposta para ver a lista de quem marcou e exportar para os disparos.</p>
       <div class="enq-grid" id="enqGrid"></div>
@@ -704,6 +745,7 @@
       $('rTurma').onchange = (e) => { R.turma = e.target.value; carregarResumo(); };
       $('rCamp').onchange = (e) => { R.campanha = e.target.value; carregarResumo(); };
     }
+    renderComparativo(d.comparativo, d.turma_atual);
     // Funil: largura proporcional ao topo; mostra % da etapa anterior e % do total
     const E = d.etapas, topo = Math.max(...E.map(e => e.v), 1);
     $('funilSub').textContent = [R.turma ? `Turma ${rot(R.turma)}` : 'Todas as turmas', R.campanha || 'todas as campanhas'].join(' · ');
@@ -811,31 +853,107 @@
       (hrs.map(h => `<tr><td>${esc(h.hora)}</td><td style="width:45%"><div class="barrinha"><span style="width:${Math.round(h.sessoes / maxH * 100)}%"></span></div></td><td class="n">${h.sessoes}</td><td class="n">${h.views}</td></tr>`).join('') || '<tr><td class="muted" colspan="4">Sem acessos ainda</td></tr>');
   }
 
+
+  // Comparativo dos últimos 4 lançamentos: barras por etapa, % e variação da turma mais recente
+  const CORES4 = ['#d9c9a3', '#b9a888', '#a9813f', '#2a2219'];
+  const ETAPAS4 = [
+    ['visitas', 'Visitaram o site', null], ['cadastros', 'Cadastraram', 'visitas'], ['quiz', 'Responderam o quiz', 'cadastros'],
+    ['app', 'Abriram o app', 'cadastros'], ['aula1', 'Assistiram 1+ aula', 'cadastros'], ['aulas10', 'Assistiram as 10 aulas', 'cadastros'],
+    ['cert_viu', 'Viram a oferta do certificado', 'cadastros'], ['cert_cobranca', 'Geraram Pix/cartão do certificado', 'cadastros'],
+    ['cert_pago', 'Pagaram o certificado', 'cadastros'], ['curso_viu', 'Viram a oferta do curso', 'cadastros'],
+    ['curso_clique', 'Clicaram em comprar o curso', 'cadastros'], ['curso_pago', 'Compraram o curso', 'cadastros'],
+  ];
+  function renderComparativo(C, atual) {
+    if (!C || !C.length) { $('cmp4Card').hidden = true; return; }
+    $('cmp4Card').hidden = false;
+    const cor = (i) => CORES4[CORES4.length - C.length + i];
+    const nome = (t) => `Turma ${rot(t.turma)}${t.fase && t.fase !== 'encerrada' ? ` (${t.fase})` : ''}`;
+    const f1 = (x) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    const taxa = (t, k, base) => base ? (t.v[base] ? t.v[k] / t.v[base] * 100 : null) : null;
+    $('cmp4Leg').innerHTML = C.map((t, i) => `<span><i style="background:${cor(i)}"></i>${esc(nome(t))}</span>`).join('');
+    const varPct = (a, b) => b ? (a - b) / b * 100 : null;
+    const seta = (x, suf) => x == null ? '<small class="flat">—</small>' : `<small class="${x > 0.05 ? 'up' : x < -0.05 ? 'down' : 'flat'}">${x > 0 ? '+' : ''}${f1(x)}${suf}</small>`;
+    $('cmp4Kpis').innerHTML = C.map((t, i) => {
+      const p = C[i - 1];
+      const linha = (rot_, val, ant, txt) => `<dt>${rot_}</dt><dd>${txt}${p ? seta(varPct(val, ant), '%') : ''}</dd>`;
+      return `<div class="cmp4-kpi"><div class="t"><i style="background:${cor(i)}"></i>${esc(rot(t.turma))}${t.fase && t.fase !== 'encerrada' ? ` · ${t.fase}` : ''}</div><dl>
+        ${linha('Cadastros', t.v.cadastros, p?.v.cadastros, t.v.cadastros.toLocaleString('pt-BR'))}
+        ${linha('Certificados', t.v.cert_pago, p?.v.cert_pago, `${t.v.cert_pago} <span class="muted" style="font-weight:600">(${f1(pctN(t.v.cert_pago, t.v.cadastros))}%)</span>`)}
+        ${linha('Cursos', t.v.curso_pago, p?.v.curso_pago, `${t.v.curso_pago} <span class="muted" style="font-weight:600">(${f1(pctN(t.v.curso_pago, t.v.cadastros))}%)</span>`)}
+        ${linha('Receita', t.receita, p?.receita, brlA(t.receita))}
+      </dl></div>`;
+    }).join('');
+    const ult = C[C.length - 1], pen = C[C.length - 2];
+    $('cmp4').innerHTML = ETAPAS4.map(([k, rotulo, base]) => {
+      const max = Math.max(...C.map(t => t.v[k]), 1);
+      let delta = '<span class="flat">—</span>';
+      if (pen) {
+        if (base) {
+          const a = taxa(ult, k, base), b = taxa(pen, k, base);
+          if (a != null && b != null) { const d = a - b; delta = `<span class="${d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'flat'}">${d > 0 ? '+' : ''}${f1(d)} pp</span>`; }
+        } else { const d = varPct(ult.v[k], pen.v[k]); if (d != null) delta = `<span class="${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}">${d > 0 ? '+' : ''}${f1(d)}%</span>`; }
+      }
+      return `<div class="cmp4-linha"><div class="cmp4-nome"><b>${esc(rotulo)}</b><small>${base ? `% sobre ${base === 'visitas' ? 'as visitas' : 'os cadastros'}` : 'quantidade'}</small></div>
+        <div class="cmp4-barras">${C.map((t, i) => { const tx = taxa(t, k, base); return `<div class="cmp4-b" title="${esc(nome(t))}"><span class="tr"><span style="width:${t.v[k] / max * 100}%;background:${cor(i)}"></span></span><em><b>${t.v[k].toLocaleString('pt-BR')}</b>${tx != null ? ` · ${f1(tx)}%` : ''}</em></div>`; }).join('')}</div>
+        <div class="cmp4-delta" title="Variação da turma mais recente contra a anterior">${delta}</div></div>`;
+    }).join('');
+  }
+
   // ---------- enquete ----------
+  const EQ = { turma: '', comp: '' };
   async function carregarEnquete(forcar) {
     if (cache.enquete && !forcar) return;
     $('enqGrid').innerHTML = '<p class="muted">Carregando...</p>';
     const d = cache.enquete = await api('enquete');
-    $('enqResumo').innerHTML = `<span><b>${d.responderam}</b> responderam</span><span class="muted">de ${d.cadastros} cadastros${pct(d.responderam, d.cadastros)}</span>`;
+    const opts = (vazio) => `<option value="">${vazio}</option>` + (d.turmas || []).map(t => `<option value="${esc(t.turma)}">Turma ${rot(t.turma)}${t.turma === d.turma_atual ? ' (atual)' : ''}</option>`).join('');
+    $('eqTurma').innerHTML = opts('Todos os lançamentos'); $('eqComp').innerHTML = opts('Sem comparação');
+    if (!EQ.turma && !EQ.comp && (d.turmas || []).length > 1) { EQ.turma = d.turmas[0].turma; EQ.comp = d.turmas[1].turma; }
+    $('eqTurma').value = EQ.turma; $('eqComp').value = EQ.comp;
+    $('eqTurma').onchange = (e) => { EQ.turma = e.target.value; renderEnquete(); };
+    $('eqComp').onchange = (e) => { EQ.comp = e.target.value; renderEnquete(); };
+    renderEnquete();
+  }
+  function renderEnquete() {
+    const d = cache.enquete; if (!d) return;
+    const A = EQ.turma, B = EQ.comp && EQ.comp !== EQ.turma ? EQ.comp : '';
+    const qt = (o, t) => t ? (o.por?.[t] || 0) : o.n;
+    const info = (t) => t ? (d.turmas.find(x => x.turma === t) || { cadastros: 0, responderam: 0 }) : { cadastros: d.cadastros, responderam: d.responderam };
+    const iA = info(A), iB = B ? info(B) : null;
+    const nomeT = (t) => t ? `Turma ${rot(t)}` : 'Todos';
+    $('enqResumo').innerHTML = `<span><b>${iA.responderam}</b> responderam</span><span class="muted">de ${iA.cadastros} cadastros${pct(iA.responderam, iA.cadastros)} · ${esc(nomeT(A))}</span>`
+      + (iB ? `<span style="margin-left:14px"><b>${iB.responderam}</b> responderam</span><span class="muted">de ${iB.cadastros} cadastros${pct(iB.responderam, iB.cadastros)} · ${esc(nomeT(B))}</span>` : '');
     $('enqGrid').innerHTML = '';
+    const f1 = (x) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
     d.perguntas.forEach(q => {
-      const total = q.o.reduce((s, o) => s + o.n, 0);
-      const max = Math.max(...q.o.map(o => o.n), 0);
-      const lider = q.o.find(o => o.n === max && max > 0);
+      const totA = q.o.reduce((s, o) => s + qt(o, A), 0), totB = B ? q.o.reduce((s, o) => s + qt(o, B), 0) : 0;
+      const maxA = Math.max(...q.o.map(o => qt(o, A)), 0);
+      const lider = q.o.find(o => qt(o, A) === maxA && maxA > 0);
+      let destaque = lider ? `Maioria: <b>${esc(lider.t)}</b> (${f1(pctN(maxA, totA))}%)` : 'Sem respostas neste lançamento';
+      if (B && totA && totB) {
+        const mud = q.o.map(o => ({ o, d: pctN(qt(o, A), totA) - pctN(qt(o, B), totB) })).sort((x, y) => Math.abs(y.d) - Math.abs(x.d))[0];
+        if (mud && Math.abs(mud.d) >= 0.1) destaque += ` · Maior mudança: <b>${esc(mud.o.t)}</b> <span class="${mud.d > 0 ? 'up' : 'down'}">${mud.d > 0 ? '+' : ''}${f1(mud.d)} pp</span>`;
+      }
       const card = document.createElement('div'); card.className = 'card enq';
-      card.innerHTML = `<h3>${esc(q.p)}</h3><p class="destaque">${lider ? `Maioria: <b>${esc(lider.t)}</b> (${pctN(lider.n, total).toLocaleString('pt-BR')}%)` : 'Ainda sem respostas'}</p>`;
+      card.innerHTML = `<h3>${esc(q.p)}</h3><p class="destaque">${destaque}</p>`;
       q.o.forEach(o => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'barra' + (o.n === max && max > 0 ? ' top' : '');
-        const w = total ? Math.max(o.n / total * 100, o.n ? 2 : 0) : 0;
-        b.innerHTML = `<span class="barra-txt">${esc(o.t)}</span><span class="barra-num"><b>${o.n}</b> · ${pctN(o.n, total).toLocaleString('pt-BR')}%</span><span class="barra-trilho"><span style="width:${w}%"></span></span>`;
+        const a = qt(o, A), pa = pctN(a, totA);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'barra' + (a === maxA && maxA > 0 ? ' top' : '');
+        if (B) {
+          const bb = qt(o, B), pb = pctN(bb, totB), dd = pa - pb;
+          b.innerHTML = `<span class="barra-txt">${esc(o.t)}</span><span class="barra-num"><b>${f1(pa)}%</b> (${a}) vs ${f1(pb)}% (${bb})<span class="enq-delta ${dd > 0.05 ? 'up' : dd < -0.05 ? 'down' : 'flat'}">${dd > 0 ? '+' : ''}${f1(dd)} pp</span></span>
+            <span class="barra-trilho dupla"><span class="fundo"><span class="a" style="width:${Math.max(pa, a ? 2 : 0)}%"></span></span><span class="fundo"><span class="b" style="width:${Math.max(pb, bb ? 2 : 0)}%"></span></span></span>`;
+        } else {
+          b.innerHTML = `<span class="barra-txt">${esc(o.t)}</span><span class="barra-num"><b>${a}</b> · ${f1(pa)}%</span><span class="barra-trilho"><span style="width:${totA ? Math.max(pa, a ? 2 : 0) : 0}%"></span></span>`;
+        }
         b.title = 'Ver quem respondeu isso';
-        b.onclick = () => q.k === 'perfil' ? irAlunos({ perfil: o.v }) : irAlunos({ resp: { k: q.k, v: o.v, p: q.p, t: o.t } });
+        b.onclick = () => q.k === 'perfil' ? irAlunos({ perfil: o.v, turma: A }) : irAlunos({ resp: { k: q.k, v: o.v, p: q.p, t: o.t }, turma: A });
         card.appendChild(b);
       });
       $('enqGrid').appendChild(card);
     });
+    $('eqLeg').hidden = !B;
+    $('eqLeg').innerHTML = B ? `<span><i style="background:var(--bronze)"></i>${esc(nomeT(A))}</span><span><i style="background:#3a3128"></i>${esc(nomeT(B))}</span><span class="muted">pp = diferença em pontos percentuais</span>` : '';
   }
-
   // ---------- alunos ----------
   const F = { busca: '', turma: '', perfil: '', sit: '', resp: null, ids: null, idsTitulo: '', limite: 60 };
   function irAlunos(o) {
