@@ -49,6 +49,23 @@ async function todos(table, query) {
   return out;
 }
 const conta = (arr, f) => arr.reduce((m, x) => { const v = f(x) || '(vazio)'; m[v] = (m[v] || 0) + 1; return m; }, {});
+// Destaque para a equipe de vendas: guardado como evento (o último de cada aluno vale)
+async function destaques() {
+  const evs = await todos('sdb_eventos', 'select=lead_id,payload,created_at&tipo=eq.aluno_destaque&order=created_at.desc');
+  const m = {};
+  for (const e of evs) if (e.lead_id && !(e.lead_id in m)) m[e.lead_id] = e.payload?.on ? (e.created_at || true) : null;
+  return m;
+}
+// Quem viu cada oferta (trilha do site/app + compras)
+async function viuOfertas() {
+  const [tr, vis] = await Promise.all([
+    todos('sdb_trilha', 'select=lead_id,tipo&lead_id=not.is.null&tipo=in.(oferta_vista,upsell_curso_visto,cert_iniciar,cert_pix,cert_cartao)'),
+    todos('sdb_trilha', 'select=lead_id&lead_id=not.is.null&tipo=eq.visita&pagina=eq.site/certificado'),
+  ]);
+  const curso = new Set(), cert = new Set(vis.map(v => v.lead_id));
+  tr.forEach(t => (t.tipo === 'oferta_vista' || t.tipo === 'upsell_curso_visto' ? curso : cert).add(t.lead_id));
+  return { curso, cert };
+}
 const so = (o, cols) => Object.fromEntries(cols.split(',').map(c => [c, o[c] ?? null]));
 
 module.exports = handler(['GET', 'POST'], async (req, res) => {
@@ -332,11 +349,13 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
 
   if (ver === 'alunos') {
     const cfgA = await config();
-    const [leads, prog, roleta, certEvs] = await Promise.all([
+    const [leads, prog, roleta, certEvs, dest, vo] = await Promise.all([
       todos('sdb_leads', `select=${COLS}&order=created_at.desc`),
       todos('sdb_progresso', 'select=lead_id,aula_id'),
       todos('sdb_roleta', 'select=lead_id,dia,premio'),
       todos('sdb_eventos', 'select=lead_id&tipo=eq.cert_cobranca'),
+      destaques(),
+      viuOfertas(),
     ]);
     const aulas = conta(prog, p => p.lead_id);
     const giros = conta(roleta, r => r.lead_id);
@@ -344,7 +363,10 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     return send(res, 200, {
       perguntas: PERGUNTAS.map(q => ({ k: q.k, p: q.p, o: Object.fromEntries(q.o) })),
       perfis: PERFIS,
-      alunos: leads.map(l => ({ ...so(l, COLS), turma: turmaDo(l, cfgA), aulas: aulas[l.id] || 0, giros: giros[l.id] || 0, cert_gerou: !!(l.cert_criado_em || certGerouSet.has(l.id)) })),
+      alunos: leads.map(l => ({ ...so(l, COLS), turma: turmaDo(l, cfgA), aulas: aulas[l.id] || 0, giros: giros[l.id] || 0, cert_gerou: !!(l.cert_criado_em || certGerouSet.has(l.id)),
+        destaque: dest[l.id] || null,
+        viu_curso: vo.curso.has(l.id) || l.curso_status === 'pago',
+        viu_cert: vo.cert.has(l.id) || !!l.cert_status || !!l.cert_criado_em || certGerouSet.has(l.id) })),
     });
   }
 
@@ -364,6 +386,8 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     const cfg = Object.fromEntries(cfgRows.map(r => [r.chave, r.valor]));
     const visto = Object.fromEntries(prog.map(p => [p.aula_id, p.assistiu_em]));
     const dados = so(lead, COLS + ',cert_paid_at,cert_forma,cert_valor,cert_criado_em,cert_expira_em,curso_paid_at,barberhub_paid_at,lgpd_consent,manychat_id');
+    const dEv = await db.select('sdb_eventos', `select=payload,created_at&tipo=eq.aluno_destaque&lead_id=eq.${id}&order=created_at.desc&limit=1`).catch(() => []);
+    dados.destaque = dEv[0]?.payload?.on ? dEv[0].created_at : null;
     dados.cpf = lead.cpf ? `***.${String(lead.cpf).slice(3, 6)}.***-${String(lead.cpf).slice(-2)}` : null;
     return send(res, 200, {
       aluno: dados,
@@ -451,12 +475,13 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
 
   if (ver === 'sdr_pipeline') {
     const cfgS = await config();
-    const [leads, prog, sdrEvs, certEvs, checkoutTr] = await Promise.all([
+    const [leads, prog, sdrEvs, certEvs, checkoutTr, destS] = await Promise.all([
       todos('sdb_leads', 'select=id,token,nome,whatsapp,email,perfil,quiz,quiz_at,utm_source,utm_campaign,cert_status,cert_criado_em,cert_valor,curso_status,curso_paid_at,barberhub_status,turma_inicio,last_seen_at,created_at&order=created_at.desc'),
       todos('sdb_progresso', 'select=lead_id,aula_id'),
       todos('sdb_eventos', 'select=lead_id,tipo,payload,created_at&tipo=in.(sdr_etapa,sdr_msg)&order=created_at.desc'),
       todos('sdb_eventos', 'select=lead_id&tipo=eq.cert_cobranca'),
       todos('sdb_trilha', 'select=lead_id&tipo=eq.checkout_clique'),
+      destaques(),
     ]);
     const aulasN = conta(prog, p => p.lead_id);
     const certGerouSet = new Set(certEvs.map(e => e.lead_id).filter(Boolean));
@@ -483,6 +508,7 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
         curso_status: l.curso_status, created_at: l.created_at, last_seen_at: l.last_seen_at,
         quiz_resumo: SDR.resumoQuiz(l),
         etapa, etapa_origem: man ? 'manual' : 'auto',
+        destaque: destS[l.id] || null,
         nota: man?.nota || '', sdr_em: man?.em || null, sdr_envios: msgCount[l.id] || 0,
         vars,
       };
@@ -494,6 +520,15 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
       perfis: PERFIS,
       leads: items,
     });
+  }
+
+  if (ver === 'aluno_destaque' && req.method === 'POST') {
+    const b = await readJson(req);
+    const ids = (Array.isArray(b.ids) ? b.ids : [b.lead_id]).map(String).filter(x => UUID.test(x)).slice(0, 500);
+    if (!ids.length) throw fail(400, 'Aluno inválido');
+    const on = !!b.on;
+    await db.insert('sdb_eventos', ids.map(lead_id => ({ tipo: 'aluno_destaque', lead_id, payload: { on } })));
+    return send(res, 200, { ok: true, ids, on, em: on ? new Date().toISOString() : null });
   }
 
   if (ver === 'sdr_mover' && req.method === 'POST') {
