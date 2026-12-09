@@ -93,6 +93,7 @@ const CAMPOS_CFG = [
     { chave: 'conv_auto_reenvio_dias', rotulo: 'Reenvio para quem não abriu: dias depois do convite', tipo: 'int', ajuda: '0 desliga. Não vale para barbearias (um convite só).' },
     { chave: 'conv_auto_inicio', rotulo: 'Convites: a partir de', tipo: 'hora' },
     { chave: 'conv_auto_fim', rotulo: 'Convites: até', tipo: 'hora' },
+    { chave: 'email_gmail_dia', rotulo: 'Convites pelo Gmail: máximo por dia', tipo: 'int', ajuda: 'Vale quando GMAIL_USER e GMAIL_APP_PASSWORD estão na Vercel: os convites de captação saem pelo Gmail e não gastam o Resend. Padrão 300. O Google bloqueia o envio por 24h se passar de ~500 numa conta @gmail.com.' },
     { chave: 'email_resend_dia', rotulo: 'Limite diário do plano do Resend', tipo: 'int', ajuda: 'Grátis: 100 por dia (3.000 no mês). Plano pago: escreva 0 (sem limite diário).' },
     { chave: 'email_reserva_aulas', rotulo: 'E-mails do dia guardados para as aulas', tipo: 'int', ajuda: 'Os convites param antes, para sobrar cota para quem já se cadastrou.' },
     { chave: 'conv_auto_wa', rotulo: 'WhatsApp pela API para quem abriu ou clicou no convite', tipo: 'bool', ajuda: 'Só funciona com o fluxo do ManyChat preenchido abaixo (template aprovado pela Meta). Nunca usa a extensão: mensagem fria pelo WhatsApp Web bloqueia o número.' },
@@ -224,10 +225,12 @@ async function cotaWaContatos(cfg) {
 
 // Quantos convites frios ainda podem sair hoje (horário de Brasília)
 async function cotaConvites(cfg) {
-  if (cfg.email_cota_dia === ymd(agora())) return 0; // o Resend já avisou que a cota do dia acabou
+  const via = rota('convites'), cd = String(cfg.email_cota_dia || '');
+  if ((cd === ymd(agora()) && via !== 'gmail') || cd === `${ymd(agora())}:${via}`) return 0; // o provedor dos convites já avisou que a cota do dia acabou
   let teto = Math.max(10, Number(cfg.email_convite_dia || 500));
   // limite diário do plano do Resend (grátis: 100/dia), guardando uma parte para os e-mails das aulas de quem se cadastrou
   const resendDia = Number(cfg.email_resend_dia ?? 100);
+  if (via === 'gmail') teto = Math.min(teto, Math.max(1, Number(cfg.email_gmail_dia || 300))); // conta Gmail: ~500/dia no máximo
   if (resendDia > 0 && rota('convites') === 'resend') {
     // Convites no Resend: se as aulas também saem por ele (sem SES), guarda 2 e-mails por aluno da turma atual
     const turmaAtual = segundaDa(agora());
@@ -237,7 +240,13 @@ async function cotaConvites(cfg) {
   }
   let limite = teto;
   if (!teto) return 0;
-  if (cfg.email_aquecimento !== '0') {
+  if (cfg.email_aquecimento !== '0' && via === 'gmail') {
+    // Gmail novo nos convites: aquece a conta do zero (50, 100, 200, 300...), contando do primeiro dia em que ele entrou
+    let desde = cfg.email_gmail_desde;
+    if (!desde) { desde = ymd(agora()); await db.upsert('sdb_config', { chave: 'email_gmail_desde', valor: desde }, 'chave').catch(() => {}); config.limpar?.(); }
+    const dias = Math.max(0, Math.floor((Date.parse(`${ymd(agora())}T12:00:00-03:00`) - Date.parse(`${desde}T12:00:00-03:00`)) / DIA));
+    limite = Math.min(teto, Math.round(Number(cfg.email_aquecimento_inicio || 50) * Math.pow(2, dias)));
+  } else if (cfg.email_aquecimento !== '0') {
     const primeiro = (await db.select('sdb_contato_envios', 'select=enviado_em&status=eq.enviado&order=enviado_em.asc&limit=1'))[0];
     const dias = primeiro ? Math.floor((agora() - Date.parse(primeiro.enviado_em)) / DIA) : 0;
     limite = Math.min(teto, Math.round(Number(cfg.email_aquecimento_inicio || 50) * Math.pow(2, dias)));
@@ -315,16 +324,18 @@ async function processar(limiteMs = 40000) {
           from: ehC && process.env.EMAIL_FROM_CONVITE ? process.env.EMAIL_FROM_CONVITE : undefined, // convites de lista saem pelo domínio próprio (protege o semanadobarbeiro.com.br)
         })), ehC ? 'convites' : 'aulas');
         // cota do dia do Resend acabou: ninguém é marcado como falha e o disparo continua amanhã sozinho
-        if (r.parar && /quota|daily|limit/i.test(r.falhas[0]?.erro || '')) {
-          await db.upsert('sdb_config', { chave: 'email_cota_dia', valor: ymd(agora()) }, 'chave'); config.limpar?.();
+        if (r.parar && (r.cota || /quota|daily|limit/i.test(r.falhas[0]?.erro || ''))) {
+          // o que já saiu antes da cota acabar fica registrado (não repete amanhã)
+          if (r.ok.length) { await db.insert(T_ENV, r.ok.map(id => linha(id, true, null, r.ids?.[id]))); enviados += r.ok.length; await db.update('sdb_disparos', `id=eq.${d.id}`, { enviados, atualizado_em: new Date().toISOString() }); }
+          await db.upsert('sdb_config', { chave: 'email_cota_dia', valor: r.via === 'gmail' ? `${ymd(agora())}:gmail` : ymd(agora()) }, 'chave'); config.limpar?.();
           cotaCheia = true; break;
         }
         const linhas = [...r.ok.map(id => linha(id, true, null, r.ids?.[id])), ...r.falhas.map(f => linha(f.ref, false, f.erro))];
         if (linhas.length) await db.insert(T_ENV, linhas);
         enviados += r.ok.length; falhas += r.falhas.length;
-        if (r.parar) { erro = r.falhas[0]?.erro || 'Resend recusou'; break; }
+        if (r.parar) { if (r.tentarDepois) break; erro = r.falhas[0]?.erro || 'Resend recusou'; break; }
         await db.update('sdb_disparos', `id=eq.${d.id}`, { enviados, falhas, atualizado_em: new Date().toISOString() });
-        if (!r.simulado) await espera(600); // limite padrão do Resend: 2 chamadas por segundo
+        if (!r.simulado && r.via !== 'gmail') await espera(600); // limite padrão do Resend: 2 chamadas por segundo
       }
     } else {
       if (!d.flow_ns) erro = 'Falta o ID do fluxo do ManyChat (flow_ns)';
@@ -454,6 +465,8 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
       { nome: 'RESEND_API_KEY', rotulo: 'Resend (e-mails)', ok: tem('RESEND_API_KEY'), obs: 'envio dos e-mails das aulas' },
       { nome: 'MANYCHAT_API_KEY', rotulo: 'ManyChat (WhatsApp 1 a 1)', ok: tem('MANYCHAT_API_KEY'), obs: 'opcional enquanto não houver canal de WhatsApp no ManyChat' },
       { nome: 'APIFY_TOKEN', rotulo: 'Apify (busca de barbearias)', ok: tem('APIFY_TOKEN'), obs: 'Apify → Settings → API & Integrations → Personal API token' },
+      { nome: 'GMAIL_USER', rotulo: 'Gmail dos convites (endereço)', ok: tem('GMAIL_USER'), obs: 'com a senha de app abaixo, os convites de captação saem por este Gmail' },
+      { nome: 'GMAIL_APP_PASSWORD', rotulo: 'Gmail: senha de app', ok: tem('GMAIL_APP_PASSWORD'), obs: 'Conta Google → Segurança → Verificação em 2 etapas → Senhas de app' },
       { nome: 'EMAIL_FROM_CONVITE', rotulo: 'Remetente dos convites frios', ok: tem('EMAIL_FROM_CONVITE'), obs: 'opcional: um domínio só de convites protege o domínio das aulas' },
       { nome: 'SUPABASE_SERVICE_ROLE_KEY', rotulo: 'Supabase (banco)', ok: tem('SUPABASE_SERVICE_ROLE_KEY'), obs: 'banco de dados' },
     ];

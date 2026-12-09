@@ -57,6 +57,7 @@ function textoPuro(texto, descadastro) {
 const simulado = () => !process.env.RESEND_API_KEY && process.env.SDB_LOCAL === '1';
 
 const ses = require('./ses');
+const gmail = require('./gmail');
 
 // Monta o e-mail final (HTML, texto, cabeçalhos de descadastro) igual para os dois provedores
 function montar(m) {
@@ -106,7 +107,12 @@ async function enviarResend(prontos) {
 //   'convites' (listas antigas/frias): ficam no Resend por padrão. A política do SES exige que o destinatário tenha
 //   pedido o e-mail; reclamação e devolução altas em lista fria podem suspender a conta e parar as aulas junto.
 // EMAIL_SES_PARA na Vercel muda isso (ex.: "aulas,convites"); "nenhum" desliga o SES.
+// Gmail (GMAIL_USER + GMAIL_APP_PASSWORD) leva os convites de captação; EMAIL_GMAIL_PARA muda quais tipos ("nenhum" desliga).
 function rota(tipo) {
+  if (gmail.ativo()) {
+    const g = String(process.env.EMAIL_GMAIL_PARA || 'convites').toLowerCase();
+    if (g !== 'nenhum' && g.split(',').map(s => s.trim()).includes(tipo)) return 'gmail';
+  }
   if (!ses.ativo()) return 'resend';
   const lista = String(process.env.EMAIL_SES_PARA || 'aulas').toLowerCase();
   if (lista === 'nenhum') return 'resend';
@@ -122,6 +128,7 @@ async function enviarLote(msgs, tipo = 'aulas') {
   const anexo = prontos.some(m => m.attachments?.length); // certificado em PDF: sempre pelo Resend
   const via = anexo ? 'resend' : rota(tipo);
   if (via === 'ses') return ses.enviarLote(prontos);
+  if (via === 'gmail') return gmail.enviarLote(prontos); // cota do Gmail acabou: para no dia, nunca cai para o Resend
   const r = await enviarResend(prontos);
   // Cota do Resend acabou: o mesmo lote sai pelo SES (nunca convite para lista fria, pela política do SES)
   if (r.cota && !anexo && tipo !== 'convites' && ses.ativo() && String(process.env.EMAIL_SES_PARA || '').toLowerCase() !== 'nenhum') {
