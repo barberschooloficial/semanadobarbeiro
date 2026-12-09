@@ -579,6 +579,23 @@
     body.adm #lista .aluno .selos { grid-column: 3; grid-row: 1; }
   }
 
+  /* Alunos: destaque para a equipe de vendas */
+  @media (min-width: 760px) { body.adm .filtros.filtros-alunos { grid-template-columns: repeat(4, minmax(0, 1fr)); } body.adm .filtros.filtros-alunos > div:first-child { grid-column: span 2; } }
+  .nome-cel { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .nome-cel b { overflow: hidden; text-overflow: ellipsis; }
+  .estrela { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--linha); background: var(--cartao); color: #c2b6a2; font-size: 1rem; line-height: 1; cursor: pointer; padding: 0; transition: color .15s, background-color .15s, border-color .15s, transform .12s; }
+  .estrela:hover { border-color: var(--bronze); color: var(--bronze); }
+  .estrela:active { transform: scale(.9); }
+  .estrela.on { background: #f6c945; border-color: #d4a017; color: #5e4300; box-shadow: 0 0 0 3px rgba(246, 201, 69, .25); }
+  .estrela:disabled { opacity: .5; cursor: wait; }
+  body.adm #lista .aluno.dest { background: #fff8e1; box-shadow: inset 3px 0 0 #f6c945; }
+  body.adm #lista .aluno.dest:hover { background: #fff3cc; }
+  .aluno:focus-visible { outline: 2px solid var(--bronze); outline-offset: -2px; }
+  .selo.dest { background: #f6c945; color: #5e4300; }
+  .btn-destaque.on { background: linear-gradient(180deg, #f8d465, #e9b52a); color: #3d2c00; }
+  .sdr-card.dest { border-color: #d4a017; box-shadow: inset 3px 0 0 #f6c945; background: #fffbea; }
+  .sdr-card-top .estrela { width: 26px; height: 26px; font-size: .9rem; }
+
   /* SDR: o cartão de título repetia o nome da página; ficam só as ações */
   body.adm section[data-painel="sdr"] > .card:first-child { background: none; border: 0; box-shadow: none; padding: 0; margin-bottom: 10px !important; }
   body.adm section[data-painel="sdr"] > .card:first-child .hist-cab > div:first-child { display: none; }
@@ -738,7 +755,7 @@
     </section>
 
     <section data-painel="alunos" hidden>
-      <div class="filtros">
+      <div class="filtros filtros-alunos">
         <div><label for="busca">Buscar</label><input id="busca" type="search" placeholder="Nome, WhatsApp ou e-mail"></div>
         <div><label for="fTurma">Turma</label><select id="fTurma"><option value="">Todas</option></select></div>
         <div><label for="fPerfil">Perfil</label><select id="fPerfil"><option value="">Todos</option></select></div>
@@ -750,6 +767,19 @@
           <option value="cert_pago">Certificado pago</option><option value="cert_pendente">Certificado pendente (ativo)</option><option value="cert_nao_pago">Gerou certificado e não pagou (inclui expirados)</option>
           <option value="curso">Comprou o curso</option><option value="sem_curso">Não comprou o curso</option>
           <option value="barbeearia">Assinou a Barbeearia</option>
+        </select></div>
+        <div><label for="fAulas">Aulas assistidas</label><select id="fAulas">
+          <option value="">Qualquer quantidade</option><option value="0">Nenhuma</option>
+          <option value="1-3">1 a 3</option><option value="4-6">4 a 6</option><option value="7-9">7 a 9</option><option value="10">Todas (10)</option>
+          <option value="1+">Pelo menos 1</option><option value="3+">Pelo menos 3</option><option value="5+">Pelo menos 5</option><option value="8+">Pelo menos 8</option>
+        </select></div>
+        <div><label for="fOferta">Oferta</label><select id="fOferta">
+          <option value="">Todos</option>
+          <option value="curso">Viu a oferta do curso</option><option value="sem_curso">Não viu a oferta do curso</option>
+          <option value="cert">Viu a oferta do certificado</option><option value="sem_cert">Não viu a oferta do certificado</option>
+        </select></div>
+        <div><label for="fDestaque">Destaque</label><select id="fDestaque">
+          <option value="">Todos</option><option value="sim">★ Só destacados</option><option value="nao">Sem destaque</option>
         </select></div>
         <button class="btn sm" id="exportar" type="button">Exportar CSV</button>
       </div>
@@ -786,6 +816,7 @@
         <div><label for="sdrTurma">Turma</label><select id="sdrTurma"><option value="">Todas</option></select></div>
         <div><label for="sdrPerfil">Perfil</label><select id="sdrPerfil"><option value="">Todos</option></select></div>
         <div><label for="sdrEtapaF">Etapa</label><select id="sdrEtapaF"><option value="">Todas</option></select></div>
+        <div><label for="sdrDestaque">Destaque</label><select id="sdrDestaque"><option value="">Todos</option><option value="sim">★ Só destacados</option></select></div>
       </div>
 
       <div id="sdrConteudo"><p class="muted">Carregando pipeline...</p></div>
@@ -1506,10 +1537,11 @@
     $('eqLeg').innerHTML = B ? `<span><i style="background:var(--bronze)"></i>${esc(nomeT(A))}</span><span><i style="background:#3a3128"></i>${esc(nomeT(B))}</span><span class="muted">pp = diferença em pontos percentuais</span>` : '';
   }
   // ---------- alunos ----------
-  const F = { busca: '', turma: '', perfil: '', sit: '', resp: null, ids: null, idsTitulo: '', limite: 60 };
+  const F0 = { busca: '', turma: '', perfil: '', sit: '', aulas: '', oferta: '', destaque: '', resp: null, ids: null, idsTitulo: '', limite: 60 };
+  const F = { ...F0 };
   function irAlunos(o) {
-    Object.assign(F, { busca: '', turma: '', perfil: '', sit: '', resp: null, ids: null, idsTitulo: '', limite: 60 }, o);
-    $('busca').value = F.busca; $('fSit').value = F.sit;
+    Object.assign(F, F0, o);
+    $('busca').value = F.busca; $('fSit').value = F.sit; $('fAulas').value = F.aulas; $('fOferta').value = F.oferta; $('fDestaque').value = F.destaque;
     abrirAba('alunos');
   }
   async function carregarAlunos(forcar) {
@@ -1531,6 +1563,16 @@
       if (F.perfil && a.perfil !== F.perfil) return false;
       if (F.resp && a.quiz?.[F.resp.k] !== F.resp.v) return false;
       if (F.ids && !F.ids.has(a.id)) return false;
+      if (F.aulas) {
+        const m = F.aulas.match(/^(\d+)(?:-(\d+)|(\+))?$/);
+        if (m) { const min = Number(m[1]), max = m[3] ? Infinity : m[2] ? Number(m[2]) : min; if (a.aulas < min || a.aulas > max) return false; }
+      }
+      if (F.oferta === 'curso' && !a.viu_curso) return false;
+      if (F.oferta === 'sem_curso' && a.viu_curso) return false;
+      if (F.oferta === 'cert' && !a.viu_cert) return false;
+      if (F.oferta === 'sem_cert' && a.viu_cert) return false;
+      if (F.destaque === 'sim' && !a.destaque) return false;
+      if (F.destaque === 'nao' && a.destaque) return false;
       switch (F.sit) {
         case 'quiz': return !!a.quiz_at;
         case 'sem_quiz': return !a.quiz_at;
@@ -1545,12 +1587,28 @@
         case 'barbeearia': return a.barberhub_status === 'pago';
         default: return true;
       }
-    });
+    }).sort((x, y) => (y.destaque ? 1 : 0) - (x.destaque ? 1 : 0));
+  }
+  // Marca ou desmarca o destaque e espelha no pipeline de vendas
+  async function marcarDestaque(id, on) {
+    const r = await sdrPost('aluno_destaque', { lead_id: id, on });
+    const em = r.em || null;
+    const a = cache.alunos?.alunos.find(x => x.id === id); if (a) a.destaque = em;
+    const l = SDR_ST.dados?.leads.find(x => x.id === id); if (l) l.destaque = em;
+    return em;
+  }
+  const estrelaHtml = (on) => `<button type="button" class="estrela${on ? ' on' : ''}" data-estrela aria-pressed="${on ? 'true' : 'false'}" title="${on ? 'Tirar destaque' : 'Destacar para a equipe de vendas'}" aria-label="${on ? 'Tirar destaque' : 'Destacar para a equipe de vendas'}">★</button>`;
+  async function cliqueEstrela(btn, id, depois) {
+    const on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.disabled = true;
+    try { await marcarDestaque(id, on); sdb.toast(on ? 'Aluno destacado para a equipe de vendas' : 'Destaque removido'); depois(); }
+    catch (e) { sdb.toast(e.message); btn.disabled = false; }
   }
   function selos(a) {
     const s = [];
     if (a.perfil) s.push(`<span class="selo">${esc(cache.alunos.perfis[a.perfil] || a.perfil)}</span>`);
     s.push(`<span class="selo${a.aulas ? ' br' : ''}">${a.aulas}/10 aulas</span>`);
+    if (a.viu_curso && a.curso_status !== 'pago') s.push('<span class="selo">Viu oferta</span>');
     if (a.cert_status === 'pago') s.push('<span class="selo ok">Certificado</span>');
     else if (a.cert_status === 'pendente') s.push('<span class="selo warn">Cert. aberto</span>');
     else if (a.cert_gerou) s.push('<span class="selo warn">Gerou cert.</span>');
@@ -1575,10 +1633,14 @@
     const L = filtrados();
     $('conta').textContent = `${L.length} ${L.length === 1 ? 'aluno' : 'alunos'}`;
     $('lista').innerHTML = L.length ? '' : '<p class="muted">Nenhum aluno com esses filtros.</p>';
+    const nDest = L.filter(a => a.destaque).length;
+    if (nDest) $('conta').textContent += ` · ★ ${nDest} ${nDest === 1 ? 'destacado' : 'destacados'}`;
     L.slice(0, F.limite).forEach(a => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'aluno';
-      b.innerHTML = `<b>${esc(a.nome)}</b><span class="selos">${selos(a)}</span><span class="sub"><span>${esc(fone(a.whatsapp))}</span><span>${esc(a.email)}</span><span>Cadastro ${dataBR(a.created_at)}</span></span>`;
-      b.onclick = () => abrirFicha(a.id);
+      const b = document.createElement('div'); b.className = 'aluno' + (a.destaque ? ' dest' : ''); b.tabIndex = 0; b.setAttribute('role', 'button');
+      b.innerHTML = `<span class="nome-cel">${estrelaHtml(!!a.destaque)}<b>${esc(a.nome)}</b></span><span class="selos">${selos(a)}</span><span class="sub"><span>${esc(fone(a.whatsapp))}</span><span>${esc(a.email)}</span><span>Cadastro ${dataBR(a.created_at)}</span></span>`;
+      b.onclick = (e) => { if (!e.target.closest('[data-estrela]')) abrirFicha(a.id); };
+      b.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); abrirFicha(a.id); } };
+      b.querySelector('[data-estrela]').onclick = (e) => { e.stopPropagation(); cliqueEstrela(e.currentTarget, a.id, renderAlunos); };
       $('lista').appendChild(b);
     });
     $('mais').hidden = L.length <= F.limite;
@@ -1587,16 +1649,19 @@
   $('fPerfil').onchange = (e) => { F.perfil = e.target.value; F.limite = 60; renderAlunos(); };
   $('fTurma').onchange = (e) => { F.turma = e.target.value; F.limite = 60; renderAlunos(); };
   $('fSit').onchange = (e) => { F.sit = e.target.value; F.limite = 60; renderAlunos(); };
+  $('fAulas').onchange = (e) => { F.aulas = e.target.value; F.limite = 60; renderAlunos(); };
+  $('fOferta').onchange = (e) => { F.oferta = e.target.value; F.limite = 60; renderAlunos(); };
+  $('fDestaque').onchange = (e) => { F.destaque = e.target.value; F.limite = 60; renderAlunos(); };
   $('mais').onclick = () => { F.limite += 60; renderAlunos(); };
 
   // CSV para disparos (separador ; abre direto no Excel em português)
   $('exportar').onclick = () => {
     const P = cache.alunos.perguntas, perfis = cache.alunos.perfis;
     const st = (v) => ({ pago: 'pago', pendente: 'pendente', cancelado: 'cancelado', reembolsado: 'reembolsado' }[v] || '');
-    const cab = ['nome', 'primeiro_nome', 'whatsapp', 'email', 'uf', 'cidade', 'turma', 'perfil', ...P.map(q => q.k), 'aulas_assistidas', 'giros_roleta', 'certificado', 'curso', 'barbeearia', 'origem', 'utm_source', 'utm_campaign', 'cadastro', 'ultimo_acesso'];
+    const cab = ['nome', 'primeiro_nome', 'whatsapp', 'email', 'uf', 'cidade', 'turma', 'perfil', ...P.map(q => q.k), 'aulas_assistidas', 'viu_oferta_curso', 'viu_oferta_certificado', 'destaque', 'giros_roleta', 'certificado', 'curso', 'barbeearia', 'origem', 'utm_source', 'utm_campaign', 'cadastro', 'ultimo_acesso'];
     const linhas = filtrados().map(a => [
       a.nome, String(a.nome || '').split(' ')[0], a.whatsapp, a.email, a.uf || '', a.cidade || '', a.turma || '', perfis[a.perfil] || '', ...P.map(q => q.o[a.quiz?.[q.k]] || a.quiz?.[q.k] || ''),
-      a.aulas, a.giros, st(a.cert_status), st(a.curso_status), st(a.barberhub_status), a.origem || '', a.utm_source || '', a.utm_campaign || '', dataBR(a.created_at), a.last_seen_at ? dataBR(a.last_seen_at) : '',
+      a.aulas, a.viu_curso ? 'sim' : 'nao', a.viu_cert ? 'sim' : 'nao', a.destaque ? 'sim' : '', a.giros, st(a.cert_status), st(a.curso_status), st(a.barberhub_status), a.origem || '', a.utm_source || '', a.utm_campaign || '', dataBR(a.created_at), a.last_seen_at ? dataBR(a.last_seen_at) : '',
     ]);
     const q = (v) => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const csv = '﻿' + [cab, ...linhas].map(l => l.map(q).join(';')).join('\r\n');
@@ -1622,7 +1687,9 @@
         <div class="acoes">
           <a class="btn green" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>
           <a class="btn ghost" href="mailto:${esc(a.email)}">E-mail</a>
+          <button class="btn ghost btn-destaque${a.destaque ? ' on' : ''}" type="button" id="btnDestaque" aria-pressed="${a.destaque ? 'true' : 'false'}">${a.destaque ? '★ Destacado para vendas' : '☆ Destacar para vendas'}</button>
         </div>
+        ${a.destaque ? `<p class="small muted" style="margin:-4px 0 10px">Destacado em ${dataBR(a.destaque, true)}</p>` : ''}
         <div class="card"><h4>Contato e cadastro</h4><dl class="dl">
           <dt>WhatsApp</dt><dd>${esc(fone(a.whatsapp))}</dd>
           <dt>E-mail</dt><dd>${esc(a.email)}</dd>
@@ -1657,6 +1724,7 @@
         <div class="card"><h4>Histórico</h4>${d.eventos.length ? `<ul class="aulas-lista">${d.eventos.map(e => `<li><small class="muted" style="min-width:86px">${dataBR(e.created_at, true)}</small><span>${esc(EV[e.tipo] || e.tipo)}</span></li>`).join('')}</ul>` : '<p class="muted small" style="margin:0">Sem eventos.</p>'}</div>`;
       $('fecharFicha').onclick = fecharFicha;
       $('fecharFicha').focus();
+      $('btnDestaque').onclick = (e) => cliqueEstrela(e.currentTarget, a.id, () => { if (cache.alunos) renderAlunos(); if (SDR_ST.dados) renderSdr(); abrirFicha(a.id); });
       if ($('btnGerarCert')) {
         $('btnGerarCert').onclick = () => { $('certModulo').hidden = false; $('btnGerarCert').hidden = true; };
         $('btnBaixarCert').onclick = async () => {
@@ -2558,7 +2626,7 @@
   };
 
   // ---------- Pipeline SDR ----------
-  const SDR_ST = { dados: null, modo: 'kanban', etapaF: '', busca: '', turma: '', perfil: '', limite: 80 };
+  const SDR_ST = { dados: null, modo: 'kanban', etapaF: '', busca: '', turma: '', perfil: '', destaque: '', limite: 80 };
   const preencheSdr = (tpl, v) => String(tpl || '').replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (m, k) => v?.[k] != null ? String(v[k]) : m).replace(/\n{3,}/g, '\n\n').trim();
   async function sdrPost(ver, body) {
     const r = await fetch(`/api/admin?ver=${ver}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': KEY }, body: JSON.stringify(body) });
@@ -2590,9 +2658,10 @@
       if (SDR_ST.turma && l.turma !== SDR_ST.turma) return false;
       if (SDR_ST.perfil && l.perfil !== SDR_ST.perfil) return false;
       if (SDR_ST.etapaF && l.etapa !== SDR_ST.etapaF) return false;
+      if (SDR_ST.destaque === 'sim' && !l.destaque) return false;
       if (q && !(l.nome.toLowerCase().includes(q) || (l.email || '').toLowerCase().includes(q) || (qn && String(l.whatsapp || '').includes(qn)))) return false;
       return true;
-    });
+    }).sort((x, y) => (y.destaque ? 1 : 0) - (x.destaque ? 1 : 0));
   }
   function cardSdrHtml(l, etapas) {
     const badges = [
@@ -2602,8 +2671,8 @@
       l.curso_status === 'pago' ? '<span class="selo ok">Curso ✓</span>' : '',
       l.sdr_envios ? `<span class="selo">${l.sdr_envios} msg</span>` : '',
     ].filter(Boolean).join('');
-    return `<div class="sdr-card" data-id="${l.id}">
-      <div class="sdr-card-top"><b>${esc(l.nome)}</b><small class="muted">${rot(l.turma)}</small></div>
+    return `<div class="sdr-card${l.destaque ? ' dest' : ''}" data-id="${l.id}">
+      <div class="sdr-card-top"><span class="nome-cel">${estrelaHtml(!!l.destaque)}<b>${esc(l.nome)}</b></span><small class="muted">${rot(l.turma)}</small></div>
       <div class="selos">${badges}</div>
       <div class="meta">${esc(fone(l.whatsapp))} · ${esc(l.quiz_resumo)}</div>
       ${l.nota ? `<div class="nota">${esc(l.nota)}</div>` : ''}
@@ -2649,6 +2718,7 @@
         catch (err) { sdb.toast(err.message); ev.target.value = l.etapa; }
       };
       c.querySelector('[data-msg]').onclick = () => abrirSdrModal(l);
+      c.querySelector('[data-estrela]').onclick = (ev) => cliqueEstrela(ev.currentTarget, l.id, () => { renderSdr(); if (cache.alunos) renderAlunos(); });
     });
   }
   function fecharSdrModal() { $('sdrFundo').hidden = true; document.body.style.overflow = ''; }
@@ -2731,6 +2801,7 @@
   $('sdrTurma').onchange = (e) => { SDR_ST.turma = e.target.value; SDR_ST.limite = 80; renderSdr(); };
   $('sdrPerfil').onchange = (e) => { SDR_ST.perfil = e.target.value; SDR_ST.limite = 80; renderSdr(); };
   $('sdrEtapaF').onchange = (e) => { SDR_ST.etapaF = e.target.value; SDR_ST.limite = 80; renderSdr(); };
+  $('sdrDestaque').onchange = (e) => { SDR_ST.destaque = e.target.value; SDR_ST.limite = 80; renderSdr(); };
 
   // ---------- login ----------
   async function entrar(key) {
