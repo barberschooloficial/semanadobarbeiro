@@ -46,6 +46,7 @@
     try {
       estado = await api(querOferta ? 'me?oferta=1' : 'me', { token: T }); // ?oferta=1: link da última chance (Bia)
       querOferta = false;
+      if (estado.funil_aula && estado.redirect) { sdb.ir(estado.redirect); return; } // Aula Grátis sem a Semana comprada: vai para a aula
       desvio = Date.parse(estado.agora) - Date.now();
       if (!sdb.DEMO && estado.app_v && estado.app_v !== '20261204a') {
         const rk = 'sdb_v_' + estado.app_v;
