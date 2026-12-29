@@ -20,7 +20,7 @@ function tokenOk(req) {
 
 async function acharLead(p) {
   const ref = String(p.externalReference || '');
-  const m = ref.match(/^(cert|barberhub):([0-9a-f-]{36})$/);
+  const m = ref.match(/^(cert|barberhub|semana):([0-9a-f-]{36})$/);
   if (m) return { produto: m[1], lead: await db.one('sdb_leads', `id=eq.${m[2]}&select=*`) };
   if (p.subscription) {
     const lead = await db.one('sdb_leads', `barberhub_payment_id=eq.${encodeURIComponent(p.subscription)}&select=*`);
@@ -48,6 +48,13 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
   if (!lead || !produto) return send(res, 200, { ok: true, semLead: true });
 
   const pago = PAGO.includes(b.event);
+  // Semana do Barbeiro por R$ 47 (funil da Aula Grátis): pago libera as 10 aulas; estorno da cobrança paga tira o acesso
+  if (produto === 'semana') {
+    const S = require('./semana-checkout');
+    if (pago) await S.webhookPago(lead.id, p.id, { valor: p.value, forma: p.billingType }, await require('./db').config());
+    else if (b.event !== 'PAYMENT_DELETED') await S.webhookEstorno(lead.id, p.id);
+    return send(res, 200, { ok: true, semana: true });
+  }
   // Exclusão/estorno de uma cobrança antiga (ex.: Pix promocional que venceu e foi trocado) não mexe na cobrança atual
   const atual = produto === 'cert' ? lead.cert_payment_id : lead.barberhub_payment_id;
   if (!pago && atual !== p.id && (!p.subscription || atual !== p.subscription)) return send(res, 200, { ok: true, antiga: true });

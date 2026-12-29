@@ -14,6 +14,13 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
 
   const s = await mp.situacao(mp.PREFIXO + id).catch(() => null);
   if (!s) return send(res, 500, { erro: 'não consegui consultar o pagamento' }); // o Mercado Pago tenta de novo
+  const sem = String(s.referencia || '').match(/^semana:([0-9a-f-]{36})$/);
+  if (sem) { // Semana do Barbeiro por R$ 47 (funil da Aula Grátis)
+    const S = require('./semana-checkout');
+    if (s.pago) { await S.webhookPago(sem[1], mp.PREFIXO + id, { forma: s.forma }, await require('./db').config()); return send(res, 200, { ok: true, semana: true, pago: true }); }
+    if (['refunded', 'charged_back'].includes(s.status)) await S.webhookEstorno(sem[1], mp.PREFIXO + id);
+    return send(res, 200, { ok: true, semana: true, status: s.status });
+  }
   const m = String(s.referencia || '').match(/^cert:([0-9a-f-]{36})$/);
   const lead = m ? await db.one('sdb_leads', `id=eq.${m[1]}&select=*`) : await db.one('sdb_leads', `cert_payment_id=eq.${encodeURIComponent(mp.PREFIXO + id)}&select=*`);
   if (!lead) return send(res, 200, { ok: true, semLead: true });
