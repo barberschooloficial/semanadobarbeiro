@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<!-- Google Tag Manager (GTM-MCJXCLHW) -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MCJXCLHW');
+window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
+<!-- End Google Tag Manager -->
+<!-- Microsoft Clarity -->
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zjhvbjorkp");</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sua aula grátis — Barber School</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261206c">
+<style>
+  .faixa-prazo { position: sticky; top: 0; z-index: 30; background: var(--escuro); color: var(--creme-escuro); border-bottom: 2px solid var(--bronze); }
+  .faixa-prazo .fp { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; flex-wrap: wrap; }
+  .faixa-prazo .fp-txt { font-size: .9rem; line-height: 1.35; max-width: 30em; }
+  .faixa-prazo .fp-txt b { color: #fff; }
+  .faixa-prazo .countdown div { min-width: 54px; padding: 6px 8px; }
+  .faixa-prazo .countdown b { font-size: 1.5rem; }
+  .faixa-prazo.urgente { background: #3a120f; border-bottom-color: var(--vermelho); }
+  .faixa-prazo.fim { background: var(--tinta-2); border-bottom-color: var(--linha); }
+  .aviso24 { margin: 0 0 14px; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--bronze); background: #fbf3df; font-size: .95rem; }
+  .aviso24 b { color: var(--tinta); }
+  .dica-oferta { display: flex; gap: 10px; align-items: center; margin: 6px 0 18px; padding: 12px 14px; border-radius: 12px; background: var(--papel-2); border: 1px dashed var(--linha); font-size: .9rem; color: var(--tinta-2); }
+  .dica-oferta .ic { font-size: 1.3rem; }
+  .oferta .price { margin: 6px 0 4px; }
+  .oferta .parc { color: #c9b994; font-size: .9rem; margin: 0 0 14px; }
+  .oferta .btn { margin-top: 6px; }
+  .recusar { display: block; width: 100%; margin-top: 14px; background: none; border: 0; color: #b9ac96; font: 600 .86rem var(--f-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: center; }
+  .card.of2 { border: 2px solid var(--bronze); margin-bottom: 18px; }
+  .card.of2 .recusar { color: var(--muted); }
+  .card.of2 .price { color: var(--tinta); }
+  .entra { animation: entra .5s ease both; }
+  @keyframes entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .entra { animation: none; } }
+  #of1, #of2, #fimBox { scroll-margin-top: 96px; }
+  @media (max-width: 560px) {
+    .faixa-prazo .fp { flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
+    .faixa-prazo .fp-txt { font-size: .8rem; }
+    .faixa-prazo .countdown { gap: 4px; flex: none; }
+    .faixa-prazo .countdown div { min-width: 0; padding: 4px 6px; border-radius: 8px; }
+    .faixa-prazo .countdown b { font-size: 1.1rem; }
+    .faixa-prazo .countdown span { font-size: .52rem; letter-spacing: .06em; }
+  }
+</style>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MCJXCLHW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<div class="pole"></div>
+<div class="faixa-prazo" id="faixa" hidden><div class="wrap fp"><p class="fp-txt" id="fpTxt"></p><div class="countdown" id="fpCd" aria-live="off"></div></div></div>
+<div class="wrap" style="max-width:920px;padding-bottom:48px">
+  <div class="top"><a class="brand" href="/aula"><img src="/assets/img/logo.png" alt="Barber School" width="46" height="46"><span><b>Aula Grátis</b><small>Barber School</small></span></a><span class="small muted" id="ola"></span></div>
+
+  <p class="muted" id="carregando" style="padding:30px 0">Carregando sua aula...</p>
+  <div class="card" id="erroBox" hidden style="margin-top:20px"><h3>Não encontramos o seu acesso</h3><p class="muted">Abra o link que chegou no seu WhatsApp ou e-mail, ou faça o cadastro de novo.</p><a class="btn green" href="/aula">Fazer meu cadastro</a></div>
+
+  <div id="pag" hidden style="padding-top:18px">
+    <span class="rotulo">Sua aula grátis com o professor Cris Aita</span>
+    <h1 id="titulo" style="font-size:clamp(2.1rem,7vw,3.2rem);margin:6px 0 14px"></h1>
+
+    <div class="aviso24 entra" id="aviso24" hidden></div>
+
+    <div class="player" id="player">
+      <div class="video" id="video"></div>
+      <div class="player-info"><p class="small muted" id="desc" style="margin:0"></p></div>
+    </div>
+    <div class="dica-oferta" id="dica"><span class="ic">🎁</span><span>Assista até o fim: no final da aula tem um presente do professor Cris Aita para quem quer continuar aprendendo.</span></div>
+
+    <section class="oferta entra" id="of1" hidden>
+      <div class="foto-fundo" style="background-image:url('/assets/img/bancada.jpg')"></div>
+      <span class="tag clara">Presente para quem assistiu</span>
+      <h2>Curso completo<span class="script">da Barber School</span></h2>
+      <p>Você viu como funciona uma aula. No curso completo são <b>mais de 40 horas de aulas passo a passo</b>, do zero ao avançado, com o professor Cris Aita.</p>
+      <ul class="list-ok">
+        <li>Do primeiro corte ao acabamento profissional</li>
+        <li>Certificado de conclusão</li>
+        <li>Grupo exclusivo de alunos</li>
+        <li>Assista pelo celular, no seu ritmo</li>
+      </ul>
+      <div class="price" id="of1Preco"></div>
+      <p class="parc" id="of1Parc"></p>
+      <a class="btn green pulsa-cta" id="of1Btn" href="#" target="_blank" rel="noopener">Quero o curso completo</a>
+      <button class="recusar" type="button" id="of1Nao">Agora não. Quero ver outra opção</button>
+    </section>
+
+    <section class="card of2 entra" id="of2" hidden>
+      <span class="tag cheia">Outra opção para você</span>
+      <h2>Semana do Barbeiro<span class="script">10 aulas com o professor Cris Aita</span></h2>
+      <p>Se o curso completo não é para agora, continue com as <b>10 aulas da Semana do Barbeiro</b>: 5 módulos, do básico ao acabamento.</p>
+      <ul class="list-ok">
+        <li>As 10 aulas liberadas na hora, todas de uma vez</li>
+        <li id="of2Dias">30 dias para assistir</li>
+        <li>Roleta de prêmios da Barber School em cada módulo</li>
+        <li>Pagamento único no Pix ou cartão</li>
+      </ul>
+      <div class="price" id="of2Preco"></div>
+      <a class="btn green pulsa-cta" id="of2Btn" href="#" style="margin-top:12px">Quero as 10 aulas</a>
+      <button class="recusar" type="button" id="of2Nao">Não, obrigado</button>
+    </section>
+
+    <div class="card entra" id="fimBox" hidden style="margin-bottom:18px"></div>
+  </div>
+</div>
+<footer><div class="wrap" style="display:grid;gap:14px">
+  <a class="brand" href="https://www.barberschool.com.br" target="_blank" rel="noopener"><img src="/assets/img/logo.png" alt="" width="46" height="46" style="background:#fff;border-radius:50%"><span><b>Barber School</b><small style="color:#b9ac96">@barberschooloficial</small></span></a>
+  <div><b>Semana do Barbeiro by BarberSchool - Uma empresa da Hubimobi</b><br><a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a> · <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> · <a href="/suporte" target="_blank" rel="noopener">Suporte</a></div>
+  <div class="footer-legal">© 2026 Hubimobi Soluções — Marketing Digital. CNPJ 2.386.609/0001-44. A Hubimobi é uma agência independente e não é afiliada à Meta ou ao Google. Meta, Facebook, Instagram, WhatsApp, Google e Google Ads são marcas de seus respectivos proprietários. Números e casos citados são resultados acumulados e específicos de clientes atendidos, não promessa de desempenho: o resultado de cada operação depende de produto, praça, oferta, investimento e da atuação comercial de cada cliente.</div>
+</div></footer>
+<script src="/assets/config-publico.js?v=20261130a"></script>
+<script src="/assets/common.js?v=20261205g"></script>
+<script>
+(() => {
+  const { api, esc, pixel, store } = sdb;
+  const $ = (id) => document.getElementById(id);
+  const t = sdb.token();
+  if (!t) { $('carregando').hidden = true; $('erroBox').hidden = false; return; }
+  const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const dois = (n) => String(n).padStart(2, '0');
+  const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  const quandoTxt = (ms) => { const d = new Date(ms - 3 * 3600e3), h = new Date(Date.now() - 3 * 3600e3);
+    const dia = d.getUTCDate() === h.getUTCDate() ? 'hoje' : (d.getUTCDate() === new Date(h.getTime() + 864e5).getUTCDate() ? 'amanhã' : DIAS[d.getUTCDay()]);
+    return `${dia} às ${dois(d.getUTCHours())}h${dois(d.getUTCMinutes())}`; };
+  let E = null, desvio = 0, ofertaAberta = false, playTrack = false;
+  const agora = () => Date.now() + desvio;
+  const K_RECUSOU = 'sdb_aula_recusou_' + t.slice(0, 10);
+
+  function contador(ms) {
+    const r = Math.max(0, ms), h = Math.floor(r / 3600e3), m = Math.floor(r % 3600e3 / 60e3), s = Math.floor(r % 60e3 / 1e3);
+    return (h ? `<div><b>${dois(h)}</b><span>horas</span></div>` : '') + `<div><b>${dois(m)}</b><span>min</span></div><div><b>${dois(s)}</b><span>seg</span></div>`;
+  }
+  // Faixa do topo: 30 min de urgência → depois a mensagem de que ainda tem até 24 h → depois prazo encerrado
+  let fase = null;
+  function tick() {
+    if (!E) return;
+    const urg = Date.parse(E.prazo.urgencia_ate), ate = Date.parse(E.prazo.ate), n = agora();
+    const pago = E.semana.paga || E.curso.status === 'pago';
+    if (pago) { $('faixa').hidden = true; return; }
+    $('faixa').hidden = false;
+    let nova;
+    if (n < urg) {
+      nova = 'urgente';
+      $('fpTxt').innerHTML = '<b>Sua aula está reservada.</b> Comece a assistir agora:';
+      $('fpCd').innerHTML = contador(urg - n);
+    } else if (n < ate) {
+      nova = 'prazo';
+      $('fpTxt').innerHTML = `<b>Sua aula fica no ar até ${quandoTxt(ate)}.</b> Falta:`;
+      $('fpCd').innerHTML = contador(ate - n);
+    } else {
+      nova = 'fim';
+      $('fpTxt').innerHTML = '<b>O prazo da sua aula grátis terminou.</b>';
+      $('fpCd').innerHTML = '';
+    }
+    $('faixa').className = 'faixa-prazo' + (nova === 'urgente' ? ' urgente' : nova === 'fim' ? ' fim' : '');
+    if (fase && fase !== nova) {
+      if (nova === 'prazo' && !ofertaAberta) mostrarAviso24(ate);
+      if (nova === 'fim') { E.aula.youtube_id = null; pintarVideo(); abrirOferta('prazo'); }
+    }
+    fase = nova;
+  }
+  function mostrarAviso24(ate) {
+    $('aviso24').hidden = false;
+    $('aviso24').innerHTML = `⏳ <b>Os ${E.prazo.urgencia_min} minutos de prioridade acabaram, mas fica tranquilo:</b> a sua aula continua liberada por até ${E.prazo.horas} horas, até <b>${quandoTxt(ate)}</b>. Assista assim que puder, porque depois desse horário ela sai do ar.`;
+  }
+
+  // ---------- Vídeo ----------
+  function carregarYT() {
+    if (window.YT && window.YT.Player) return Promise.resolve(true);
+    if (window.__yt) return window.__yt;
+    window.__yt = new Promise((ok) => {
+      window.onYouTubeIframeAPIReady = () => ok(true);
+      const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = () => ok(false); document.head.appendChild(sc);
+      setTimeout(() => ok(!!(window.YT && window.YT.Player)), 8000);
+    });
+    return window.__yt;
+  }
+  let player = null, vigia = null;
+  async function assistiu(pct) {
+    if (E.assistida) return; E.assistida = true;
+    sdb.track('vsl_fim', 'aula_gratis');
+    try { await api('progresso', { method: 'POST', token: t, body: { acao: 'aula_gratis', pct } }); } catch {}
+    abrirOferta('video');
+  }
+  async function pintarVideo() {
+    const yt = E.aula.youtube_id;
+    if (!yt) {
+      $('video').innerHTML = `<div class="video-aviso"><div><b style="font-size:1.1rem">${E.prazo.expirada || fase === 'fim' ? 'O prazo desta aula terminou.' : 'A aula ainda não está disponível.'}</b><br>Veja abaixo como continuar aprendendo com o professor Cris Aita.</div></div>`;
+      $('dica').hidden = true; return;
+    }
+    $('video').innerHTML = '<div id="ytPlayer"></div>';
+    const ok = await carregarYT();
+    if (!ok || !$('ytPlayer')) { // YouTube bloqueado: mostra o vídeo e abre a oferta depois do tempo da aula
+      $('video').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?rel=0&modestbranding=1&playsinline=1" title="Aula grátis" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      const min = Number(E.aula.duracao_min) || 10;
+      setTimeout(() => assistiu(null), Math.max(3, min * (E.oferta_pct / 100)) * 60e3);
+      return;
+    }
+    player = new YT.Player('ytPlayer', {
+      videoId: yt, host: 'https://www.youtube-nocookie.com',
+      playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+      events: { onStateChange: (e) => {
+        if (e.data === YT.PlayerState.PLAYING && !playTrack) { playTrack = true; sdb.track('aula_gratis_play'); }
+        if (e.data === YT.PlayerState.ENDED) assistiu(100);
+      } },
+    });
+    clearInterval(vigia);
+    vigia = setInterval(() => {
+      try { const d = player.getDuration(), c = player.getCurrentTime(); if (d > 0 && c / d * 100 >= E.oferta_pct) { clearInterval(vigia); assistiu(Math.round(c / d * 100)); } } catch {}
+    }, 2000);
+  }
+
+  // ---------- Ofertas ----------
+  function abrirOferta(motivo) {
+    if (ofertaAberta) return; ofertaAberta = true;
+    $('dica').hidden = true; $('aviso24').hidden = true;
+    if (E.curso.status === 'pago') return fim('aluno');
+    if (E.semana.paga) return fim('semana');
+    if (store.get(K_RECUSOU) === 'curso' && E.semana.preco) { mostrarSemana(false); return; }
+    if (!E.curso.link) { mostrarSemana(false); return; }
+    $('of1').hidden = false;
+    $('of1Preco').innerHTML = (E.curso.de > E.curso.por ? `<s>${brl(E.curso.de)}</s>` : '') + brl(E.curso.por);
+    $('of1Parc').textContent = E.curso.parcelas ? `ou ${E.curso.parcelas}` : 'Pagamento seguro pela Hotmart';
+    $('of1Btn').href = E.curso.link;
+    sdb.track('aula_oferta_curso', motivo);
+    pixel('ViewContent', { content_name: 'Curso Barber School (aula gratis)', value: Number(E.curso.por), currency: 'BRL' });
+    if (motivo === 'video') setTimeout(() => $('of1').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+  }
+  $('of1Btn').addEventListener('click', () => sdb.track('aula_curso_clique'));
+  $('of1Nao').addEventListener('click', () => { sdb.track('aula_recusou_curso'); store.set(K_RECUSOU, 'curso'); mostrarSemana(true); });
+  function mostrarSemana(rolar) {
+    $('of1').hidden = true;
+    $('of2').hidden = false;
+    $('of2Preco').innerHTML = (E.semana.de && E.semana.de > E.semana.preco ? `<s>${brl(E.semana.de)}</s>` : '') + brl(E.semana.preco);
+    $('of2Dias').textContent = `${E.semana.dias} dias para assistir, contados do pagamento`;
+    $('of2Btn').textContent = `Quero as 10 aulas por ${brl(E.semana.preco)}`;
+    $('of2Btn').href = E.semana.checkout;
+    sdb.track('aula_oferta_semana');
+    if (rolar) setTimeout(() => $('of2').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }
+  $('of2Btn').addEventListener('click', () => sdb.track('aula_semana_clique'));
+  $('of2Nao').addEventListener('click', () => {
+    sdb.track('aula_recusou_semana'); $('of2').hidden = true;
+    const volta = E.curso.link ? `<button class="btn ghost" type="button" id="verDeNovo" style="margin-top:10px">Ver as ofertas de novo</button>` : '';
+    $('fimBox').hidden = false;
+    $('fimBox').innerHTML = `<h3>Obrigado por assistir, ${esc(E.aluno.primeiro_nome || '')}!</h3><p class="muted" style="margin:0">Continue praticando o que viu na aula. Siga a Barber School no Instagram para mais dicas do professor Cris Aita.</p>
+      <a class="btn" href="https://www.instagram.com/barberschooloficial/" target="_blank" rel="noopener" data-track="instagram_clique" data-track-detalhe="aula_fim" style="margin-top:12px">Seguir @barberschooloficial</a>${volta}`;
+    if ($('verDeNovo')) $('verDeNovo').onclick = () => { store.del(K_RECUSOU); $('fimBox').hidden = true; ofertaAberta = false; abrirOferta('de_novo'); };
+  });
+  function fim(tipo) {
+    $('of1').hidden = $('of2').hidden = true; $('fimBox').hidden = false;
+    $('fimBox').innerHTML = tipo === 'semana'
+      ? `<h3>Suas 10 aulas estão liberadas</h3><p class="muted">Você comprou a Semana do Barbeiro. As 10 aulas já estão abertas no app.</p><a class="btn green" href="${esc(E.semana.app)}">Abrir minhas 10 aulas</a>`
+      : `<h3>Você já é aluno da Barber School</h3><p class="muted" style="margin:0">Continue pelo curso completo. Bons estudos!</p>`;
+  }
+
+  // ---------- Carregar ----------
+  api('me?aula=1', { token: t }).then(r => {
+    E = r; desvio = Date.parse(r.agora) - Date.now();
+    $('carregando').hidden = true; $('pag').hidden = false;
+    $('ola').textContent = r.aluno?.primeiro_nome ? `Olá, ${r.aluno.primeiro_nome}` : '';
+    $('titulo').textContent = r.aula.titulo || 'Aula grátis';
+    $('desc').textContent = r.aula.descricao || 'Aula completa do curso da Barber School com o professor Cris Aita.';
+    pintarVideo();
+    tick(); setInterval(tick, 1000);
+    const n = agora();
+    if (n >= Date.parse(r.prazo.urgencia_ate) && n < Date.parse(r.prazo.ate) && !r.assistida && !r.semana.paga) mostrarAviso24(Date.parse(r.prazo.ate));
+    if (r.assistida || r.prazo.expirada || r.semana.paga || r.curso.status === 'pago') abrirOferta(r.prazo.expirada ? 'prazo' : 'volta');
+  }).catch(err => {
+    $('carregando').hidden = true; $('erroBox').hidden = false;
+    if (err.status !== 401) $('erroBox').querySelector('p').textContent = err.message;
+  });
+})();
+</script>
+</body>
+</html>
