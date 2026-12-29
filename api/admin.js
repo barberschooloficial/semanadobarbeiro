@@ -66,6 +66,117 @@ async function viuOfertas() {
   tr.forEach(t => (t.tipo === 'oferta_vista' || t.tipo === 'upsell_curso_visto' ? curso : cert).add(t.lead_id));
   return { curso, cert };
 }
+// Funil da Aula Grátis (/aula): números do período (dias=7|30|90|0 = tudo) para a página "Aula grátis" do painel
+const ymdBR = (ms) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
+const periodoDe = (u) => { const dias = Number(u.searchParams.get('dias') ?? 30); return { dias, desde: dias > 0 ? new Date(Date.now() - dias * 864e5).toISOString() : '2000-01-01T00:00:00Z' }; };
+// Meta Ads do período, com cada campanha marcada como 'aula' ou 'semana' (api/_lib/funil-aula.js → classificarCampanhas)
+async function metaPorFunil(desde, leads, cfg) {
+  const FA = require('./_lib/funil-aula');
+  const primeiro = leads.reduce((m, l) => Math.min(m, Date.parse(l.created_at) || Infinity), Infinity);
+  const since = desde.startsWith('2000') ? ymdBR(Number.isFinite(primeiro) ? primeiro : Date.now() - 30 * 864e5) : ymdBR(Date.parse(desde));
+  const ma = await metaAds.buscarCampanhas({ since }).catch(e => ({ configurado: true, erro: e.message, campanhas: [] }));
+  const camps = ma.campanhas?.length ? FA.classificarCampanhas(ma.campanhas, leads, cfg) : [];
+  return {
+    configurado: !!ma.configurado, erro: ma.erro || null, motivo: ma.motivo || null, periodo: ma.periodo || null,
+    campanhas: camps,
+    semana: FA.somarMeta(camps.filter(c => c.funil !== 'aula')),
+    aula: FA.somarMeta(camps.filter(c => c.funil === 'aula')),
+  };
+}
+
+// Funil da Aula Grátis (/aula): números do período (dias=7|30|90|0 = tudo) para a página "Aula grátis" do painel
+async function funilAula(u, cfg, { semMeta = false } = {}) {
+  const FA = require('./_lib/funil-aula');
+  const { dias, desde } = periodoDe(u);
+  const dt = encodeURIComponent(desde);
+  const [leads, evs, trilha] = await Promise.all([
+    todos('sdb_leads', `select=id,origem,quiz_at,curso_status,curso_paid_at,utm_source,utm_campaign,created_at&origem=eq.aula&created_at=gte.${dt}&order=created_at.asc`),
+    todos('sdb_eventos', `select=lead_id,tipo,payload,created_at&tipo=in.(aula_aberta,aula_gratis_vista,semana_cobranca,semana_pago,semana_estorno)&created_at=gte.${dt}`),
+    todos('sdb_trilha', `select=sessao,lead_id,tipo,pagina,created_at&created_at=gte.${dt}&or=(pagina.eq.site/aula,pagina.eq.site/assistir,tipo.like.aula_*)`),
+  ]);
+  const ids = new Set(leads.map(l => l.id));
+  const comEv = (tipo) => [...new Set(evs.filter(e => e.tipo === tipo && ids.has(e.lead_id)).map(e => e.lead_id))];
+  const comTr = (tipo) => [...new Set(trilha.filter(t => t.tipo === tipo && ids.has(t.lead_id)).map(t => t.lead_id))];
+  const pagos = await FA.semanaPagos([...ids]);
+  const semana = [...pagos.keys()];
+  const curso = leads.filter(l => l.curso_status === 'pago').map(l => l.id);
+  const c = FA.cfgAula(cfg);
+  const valorSemana = evs.filter(e => e.tipo === 'semana_pago' && pagos.has(e.lead_id)).reduce((s, e) => s + (Number(e.payload?.valor) || c.semana_preco), 0);
+  const visitasLp = new Set(trilha.filter(t => t.tipo === 'visita' && t.pagina === 'site/aula').map(t => t.sessao)).size;
+  const etapas = [
+    ['Visitaram a página /aula', visitasLp, []],
+    ['Cadastraram', leads.length, leads.map(l => l.id)],
+    ['Responderam a enquete', leads.filter(l => l.quiz_at).length, leads.filter(l => l.quiz_at).map(l => l.id)],
+    ['Abriram a aula', comEv('aula_aberta').length, comEv('aula_aberta')],
+    ['Assistiram até o fim', comEv('aula_gratis_vista').length, comEv('aula_gratis_vista')],
+    ['Viram a oferta do curso', comTr('aula_oferta_curso').length, comTr('aula_oferta_curso')],
+    ['Clicaram em comprar o curso', comTr('aula_curso_clique').length, comTr('aula_curso_clique')],
+    ['Compraram o curso', curso.length, curso],
+    ['Recusaram o curso', comTr('aula_recusou_curso').length, comTr('aula_recusou_curso')],
+    ['Viram a Semana por R$ ' + c.semana_preco, comTr('aula_oferta_semana').length, comTr('aula_oferta_semana')],
+    ['Geraram Pix/cartão da Semana', comEv('semana_cobranca').length, comEv('semana_cobranca')],
+    ['Compraram a Semana', semana.length, semana],
+  ].map(([nome, v, lista]) => ({ nome, v, ids: lista }));
+  const porDia = {};
+  leads.forEach(l => { const d = new Date(Date.parse(l.created_at) - 3 * 3600e3).toISOString().slice(0, 10); porDia[d] = (porDia[d] || 0) + 1; });
+  const receitaTotal = Math.round((valorSemana + curso.length * c.curso_por) * 100) / 100;
+  // Tráfego pago do funil: campanhas do Meta que levam para /aula
+  let trafego = null;
+  if (!semMeta) {
+    const outros = await todos('sdb_leads', `select=origem,utm_campaign,created_at&created_at=gte.${dt}`).then(ls => ls.filter(l => l.origem !== 'aula')).catch(() => []);
+    const m = await metaPorFunil(desde, [...leads, ...outros], cfg);
+    const camps = m.campanhas.filter(x => x.funil === 'aula').sort((a, b) => b.spend - a.spend);
+    trafego = {
+      configurado: m.configurado, erro: m.erro, motivo: m.motivo, periodo: m.periodo,
+      gasto: m.aula.spend, cliques: m.aula.clicks, impressoes: m.aula.impressions,
+      cpl: m.aula.spend && leads.length ? m.aula.spend / leads.length : null,
+      roas: m.aula.spend ? receitaTotal / m.aula.spend : null,
+      campanhas: camps.map(x => ({ nome: x.nome, status: x.status, conta: x.conta_nome || x.conta_id, gasto: x.spend, cliques: x.clicks, cadastros: x.cad_aula, cpl: x.cad_aula ? x.spend / x.cad_aula : null })),
+    };
+  }
+  return {
+    dias, etapas, por_dia: porDia, trafego,
+    receita: { semana: Math.round(valorSemana * 100) / 100, curso_estimada: curso.length * c.curso_por, total: receitaTotal, vendas_semana: semana.length, vendas_curso: curso.length },
+    config: { video: !!c.video_url, curso_link: !!c.curso_link, curso_de: c.curso_de, curso_por: c.curso_por, semana_preco: c.semana_preco, horas: c.horas, urgencia_min: c.urgencia_min },
+  };
+}
+
+// Semana × Aula Grátis no mesmo período (cadastros criados no período): página "Comparar funis" do painel
+async function compararFunis(u, cfg) {
+  const { dias, desde } = periodoDe(u);
+  const dt = encodeURIComponent(desde);
+  const [todosLeads, prog, trilha, aula] = await Promise.all([
+    todos('sdb_leads', `select=id,origem,quiz_at,last_seen_at,cert_status,cert_valor,curso_status,barberhub_status,utm_campaign,created_at&created_at=gte.${dt}&order=created_at.asc`),
+    todos('sdb_progresso', 'select=lead_id'),
+    todos('sdb_trilha', `select=sessao,tipo,pagina,created_at&tipo=eq.visita&created_at=gte.${dt}`),
+    funilAula(u, cfg, { semMeta: true }),
+  ]);
+  const sem = todosLeads.filter(l => l.origem !== 'aula');
+  const assistiu = new Set(prog.map(p => p.lead_id));
+  const ehLanding = (p) => /^site\/($|ig$|dm$|stories$|yt$|tt$|zap$|email$)/.test(String(p || ''));
+  const sessoes = (f) => new Set(trilha.filter(t => f(t.pagina)).map(t => t.sessao)).size;
+  const preco = { cert: Number(cfg.cert_preco || 19.7), curso: Number(cfg.curso_preco_por || 147), hub: Number(cfg.barberhub_preco || 0) };
+  const certs = sem.filter(l => l.cert_status === 'pago'), cursosS = sem.filter(l => l.curso_status === 'pago'), hubs = sem.filter(l => l.barberhub_status === 'pago');
+  const recSemana = certs.reduce((s, l) => s + (Number(l.cert_valor) || preco.cert), 0) + cursosS.length * preco.curso + hubs.length * preco.hub;
+  const m = await metaPorFunil(desde, todosLeads, cfg);
+  const et = (nome) => (aula.etapas.find(e => e.nome.startsWith(nome)) || {}).v || 0;
+  const montar = (o) => ({ ...o,
+    taxa_cadastro: o.visitas ? o.cadastros / o.visitas : null, taxa_engajou: o.cadastros ? o.engajaram / o.cadastros : null,
+    taxa_compra: o.cadastros ? o.compradores / o.cadastros : null,
+    cpl: o.gasto && o.cadastros ? o.gasto / o.cadastros : null, receita_por_cadastro: o.cadastros ? o.receita / o.cadastros : null,
+    roas: o.gasto ? o.receita / o.gasto : null, resultado: o.receita - (o.gasto || 0) });
+  const compradoresSemana = new Set([...certs, ...cursosS, ...hubs].map(l => l.id)).size;
+  return {
+    dias, meta: { configurado: m.configurado, erro: m.erro, motivo: m.motivo, periodo: m.periodo, campanhas: m.campanhas.map(c => ({ nome: c.nome, funil: c.funil, gasto: c.spend })) },
+    funis: [
+      montar({ id: 'semana', nome: 'Semana do Barbeiro', pagina: '/', visitas: sessoes(ehLanding), cadastros: sem.length, engajaram: sem.filter(l => assistiu.has(l.id)).length, rotulo_engajou: 'Assistiram 1+ aula',
+        vendas: [['Certificado', certs.length], ['Curso', cursosS.length], ['Barbeearia', hubs.length]], compradores: compradoresSemana, receita: Math.round(recSemana * 100) / 100, gasto: m.semana.spend }),
+      montar({ id: 'aula', nome: 'Aula Grátis', pagina: '/aula', visitas: et('Visitaram'), cadastros: et('Cadastraram'), engajaram: et('Assistiram'), rotulo_engajou: 'Assistiram a aula até o fim',
+        vendas: [['Curso', aula.receita.vendas_curso], ['Semana R$ ' + require('./_lib/funil-aula').cfgAula(cfg).semana_preco, aula.receita.vendas_semana]], compradores: aula.receita.vendas_curso + aula.receita.vendas_semana, receita: aula.receita.total, gasto: m.aula.spend }),
+    ],
+  };
+}
+
 const so = (o, cols) => Object.fromEntries(cols.split(',').map(c => [c, o[c] ?? null]));
 
 module.exports = handler(['GET', 'POST'], async (req, res) => {
@@ -83,7 +194,8 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     const turma = /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get('turma') || '') ? u.searchParams.get('turma') : '';
     const campanha = (u.searchParams.get('campanha') || '').slice(0, 100);
     const [leadsTodos, prog, trilha, aulas] = await Promise.all([
-      todos('sdb_leads', 'select=id,perfil,uf,cidade,turma_inicio,utm_source,utm_medium,utm_campaign,quiz_at,last_seen_at,cert_status,cert_criado_em,cert_valor,curso_status,barberhub_status,created_at&order=created_at.asc'),
+      // funil da Aula Grátis fica de fora dos números da Semana (tem a página própria: ?ver=funil_aula)
+      todos('sdb_leads', 'select=id,origem,perfil,uf,cidade,turma_inicio,utm_source,utm_medium,utm_campaign,quiz_at,last_seen_at,cert_status,cert_criado_em,cert_valor,curso_status,barberhub_status,created_at&order=created_at.asc').then(ls => ls.filter(l => l.origem !== 'aula')),
       todos('sdb_progresso', 'select=lead_id,aula_id'),
       todos('sdb_trilha', 'select=sessao,lead_id,tipo,pagina,detalhe,utm_source,utm_medium,utm_campaign,ref,created_at&order=id.asc'),
       db.select('sdb_aulas', 'select=id,ordem,titulo&ativo=eq.true&order=ordem.asc'),
@@ -248,9 +360,16 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     const meta_ads = await metaAds.buscarCampanhas({ since, until }).catch(e => ({ configurado: true, erro: e.message, campanhas: [] }));
     const normCamp = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
     if (meta_ads?.campanhas?.length) {
+      // Separa o gasto por funil: as campanhas da Aula Grátis não entram no custo por cadastro da Semana
+      const FA = require('./_lib/funil-aula');
+      const aulaLeads = await todos('sdb_leads', 'select=id,origem,utm_campaign&origem=eq.aula').catch(() => []);
+      meta_ads.campanhas = FA.classificarCampanhas(meta_ads.campanhas, [...leadsTodos, ...aulaLeads], cfg);
+      meta_ads.totais_todos = meta_ads.totais;
+      meta_ads.totais = FA.somarMeta(meta_ads.campanhas.filter(c => c.funil !== 'aula'));
+      meta_ads.totais_aula = FA.somarMeta(meta_ads.campanhas.filter(c => c.funil === 'aula'));
       const gastoPorId = new Map();
       const gastoPorNorm = new Map();
-      meta_ads.campanhas.forEach(m => {
+      meta_ads.campanhas.filter(m => m.funil !== 'aula').forEach(m => {
         if (m.id) gastoPorId.set(m.id, (gastoPorId.get(m.id) || 0) + m.spend);
         const k = normCamp(m.nome);
         if (k) gastoPorNorm.set(k, (gastoPorNorm.get(k) || 0) + m.spend);
@@ -347,6 +466,9 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     });
   }
 
+  if (ver === 'funil_aula') return send(res, 200, await funilAula(u, await config()));
+  if (ver === 'funis') return send(res, 200, await compararFunis(u, await config()));
+
   if (ver === 'alunos') {
     const cfgA = await config();
     const [leads, prog, roleta, certEvs, dest, vo] = await Promise.all([
@@ -360,10 +482,11 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     const aulas = conta(prog, p => p.lead_id);
     const giros = conta(roleta, r => r.lead_id);
     const certGerouSet = new Set(certEvs.map(e => e.lead_id).filter(Boolean));
+    const semPagas = await require('./_lib/funil-aula').semanaPagos(leads.filter(l => l.origem === 'aula').map(l => l.id));
     return send(res, 200, {
       perguntas: PERGUNTAS.map(q => ({ k: q.k, p: q.p, o: Object.fromEntries(q.o) })),
       perfis: PERFIS,
-      alunos: leads.map(l => ({ ...so(l, COLS), turma: turmaDo(l, cfgA), aulas: aulas[l.id] || 0, giros: giros[l.id] || 0, cert_gerou: !!(l.cert_criado_em || certGerouSet.has(l.id)),
+      alunos: leads.map(l => ({ ...so(l, COLS), turma: l.origem === 'aula' ? null : turmaDo(l, cfgA), funil: l.origem === 'aula' ? 'aula' : 'semana', semana_paga: semPagas.has(l.id), aulas: aulas[l.id] || 0, giros: giros[l.id] || 0, cert_gerou: !!(l.cert_criado_em || certGerouSet.has(l.id)),
         destaque: dest[l.id] || null,
         viu_curso: vo.curso.has(l.id) || l.curso_status === 'pago',
         viu_cert: vo.cert.has(l.id) || !!l.cert_status || !!l.cert_criado_em || certGerouSet.has(l.id) })),

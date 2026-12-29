@@ -8,6 +8,7 @@ const SITUACOES = {
   assistiu: 'Assistiu alguma aula', nao_assistiu: 'Não assistiu nenhuma aula', todas: 'Assistiu às 10 aulas',
   cert_pago: 'Certificado pago', cert_pendente: 'Certificado pendente', cert_nao_pago: 'Gerou certificado e não pagou',
   curso: 'Comprou o curso', sem_curso: 'Não comprou o curso', barbeearia: 'Assinou a Barbeearia',
+  aula: 'Funil Aula Grátis (todos)', aula_semana: 'Aula Grátis: comprou a Semana (R$ 47)', aula_sem_compra: 'Aula Grátis: não comprou nada',
 };
 
 async function todos(db, table, query) {
@@ -22,14 +23,18 @@ async function todos(db, table, query) {
 
 async function carregar(db, cfg = {}) {
   const [leads, prog, aulas] = await Promise.all([
-    todos(db, 'sdb_leads', 'select=id,nome,email,whatsapp,token,manychat_id,email_optout,perfil,quiz,quiz_at,cert_status,cert_criado_em,curso_status,barberhub_status,turma_inicio,utm_source,utm_campaign,created_at&order=created_at.asc'),
+    todos(db, 'sdb_leads', 'select=id,nome,email,whatsapp,token,manychat_id,email_optout,perfil,quiz,quiz_at,cert_status,cert_criado_em,curso_status,barberhub_status,turma_inicio,origem,utm_source,utm_campaign,created_at&order=created_at.asc'),
     todos(db, 'sdb_progresso', 'select=lead_id,aula_id'),
     db.select('sdb_aulas', 'select=id,dia'),
   ]);
   const diaDa = Object.fromEntries(aulas.map(a => [a.id, a.dia]));
   const por = {};
   prog.forEach(p => { (por[p.lead_id] = por[p.lead_id] || { n: 0, dias: new Set() }).n++; por[p.lead_id].dias.add(diaDa[p.aula_id]); });
-  return leads.map(l => ({ ...l, turma: turmaDo(l, cfg), aulas: por[l.id]?.n || 0, dias: por[l.id]?.dias || new Set() }));
+  // Funil da Aula Grátis: não pertence a nenhuma turma da Semana (não recebe o calendário da Semana)
+  const FA = require('./funil-aula');
+  const aulaIds = leads.filter(FA.ehAula).map(l => l.id);
+  const pagos = aulaIds.length ? await FA.semanaPagos(aulaIds) : new Map();
+  return leads.map(l => ({ ...l, turma: FA.ehAula(l) ? 'aula' : turmaDo(l, cfg), funil: FA.ehAula(l) ? 'aula' : 'semana', semana_paga: pagos.has(l.id), aulas: por[l.id]?.n || 0, dias: por[l.id]?.dias || new Set() }));
 }
 
 // f = { turma: 'AAAA-MM-DD', perfil, sit, resp: {k, v}, sem_curso: bool, dia_sem_aula: 1..5 }
@@ -52,6 +57,9 @@ function filtrar(leads, f = {}) {
       case 'curso': return a.curso_status === 'pago';
       case 'sem_curso': return a.curso_status !== 'pago';
       case 'barbeearia': return a.barberhub_status === 'pago';
+      case 'aula': return a.funil === 'aula';
+      case 'aula_semana': return a.funil === 'aula' && a.semana_paga;
+      case 'aula_sem_compra': return a.funil === 'aula' && !a.semana_paga && a.curso_status !== 'pago';
       default: return true;
     }
   });

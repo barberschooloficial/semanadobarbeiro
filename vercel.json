@@ -101,6 +101,18 @@
       "destination": "/site/index.html"
     },
     {
+      "source": "/aula",
+      "destination": "/site/aula.html"
+    },
+    {
+      "source": "/aula-gratis",
+      "destination": "/site/aula.html"
+    },
+    {
+      "source": "/assistir",
+      "destination": "/site/assistir.html"
+    },
+    {
       "source": "/quiz",
       "destination": "/site/quiz.html"
     },

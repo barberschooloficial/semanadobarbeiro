@@ -41,6 +41,20 @@ As aulas ficam no ar até {{fim}}, às 23h59. Depois de concluir as 2 aulas de c
 
 Um conselho que eu sempre dou: **não parem de buscar evoluir, nunca!**` },
 
+  { id: 'email_aula_boas_vindas', canal: 'email', titulo: 'Aula Grátis: logo após o cadastro (automático)', automatico: true,
+    assunto: '{{nome}}, sua aula grátis já está liberada',
+    texto: `Olá, {{nome}}! Aqui é o professor Cris Aita, criador da Barber School.
+
+Sua **aula grátis** já está liberada. Ela fica no ar por **{{horas}} horas** a partir da primeira vez que você abrir, então assista o quanto antes.
+
+[Assistir minha aula agora]({{aula_link}})
+
+Se pedir login, use o WhatsApp **{{whatsapp}}** e o e-mail **{{email}}**, os mesmos do cadastro.
+
+No fim da aula tem um presente para quem quer continuar aprendendo comigo.
+
+Um abraço,
+Cris Aita · Barber School` },
   { id: 'email_vespera', canal: 'email', titulo: 'Véspera (domingo)', quando: { dia: -1, hora: '19:00' }, filtro: {},
     assunto: '{{nome}}, amanhã às 8h sai o Módulo 1',
     texto: `{{nome}}, amanhã às 8h eu libero o Módulo 1: o Corte Mid Fade com Pompadour e as minhas dicas sobre tesouras.

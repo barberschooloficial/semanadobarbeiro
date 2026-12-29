@@ -123,11 +123,30 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 (() => {
   const { api, maskCpf, pixel } = sdb;
   const t = sdb.token();
-  if (!t) { sdb.ir('/'); return; }
+  // ?p=semana: Semana do Barbeiro (10 aulas) por R$ 47, vendida no funil da Aula Grátis (mesmo checkout do certificado)
+  const SEM = sdb.qs('p') === 'semana';
+  if (!t) { sdb.ir(SEM ? '/aula' : '/'); return; }
   const $ = (id) => document.getElementById(id);
   const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const obrigado = (pago) => sdb.ir('/obrigado?t=' + t + (pago ? '&pago=1' : ''));
-  $('ckVoltar').href = $('ckSeguir').href = '/obrigado?t=' + t;
+  const APP = (sdb.C.APP_URL || 'https://app.semanadobarbeiro.com.br').replace(/\/$/, '');
+  const obrigado = (pago) => sdb.ir(SEM ? APP + '/?t=' + t + '&pago=semana' : '/obrigado?t=' + t + (pago ? '&pago=1' : ''));
+  const EP = SEM ? 'certificado?produto=semana&t=' + t : 'certificado?t=' + t;
+  const extra = SEM ? { produto: 'semana' } : {};
+  const TR = (tipo, d) => sdb.track(SEM && /^cert_/.test(tipo) ? 'checkout_forma' : tipo, SEM ? 'semana' + (d ? ':' + d : '') : d);
+  $('ckVoltar').href = $('ckSeguir').href = SEM ? '/assistir?t=' + t : '/obrigado?t=' + t;
+  if (SEM) {
+    document.title = 'Checkout — Semana do Barbeiro (10 aulas)';
+    const img = document.querySelector('.ck-hero img'); img.src = '/assets/img/cris-retrato.jpg'; img.width = 1000; img.height = 668; img.style.objectFit = 'cover';
+    document.querySelector('.ck-hero h1').innerHTML = 'Garanta as <span>10 aulas da Semana do Barbeiro</span>';
+    document.querySelector('.ck-hero p').innerHTML = 'São <b>5 módulos com o professor Cris Aita</b>, do básico ao acabamento, <b>liberados na hora</b>. <b class="ck-bonus" id="ckDias">+ 30 dias de acesso</b>';
+    $('ps3').querySelector('span').textContent = 'Aulas liberadas';
+    $('ckFaixa').textContent = 'Semana do Barbeiro · 10 aulas';
+    document.querySelector('.ck-resumo .item b').textContent = 'Semana do Barbeiro (10 aulas)';
+    document.querySelector('.ck-resumo .item .small').textContent = 'Barber School · acesso imediato';
+    document.querySelectorAll('.ck-resumo > p.small')[1].textContent = 'Curso livre online. As aulas abrem no app da Semana do Barbeiro assim que o pagamento é confirmado.';
+    document.querySelectorAll('.ck-confia div')[1].innerHTML = '<b>🎬 10 aulas</b>com o professor Cris Aita';
+    $('ckVoltar').textContent = 'Agora não, voltar para a aula';
+  }
   maskCpf($('cpf'));
   let forma = 'pix', preco = null, gw = { pix: 'asaas', cartao: 'asaas', mp_public_key: '' }, brick = null, email = '';
 
@@ -149,7 +168,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     if (mpCartao) montarBrick();
     $('ps2').classList.add('on');
     textoBotao();
-    sdb.track('checkout_forma', forma);
+    TR('checkout_forma', forma);
   }));
 
   function pintaPreco(p) {
@@ -157,6 +176,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     document.querySelectorAll('[data-preco]').forEach(e => { e.textContent = brl(p.valor); });
     $('rCheio').hidden = !p.promo; $('rCheio').textContent = brl(p.cheio);
     $('ckHeroPreco').innerHTML = p.promo ? `<s>${brl(p.cheio)}</s>${brl(p.valor)}` : brl(p.valor);
+    if (SEM) { $('ckPill').textContent = 'Acesso imediato'; textoBotao(); return; }
     const bf = p.promo && p.fase !== 'ultima' && p.fase !== 'especial' && typeof sdb.promo === 'function' ? sdb.promo() : null;
     $('ckPill').textContent = p.fase === 'ultima' ? 'Última chance' : p.fase === 'especial' ? 'Só hoje' : bf || 'Oportunidade';
     $('ckFaixa').textContent = p.promo ? (p.fase === 'ultima' ? 'Última chance · preço reservado' : p.fase === 'especial' ? 'Nova oportunidade · válida só hoje' : `${bf ? bf + ' · ' : ''}certificado com desconto`) : 'Certificado de Participação';
@@ -170,9 +190,10 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     textoBotao();
   }
 
-  api('certificado?t=' + t).then(r => {
+  api(EP).then(r => {
     if (r.status === 'pago') return obrigado(true);
-    if (!r.preco || (!r.preco.promo && r.status !== 'pendente')) { $('ckEncerrada').hidden = false; return; }
+    if (SEM && r.dias && $('ckDias')) $('ckDias').textContent = `+ ${r.dias} dias de acesso`;
+    if (!r.preco || (!SEM && !r.preco.promo && r.status !== 'pendente')) { $('ckEncerrada').hidden = false; return; }
     $('ckGrid').hidden = false;
     const c = r.cliente || {};
     $('dNome').textContent = c.nome || '—'; $('dEmail').textContent = c.email || '—'; $('dWhats').textContent = c.whatsapp || '—';
@@ -184,8 +205,8 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       ? `🔒 Pagamento processado pelo ${nomes[gw.pix]} · os dados do cartão vão criptografados direto para o pagamento e não ficam guardados neste site`
       : `🔒 Pix pelo ${nomes[gw.pix]} e cartão pelo ${nomes[gw.cartao]} · os dados do cartão não ficam guardados neste site`;
     pintaPreco(r.preco);
-    sdb.track('checkout_visto');
-    pixel('InitiateCheckout', { value: Number(r.preco.valor || 19.7), currency: 'BRL', content_name: 'Certificado Semana do Barbeiro' });
+    TR('checkout_visto');
+    pixel('InitiateCheckout', { value: Number(r.preco.valor || 19.7), currency: 'BRL', content_name: SEM ? 'Semana do Barbeiro 10 aulas' : 'Certificado Semana do Barbeiro' });
   }).catch(() => { $('ckEncerrada').hidden = false; });
 
   // Espera a confirmação (Pix ou cartão em análise): a cada 4 s com a tela aberta, por até 20 min
@@ -195,7 +216,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     let ocupado = false; const inicio = Date.now();
     const conferir = async () => {
       if (ocupado) return; ocupado = true;
-      try { const s = await api('certificado?t=' + t); if (s.status === 'pago') { clearInterval(checar); $('ps3').classList.add('ok'); obrigado(true); } } catch {} finally { ocupado = false; }
+      try { const s = await api(EP); if (s.status === 'pago') { clearInterval(checar); $('ps3').classList.add('ok'); obrigado(true); } } catch {} finally { ocupado = false; }
     };
     checar = setInterval(() => { if (!document.hidden && Date.now() - inicio < 20 * 60e3) conferir(); }, 4000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
@@ -218,7 +239,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     pinta(); tempoTimer = setInterval(pinta, 1000);
   }
   function mostrarPix(r) {
-    $('ckForm').hidden = true; $('ckPix').hidden = false; $('ps2').classList.add('on'); sdb.track('cert_pix');
+    $('ckForm').hidden = true; $('ckPix').hidden = false; $('ps2').classList.add('on'); TR('cert_pix');
     $('pixQr').src = 'data:image/png;base64,' + r.pix.qr;
     $('pixCopia').textContent = r.pix.copia;
     if (r.preco) pintaPreco(r.preco);
@@ -251,15 +272,15 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
           onError: (err) => { console.warn('brick', err); },
           onSubmit: (dados) => new Promise(async (ok, falha) => {
             $('ckErro').textContent = '';
-            sdb.track('cert_iniciar', 'cartao_mp');
+            TR('cert_iniciar', 'cartao_mp');
             try {
-              const r = await api('certificado', { method: 'POST', body: { token: t, cpf: $('cpf').value, forma: 'cartao', mp: dados } });
+              const r = await api('certificado', { method: 'POST', body: { ...extra, token: t, cpf: $('cpf').value, forma: 'cartao', mp: dados } });
               ok();
               if (r.pago) { $('ps3').classList.add('ok'); return obrigado(true); }
               if (r.analise) { $('ckForm').hidden = true; $('ckMp').hidden = true; $('ckAnalise').hidden = false; esperar(); }
             } catch (err) {
               $('ckErro').textContent = err.message; marcaErro(err.campo || null);
-              sdb.track('form_erro', 'checkout mp: ' + err.message);
+              TR('form_erro', 'checkout mp: ' + err.message);
               falha();
             }
           }),
@@ -281,13 +302,13 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     if (forma === 'cartao' && gw.cartao === 'mercadopago' && gw.mp_public_key) return; // o cartão do Mercado Pago tem o próprio botão
     const btn = $('ckBtn'); $('ckErro').textContent = ''; marcaErro(null);
     btn.disabled = true; btn.textContent = forma === 'pix' ? 'Gerando o Pix...' : 'Processando o cartão...';
-    const corpo = { token: t, cpf: $('cpf').value };
+    const corpo = { ...extra, token: t, cpf: $('cpf').value };
     if (forma === 'cartao') {
       corpo.forma = 'cartao';
       corpo.cartao = { numero: $('cNumero').value, nome: $('cNome').value, validade: $('cValidade').value, cvv: $('cCvv').value };
       corpo.endereco = { cep: $('cCep').value, numero: $('cNumEnd').value };
     }
-    sdb.track('cert_iniciar', forma);
+    TR('cert_iniciar', forma);
     try {
       const r = await api('certificado', { method: 'POST', body: corpo });
       if (r.pago) { $('ps3').classList.add('ok'); return obrigado(true); }
@@ -297,7 +318,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     } catch (err) {
       if (forma === 'cartao') $('cCvv').value = '';
       $('ckErro').textContent = err.message; marcaErro(err.campo || (/CPF/.test(err.message) ? 'cpf' : null));
-      sdb.track('form_erro', 'checkout: ' + err.message);
+      TR('form_erro', 'checkout: ' + err.message);
     } finally { btn.disabled = false; textoBotao(); }
   });
 })();

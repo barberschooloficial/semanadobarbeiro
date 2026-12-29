@@ -32,14 +32,27 @@ module.exports = handler(['POST'], async (req, res) => {
     return send(res, 200, { ok: true });
   }
 
+  // Aula Grátis (/assistir) assistida até o fim: abre as ofertas e entra nos números do funil
+  if (b.acao === 'aula_gratis') {
+    const novo = await logEvento('aula_gratis_vista', { lead_id: lead.id, chave: `aula_vista:${lead.id}`, payload: { pct: Number(b.pct) || null } });
+    if (novo) await comTimeout(manychat.sync(lead, { tags: ['sdb_aula_vista'] }), 3000);
+    return send(res, 200, { ok: true });
+  }
+
   const aulaId = Number(b.aula_id);
   if (!Number.isInteger(aulaId)) throw fail(400, 'Aula inválida.');
 
   const aula = await db.one('sdb_aulas', `id=eq.${aulaId}&ativo=eq.true&select=id,ordem,dia`);
   const cfg = await config();
   const j = janela(turmaDo(lead, cfg), cfg);
-  if (!aula || (agora() < j.libera(aula.dia) && lead.cert_status !== 'pago')) throw fail(400, 'Esta aula ainda não foi liberada.');
-  if (agora() > require('./_lib/acesso').acessoAte(lead, j, cfg)) throw fail(400, 'A sua Semana do Barbeiro terminou.');
+  // Funil da Aula Grátis: quem comprou a Semana (R$ 47) tem as 10 aulas abertas por 30 dias do pagamento
+  const FA = require('./_lib/funil-aula');
+  const funil = FA.ehAula(lead);
+  const pagoEm = funil ? await FA.semanaPagaEm(lead) : null;
+  if (funil && !pagoEm && lead.curso_status !== 'pago') throw fail(400, 'Esta aula faz parte da Semana do Barbeiro.');
+  if (!aula || (!funil && agora() < j.libera(aula.dia) && lead.cert_status !== 'pago')) throw fail(400, 'Esta aula ainda não foi liberada.');
+  const fim = funil ? (lead.curso_status === 'pago' ? Infinity : FA.semanaAte(pagoEm, cfg)) : require('./_lib/acesso').acessoAte(lead, j, cfg);
+  if (agora() > fim) throw fail(400, 'O seu acesso à Semana do Barbeiro terminou.');
 
   await db.upsert('sdb_progresso', { lead_id: lead.id, aula_id: aulaId }, 'lead_id,aula_id');
   const novo = await logEvento('aula_assistida', { lead_id: lead.id, chave: `aula:${lead.id}:${aulaId}`, payload: { ordem: aula.ordem } });

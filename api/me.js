@@ -11,6 +11,15 @@ const { localDe } = require('./_lib/regiao');
 module.exports = handler(['GET'], async (req, res) => {
   const lead = await leadByToken(bearer(req));
   if (!lead) throw fail(401, 'Acesso não encontrado.');
+  // Funil da Aula Grátis: ?aula=1 é a página da aula (/assistir); sem a Semana paga, o app manda para lá
+  const FA = require('./_lib/funil-aula');
+  const qAula = new URL(req.url, 'http://x').searchParams.get('aula') === '1';
+  if (qAula) return send(res, 200, await FA.estadoPagina(lead, await config(), true));
+  const funil = FA.ehAula(lead);
+  const semanaPaga = funil ? await FA.semanaPagaEm(lead) : null;
+  if (funil && !semanaPaga && lead.curso_status !== 'pago') {
+    return send(res, 200, { funil_aula: true, redirect: FA.linkAula(lead), aluno: { nome: lead.nome, primeiro_nome: primeiroNome(lead.nome), uf: lead.uf || null, cidade: lead.cidade || null, uf_sugerida: localDe(lead.whatsapp).uf || null } });
+  }
   // Link da última chance (mandado pela Bia): abrir começa a contar os 10 min do preço promocional
   if (new URL(req.url, 'http://x').searchParams.get('oferta') === '1' && lead.cert_status !== 'pago') await abrirUltima(lead).catch(() => {});
 
@@ -26,11 +35,12 @@ module.exports = handler(['GET'], async (req, res) => {
   const roleta = Object.fromEntries(giros.map(g => [g.dia, { fatia: g.fatia, premio: premio(g.premio, cfg) }]));
   const agora = relogio();
   const j = janela(turmaDo(lead, cfg), cfg);
-  const fimAcesso = require('./_lib/acesso').acessoAte(lead, j, cfg); // certificado: +90 dias; curso: sem prazo
+  // certificado: +90 dias; curso: sem prazo; Semana comprada no funil da Aula Grátis: 30 dias do pagamento
+  const fimAcesso = funil ? (lead.curso_status === 'pago' ? Infinity : FA.semanaAte(semanaPaga, cfg)) : require('./_lib/acesso').acessoAte(lead, j, cfg);
   const comprou = lead.curso_status === 'pago';
   const semAcesso = agora > fimAcesso;
   // expirou = a semana acabou e a pessoa não está nos 90 dias do certificado (quem comprou o curso segue com tudo aberto)
-  const expirou = agora > j.fim && (comprou || semAcesso);
+  const expirou = funil ? semAcesso : agora > j.fim && (comprou || semAcesso);
   const vistas = new Set(prog.map(p => p.aula_id));
   // Etapas antes da 1ª aula: (1) estado e cidade, na primeira entrada no app;
   // (2) vídeo de explicação, se estiver ligado no painel, antes de assistir à primeira aula.
@@ -41,7 +51,7 @@ module.exports = handler(['GET'], async (req, res) => {
 
   const lista = aulas.map(a => {
     const libera = j.libera(a.dia);
-    const liberada = (agora >= libera || lead.cert_status === 'pago') && !semAcesso; // certificado pago: as 10 aulas abertas na hora
+    const liberada = (agora >= libera || lead.cert_status === 'pago' || funil) && !semAcesso; // certificado pago ou Semana comprada: as 10 aulas abertas na hora
     return {
       id: a.id, ordem: a.ordem, dia: a.dia, titulo: a.titulo, descricao: a.descricao,
       duracao_min: a.duracao_min, libera_em: new Date(libera).toISOString(), liberada, capa: `/api/t?capa=${a.id}`,
@@ -54,9 +64,9 @@ module.exports = handler(['GET'], async (req, res) => {
   const proximaLive = j.lives.find(l => l.fim > agora);
   // A oferta abre para a turma inteira no 5º dia (antes dependia de girar a roleta do módulo 5:
   // quem não chegava ao módulo 5 nunca via a oferta, nem vindo pelo e-mail da oferta)
-  const ofertaAberta = agora >= abre && agora <= fecha;
+  const ofertaAberta = funil ? !semAcesso : agora >= abre && agora <= fecha;
   const sck = `sdb_${lead.id}`;
-  const checkout = (() => {
+  const checkout = funil ? FA.linkCurso(lead, cfg) : (() => {
     try {
       const u = new URL(cfg.hotmart_checkout_url);
       u.searchParams.set('name', lead.nome);
@@ -83,10 +93,10 @@ module.exports = handler(['GET'], async (req, res) => {
     expirou: !!expirou,
     agora: new Date(agora).toISOString(),
     oferta: {
-      abre_em: new Date(abre).toISOString(), fecha_em: new Date(fecha).toISOString(),
-      aberta: ofertaAberta, prorrogada: !!j.prorrogada, preco_de: cfg.curso_preco_de, preco_por: cfg.curso_preco_por,
-      parcelas: cfg.curso_parcelas, checkout: ofertaAberta ? checkout : null,
-      desconto_url: agora >= abre && agora <= fecha ? checkout : null,
+      abre_em: new Date(funil ? agora : abre).toISOString(), fecha_em: new Date(funil && Number.isFinite(fimAcesso) ? fimAcesso : fecha).toISOString(),
+      aberta: ofertaAberta, prorrogada: !!j.prorrogada, preco_de: funil ? FA.cfgAula(cfg).curso_de : cfg.curso_preco_de, preco_por: funil ? FA.cfgAula(cfg).curso_por : cfg.curso_preco_por,
+      parcelas: funil ? FA.cfgAula(cfg).curso_parcelas || cfg.curso_parcelas : cfg.curso_parcelas, checkout: ofertaAberta ? checkout : null,
+      desconto_url: funil ? (ofertaAberta ? checkout : null) : agora >= abre && agora <= fecha ? checkout : null,
     },
     certificado: {
       status: lead.cert_status, ...(() => { const p = precoPub; return { preco: p.valor, preco_cheio: p.cheio, promo: p.promo, promo_fase: p.fase, promo_ate: p.ate }; })(), expira: lead.cert_status === 'pendente' ? lead.cert_expira_em || null : null,
@@ -100,7 +110,8 @@ module.exports = handler(['GET'], async (req, res) => {
       grupo_url: cfg.grupo_whatsapp_url || null, curso_url: checkout, curso_de: cfg.curso_preco_de, curso_por: cfg.curso_preco_por,
     } : null,
     barberhub: { status: lead.barberhub_status, preco: cfg.barberhub_preco, ciclo: cfg.barberhub_ciclo, invoice_url: lead.barberhub_status === 'pendente' ? lead.barberhub_invoice_url : null },
-    turma: { inicio: j.turma, fim: new Date(j.fim).toISOString() },
+    turma: { inicio: j.turma, fim: new Date(funil && Number.isFinite(fimAcesso) ? fimAcesso : j.fim).toISOString() },
+    funil: funil ? 'aula' : 'semana',
     acesso_ate: Number.isFinite(fimAcesso) ? new Date(fimAcesso).toISOString() : null,
     live: {
       url: cfg.live_url, horario: textoLives(cfg),

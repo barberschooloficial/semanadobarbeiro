@@ -97,6 +97,8 @@ const TIPOS = new Set([
   'app_aberto', 'roleta_vista', 'aula_play', 'oferta_vista', 'checkout_clique', 'saiba_mais_clique',
   'live_clique', 'grupo_clique', 'barberhub_vista', 'barberhub_clique', 'ja_participou', 'ja_inscrito', 'barberschool_clique', 'premio_clique', 'boas_vindas_video',
   'vsl_aberto', 'vsl_fim', 'vsl_fechou', 'cert_quero', 'checkout_visto', 'checkout_forma', 'passo_obrigado',
+  // funil da Aula Grátis
+  'aula_gratis_play', 'aula_oferta_curso', 'aula_curso_clique', 'aula_recusou_curso', 'aula_oferta_semana', 'aula_semana_clique', 'aula_recusou_semana',
 ]);
 const corta = (v, n = 120) => (v == null ? null : String(v).replace(/[\u0000-\u001f]/g, '').slice(0, n) || null);
 

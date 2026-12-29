@@ -39,8 +39,16 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
 (() => {
   const { api, token } = sdb;
   const t = token();
-  if (!t) { sdb.ir('/'); return; }
-  sdb.track('quiz_inicio');
+  // Funil da Aula Grátis (/aula): mesmas perguntas, no fim abre a aula (não a oferta do certificado)
+  const AULA = sdb.qs('f') === 'aula';
+  if (!t) { sdb.ir(AULA ? '/aula' : '/'); return; }
+  sdb.track('quiz_inicio', AULA ? 'aula' : null);
+  if (AULA) {
+    document.title = 'Libere sua aula — Barber School';
+    document.querySelector('.brand b').textContent = 'Aula Grátis';
+    document.querySelector('.brand').href = '/aula';
+    document.querySelector('.tag').textContent = 'Falta pouco para liberar sua aula';
+  }
 
   // Mesmas perguntas de api/_lib/quiz-def.js. `se`: só aparece se alguma condição bater; `tipo: 'texto'`: resposta escrita.
   const UFS = [['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],['SE','Sergipe'],['TO','Tocantins']];
@@ -98,7 +106,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     const q = Q[i];
     el('passo').textContent = `${posicao()} de ${total()}`;
     el('bar').style.width = `${((posicao() - 1) / total()) * 100}%`;
-    el('pergunta').textContent = q.p; el('ajuda').innerHTML = q.a || '';
+    el('pergunta').textContent = AULA ? q.p.replace('da Semana do Barbeiro', 'das aulas') : q.p; el('ajuda').innerHTML = q.a || '';
     el('erro').textContent = '';
     el('opts').innerHTML = '';
     if (q.tipo === 'local') {
@@ -162,12 +170,12 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     const j = proxima(i);
     if (j >= 0) { i = j; render(); return; }
     el('bar').style.width = '100%';
-    el('opts').innerHTML = '<p class="muted">Confirmando sua vaga...</p>';
+    el('opts').innerHTML = `<p class="muted">${AULA ? 'Liberando sua aula...' : 'Confirmando sua vaga...'}</p>`;
     try {
       const { uf_, cidade_, ...respostas } = resp;
       await api('quiz', { method: 'POST', body: { token: t, respostas } });
       sdb.track('quiz_fim');
-      sdb.ir('/certificado?t=' + t);
+      sdb.ir(AULA ? '/assistir?t=' + t : '/certificado?t=' + t);
     } catch (e) {
       el('erro').textContent = e.message;
       el('opts').innerHTML = '';
@@ -176,7 +184,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       if (e.status === 401) {
         sdb.store.del('sdb_token');
         b.textContent = 'Fazer cadastro de novo';
-        b.onclick = () => sdb.ir('/');
+        b.onclick = () => sdb.ir(AULA ? '/aula' : '/');
       } else {
         b.textContent = 'Tentar de novo';
         b.onclick = next;
