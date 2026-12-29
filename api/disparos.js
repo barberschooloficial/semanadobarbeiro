@@ -45,6 +45,21 @@ const CAMPOS_CFG = [
     { chave: 'curso_parcelas', rotulo: 'Texto do parcelamento', tipo: 'texto' },
     { chave: 'curso_site_url', rotulo: 'Site do curso', tipo: 'url', ajuda: 'Para onde vai quem já fez uma Semana e tenta se cadastrar de novo.' },
   ] },
+  { titulo: 'Funil Aula Grátis (/aula)', campos: [
+    { chave: 'aula_video_url', rotulo: 'Vídeo da aula grátis (link do YouTube)', tipo: 'url', opcional: true, ajuda: 'Vazio usa a Aula 1 da Semana. A página da aula é semanadobarbeiro.com.br/assistir (o link chega no e-mail e no WhatsApp depois do cadastro em /aula).' },
+    { chave: 'aula_titulo', rotulo: 'Título da aula grátis', tipo: 'texto', opcional: true, ajuda: 'Vazio usa o título da Aula 1.' },
+    { chave: 'aula_urgencia_min', rotulo: 'Contador de urgência (minutos)', tipo: 'int', ajuda: 'O primeiro contador no topo da aula. Padrão 30. Quando acaba, a página avisa que ainda dá para assistir até o fim do prazo abaixo.' },
+    { chave: 'aula_horas', rotulo: 'Prazo para assistir (horas)', tipo: 'int', ajuda: 'Conta da primeira vez que a pessoa abre a aula. Padrão 24. Depois disso o vídeo sai do ar e ficam só as ofertas.' },
+    { chave: 'aula_oferta_pct', rotulo: 'Mostrar a oferta com quanto do vídeo assistido (%)', tipo: 'int', ajuda: 'Padrão 90. A oferta também aparece quando o vídeo termina.' },
+    { chave: 'aula_curso_link', rotulo: 'Oferta 1: link do checkout do curso (Hotmart)', tipo: 'url', opcional: true, ajuda: 'Link da oferta com desconto (?off=...). Vazio usa o mesmo link da oferta da Semana. Nome e e-mail entram sozinhos.' },
+    { chave: 'aula_curso_de', rotulo: 'Oferta 1: preço cheio do curso (R$)', tipo: 'num', ajuda: 'Padrão 297.' },
+    { chave: 'aula_curso_por', rotulo: 'Oferta 1: preço com desconto (R$)', tipo: 'num', ajuda: 'Padrão 197. Precisa ser o mesmo preço da oferta da Hotmart do link acima.' },
+    { chave: 'aula_curso_parcelas', rotulo: 'Oferta 1: texto do parcelamento', tipo: 'texto', opcional: true, ajuda: 'Ex.: 12x de R$ 20,37. Vazio não mostra.' },
+    { chave: 'semana_preco', rotulo: 'Oferta 2: preço da Semana do Barbeiro, 10 aulas (R$)', tipo: 'num', ajuda: 'Para quem recusou o curso. Padrão 47. Pix ou cartão pelo mesmo gateway do certificado.' },
+    { chave: 'semana_preco_de', rotulo: 'Oferta 2: preço "de" riscado (R$)', tipo: 'num', opcional: true, ajuda: 'Opcional. Vazio não mostra preço riscado.' },
+    { chave: 'semana_acesso_dias', rotulo: 'Oferta 2: dias de acesso às 10 aulas', tipo: 'int', ajuda: 'Padrão 30, contados do pagamento. As 10 aulas abrem na hora.' },
+    { chave: 'aula_campanha_texto', rotulo: 'Campanhas do Meta deste funil: texto no nome', tipo: 'texto', opcional: true, ajuda: 'O gasto de toda campanha com este texto no nome conta para a Aula Grátis (padrão: aula gratis; maiúsculas e acentos não importam). Sem o texto, a campanha vai para o funil de onde vieram os cadastros dela (pela utm_campaign) e, sem cadastros, para a Semana.' },
+  ] },
   { titulo: 'Certificado e Barbeearia', campos: [
     { chave: 'cert_preco', rotulo: 'Preço promocional do certificado (R$)', tipo: 'num', ajuda: 'Vale nas primeiras horas depois do cadastro (abaixo) e na última chance mandada pela Bia. Só no Pix.' },
     { chave: 'cert_preco_cheio', rotulo: 'Preço cheio do certificado (R$)', tipo: 'num', ajuda: 'Aparece riscado ("de") durante a promoção e vale depois dela. Igual ao promocional desliga a promoção.' },
@@ -491,9 +506,10 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     if (campo.tipo === 'fone') { v = normalizaWhats(v) || erro('use DDD + número, ex.: (47) 99999-9999'); }
     else if (campo.tipo === 'url') {
       if (v && !/^https:\/\/[^\s]+$/i.test(v)) erro('o link precisa começar com https://');
-      if (v && (campo.chave === 'vsl_obrigado_url' || campo.chave === 'video_boas_vindas_url') && !youtubeId(v)) erro('cole um link válido do YouTube (ex.: https://youtu.be/...)');
+      if (v && (campo.chave === 'vsl_obrigado_url' || campo.chave === 'video_boas_vindas_url' || campo.chave === 'aula_video_url') && !youtubeId(v)) erro('cole um link válido do YouTube (ex.: https://youtu.be/...)');
       if (!v && !campo.opcional) erro('não pode ficar vazio');
     }
+    else if ((campo.tipo === 'num' || campo.tipo === 'int') && !v && campo.opcional) { /* opcional vazio: desliga */ }
     else if (campo.tipo === 'num') { v = v.replace(',', '.'); if (!/^\d+(\.\d{1,2})?$/.test(v)) erro('use só número, ex.: 147 ou 19.70'); }
     else if (campo.tipo === 'int') { if (!/^\d{1,4}$/.test(v)) erro('use um número inteiro'); }
     else if (campo.tipo === 'hora') { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) erro('use HH:MM, ex.: 08:00'); }

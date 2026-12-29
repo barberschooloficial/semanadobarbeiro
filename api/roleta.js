@@ -36,8 +36,11 @@ module.exports = handler(['POST'], async (req, res) => {
   ]);
   const t = agora();
   const j = janela(turmaDo(lead, cfg), cfg);
-  if (!aulas.length || t < j.libera(dia)) throw fail(400, 'A roleta deste módulo ainda não abriu.');
-  if (t > require('./_lib/acesso').acessoAte(lead, j, cfg)) throw fail(400, 'A Semana do Barbeiro terminou.');
+  const FA = require('./_lib/funil-aula');
+  const funil = FA.ehAula(lead), pagoEm = funil ? await FA.semanaPagaEm(lead) : null; // Semana comprada na Aula Grátis: tudo aberto
+  if (funil && !pagoEm && lead.curso_status !== 'pago') throw fail(400, 'A roleta faz parte da Semana do Barbeiro.');
+  if (!aulas.length || (!funil && t < j.libera(dia))) throw fail(400, 'A roleta deste módulo ainda não abriu.');
+  if (t > (funil ? (lead.curso_status === 'pago' ? Infinity : FA.semanaAte(pagoEm, cfg)) : require('./_lib/acesso').acessoAte(lead, j, cfg))) throw fail(400, 'A Semana do Barbeiro terminou.');
   const vistas = new Set(prog.map(p => p.aula_id));
   if (aulas.some(a => !vistas.has(a.id))) throw fail(400, 'Assista e conclua as 2 aulas deste módulo para liberar a roleta.');
 

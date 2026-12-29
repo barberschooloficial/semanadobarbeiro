@@ -1,4 +1,4 @@
-// POST /api/lead — cadastro gratuito na Semana do Barbeiro
+// POST /api/lead — cadastro gratuito na Semana do Barbeiro (ou, com funil: 'aula', no funil da Aula Grátis: api/_lib/funil-aula.js)
 const { db, config, logEvento } = require('./_lib/db');
 const { turmaParaCadastro, turmaDo, janela } = require('./_lib/turma');
 const { readJson, send, handler, fail, APP_URL, SITE_URL } = require('./_lib/http');
@@ -24,6 +24,7 @@ module.exports = handler(['POST'], async (req, res) => {
   if (!b.lgpd) throw fail(400, 'Marque a autorização para receber as aulas.');
 
   const utm = (k) => limpaTexto(decUtm(b[k]), 100) || null;
+  const aula = b.funil === 'aula'; // funil da Aula Grátis: não entra em turma da Semana
   const cfg = await config();
   const t = agora();
   // E-mail de teste (Configurações → "E-mails de teste"): cada cadastro cria um aluno novo do zero.
@@ -45,7 +46,7 @@ module.exports = handler(['POST'], async (req, res) => {
     const mesmo = lead.whatsapp === whatsapp && lead.email === email;
     // Quem já passou por uma Semana não entra numa turma nova
     const j = janela(turmaDo(lead, cfg), cfg);
-    if (t > j.fim) {
+    if (t > j.fim && !aula) { // no funil da Aula Grátis quem já fez a Semana pode ver a aula e as ofertas
       await logEvento('cadastro_repetido', { lead_id: lead.id, payload: { utm_source: utm('utm_source'), utm_campaign: utm('utm_campaign') } });
       return send(res, 200, { ok: false, ja_participou: true, nome: mesmo ? lead.nome.split(' ')[0] : null, comprou: mesmo && lead.curso_status === 'pago', curso_url: cfg.curso_site_url || 'https://www.barberschool.com.br' });
     }
@@ -65,27 +66,29 @@ module.exports = handler(['POST'], async (req, res) => {
     if (!lead.lgpd_consent) [lead] = await db.update('sdb_leads', `id=eq.${lead.id}`, { lgpd_consent: true });
   } else {
     lead = await db.insert('sdb_leads', {
-      nome, whatsapp, email, lgpd_consent: true, turma_inicio: turmaParaCadastro(t, cfg.inscricao_ate),
+      nome, whatsapp, email, lgpd_consent: true, turma_inicio: aula ? null : turmaParaCadastro(t, cfg.inscricao_ate),
       utm_source: utm('utm_source'), utm_medium: utm('utm_medium'),
       utm_campaign: utm('utm_campaign'), utm_content: utm('utm_content'),
-      origem: teste ? 'teste' : (utm('origem') || 'site'),
+      origem: aula ? 'aula' : teste ? 'teste' : (utm('origem') || 'site'),
     });
     novo = true;
     // Veio de um convite (link com ?c=): liga o contato da lista ao cadastro
     if (/^[a-f0-9]{16,40}$/.test(String(b.contato || ''))) await db.update('sdb_contatos', `token=eq.${b.contato}`, { lead_id: lead.id }).catch(() => {});
   }
 
-  const app_link = `${APP_URL()}/?t=${lead.token}`;
-  const mcId = await comTimeout(manychat.sync(lead, { tags: ['sdb_cadastro'], campos: { app_link } }), 4000);
+  const FA = require('./_lib/funil-aula');
+  const ehFunil = FA.ehAula(lead);
+  const app_link = ehFunil ? FA.linkAula(lead) : `${APP_URL()}/?t=${lead.token}`;
+  const mcId = await comTimeout(manychat.sync(lead, ehFunil ? { tags: ['sdb_aula_cadastro'], campos: { app_link } } : { tags: ['sdb_cadastro'], campos: { app_link } }), 4000);
   if (mcId && mcId !== lead.manychat_id) await db.update('sdb_leads', `id=eq.${lead.id}`, { manychat_id: mcId });
   if (novo) {
-    await logEvento('cadastro', { lead_id: lead.id, payload: { origem: lead.origem, utm_source: lead.utm_source, utm_campaign: lead.utm_campaign, turma: lead.turma_inicio } });
+    await logEvento('cadastro', { lead_id: lead.id, payload: { origem: lead.origem, funil: ehFunil ? 'aula' : 'semana', utm_source: lead.utm_source, utm_campaign: lead.utm_campaign, turma: lead.turma_inicio } });
     // E-mail de boas-vindas (biblioteca: api/_lib/copies.js → email_boas_vindas). Se falhar, o agendador reenvia.
     await comTimeout(require('./_lib/boasvindas').enviar(lead, cfg), 5000);
     // Meta (API de Conversões): mesmo event_id do Pixel do navegador, a Meta conta uma vez só. Teste não vai para a Meta.
     const eid = /^[\w.-]{8,80}$/.test(String(b.evento_id || '')) ? String(b.evento_id) : `lead_${lead.id}`;
-    if (!teste) await comTimeout(require('./_lib/meta').evento('Lead', { lead, req, eventId: eid, fbp: b.fbp, fbc: b.fbc, url: `${SITE_URL()}/` }), 3000);
+    if (!teste) await comTimeout(require('./_lib/meta').evento('Lead', { lead, req, eventId: eid, fbp: b.fbp, fbc: b.fbc, url: `${SITE_URL()}/${ehFunil ? 'aula' : ''}` }), 3000);
   }
 
-  send(res, 200, { ok: true, token: lead.token, app_link, novo, teste, turma: turmaDo(lead, cfg) });
+  send(res, 200, { ok: true, token: lead.token, app_link, novo, teste, funil: ehFunil ? 'aula' : 'semana', aula_link: aula ? FA.linkAula(lead) : undefined, turma: ehFunil ? null : turmaDo(lead, cfg) });
 });

@@ -41,6 +41,8 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     const t = u.searchParams.get('t');
     let l = await leadByToken(t);
     if (!l) throw fail(401, 'Cadastro não encontrado.');
+    // Semana do Barbeiro por R$ 47 (funil da Aula Grátis): checkout próprio, mesmo gateway
+    if (u.searchParams.get('produto') === 'semana') return require('./_lib/semana-checkout').get(req, res, cfg, l);
     l = await expirarSePreciso(l, cfg);
     if (u.searchParams.get('pdf') === '1') {
       if (l.cert_status !== 'pago') throw fail(403, 'Certificado ainda não pago.');
@@ -72,6 +74,7 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
   const b = await readJson(req);
   let lead = await leadByToken(b.token);
   if (!lead) throw fail(401, 'Cadastro não encontrado.');
+  if (b.produto === 'semana') return require('./_lib/semana-checkout').post(req, res, cfg, lead, b);
   if (lead.cert_status === 'pago') return send(res, 200, { ok: true, pago: true });
   lead = await expirarSePreciso(lead, cfg);
   if (lead.cert_status === 'pago') return send(res, 200, { ok: true, pago: true });
