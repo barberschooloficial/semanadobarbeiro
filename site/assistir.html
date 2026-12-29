@@ -142,11 +142,11 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     let nova;
     if (n < urg) {
       nova = 'urgente';
-      $('fpTxt').innerHTML = '<b>Sua aula está reservada.</b> Comece a assistir agora:';
+      $('fpTxt').innerHTML = '<b>Aperte o play agora.</b> Sua aula grátis já está liberada e o tempo está correndo:';
       $('fpCd').innerHTML = contador(urg - n);
     } else if (n < ate) {
       nova = 'prazo';
-      $('fpTxt').innerHTML = `<b>Sua aula fica no ar até ${quandoTxt(ate)}.</b> Falta:`;
+      $('fpTxt').innerHTML = `<b>Sua aula sai do ar ${quandoTxt(ate)}.</b> Assista antes que acabe:`;
       $('fpCd').innerHTML = contador(ate - n);
     } else {
       nova = 'fim';

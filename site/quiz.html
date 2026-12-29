@@ -71,7 +71,7 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     { k: 'objetivo', p: 'O que você quer com a barbearia?', a: '', se: [{ k: 'experiencia', v: ['nunca_cortei', 'corto_amigos'] }], o: [
       ['nova_profissao', 'Uma nova profissão'], ['renda_extra', 'Uma renda extra'],
       ['melhorar_tecnica', 'Melhorar minha técnica'], ['abrir_barbearia', 'Abrir minha barbearia'] ] },
-    { k: 'objetivo_pro', p: 'O que você quer da Semana do Barbeiro?', a: '', se: [{ k: 'experiencia', v: ['trabalho_barbearia', 'tenho_barbearia'] }], o: [
+    { k: 'objetivo_pro', p: 'O que você quer da Semana do Barbeiro?', a: '', fa: { p: 'O que você quer melhorar agora?' }, se: [{ k: 'experiencia', v: ['trabalho_barbearia', 'tenho_barbearia'] }], o: [
       ['melhorar_tecnica', 'Melhorar minha técnica e acabamento'], ['cobrar_mais', 'Cobrar mais pelos cortes'],
       ['mais_clientes', 'Ter mais clientes na cadeira'], ['crescer', 'Crescer minha carreira ou minha barbearia'] ] },
     { k: 'material', p: 'Você já tem material de corte?', a: 'Máquina, tesoura, pentes...', se: [{ k: 'experiencia', v: ['nunca_cortei', 'corto_amigos'] }], o: [
@@ -80,9 +80,12 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       ['agenda_vazia', 'Agenda com buracos e poucos clientes'], ['faltas', 'Clientes que faltam ou cancelam de última hora'],
       ['whatsapp', 'Perco horas respondendo e agendando no WhatsApp'], ['numeros', 'Não sei quanto a barbearia realmente lucra'],
       ['retorno', 'O cliente corta uma vez e não volta'] ] },
-    { k: 'horario', p: 'Quando você vai assistir às aulas?', a: 'Um módulo novo sai todo dia às 8h, e as aulas ficam no ar <b>só até domingo</b>.', o: [
+    { k: 'horario', p: 'Quando você vai assistir às aulas?', a: 'Um módulo novo sai todo dia às 8h, e as aulas ficam no ar <b>só até domingo</b>.',
+      fa: { p: 'Quando você vai assistir à sua aula?', a: 'A aula grátis fica no ar <b>por tempo limitado</b> depois que você abre.' }, o: [
       ['manha', 'De manhã'], ['noite', 'À noite'], ['qualquer', 'Quando der, durante o dia'] ] },
-    { k: 'compromisso', p: 'Você se compromete a assistir às 10 aulas até sexta?', a: 'Quem assiste tudo aproveita a semana de verdade.', o: [
+    { k: 'compromisso', p: 'Você se compromete a assistir às 10 aulas até sexta?', a: 'Quem assiste tudo aproveita a semana de verdade.',
+      fa: { p: 'Você se compromete a assistir à aula até o fim?', a: 'Quem assiste até o fim aproveita a aula de verdade.',
+        o: { sim: 'Sim, vou assistir até o fim', curiosidade: 'Só me cadastrei por curiosidade e não vou assistir' } }, o: [
       ['sim', 'Sim, vou assistir todas'], ['talvez', 'Vou tentar'], ['curiosidade', 'Só me cadastrei por curiosidade e não vou assistir'] ] },
   ];
   const resp = {}; let i = 0;
@@ -106,7 +109,9 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
     const q = Q[i];
     el('passo').textContent = `${posicao()} de ${total()}`;
     el('bar').style.width = `${((posicao() - 1) / total()) * 100}%`;
-    el('pergunta').textContent = AULA ? q.p.replace('da Semana do Barbeiro', 'das aulas') : q.p; el('ajuda').innerHTML = q.a || '';
+    // Funil da Aula Grátis (1 aula): usa o texto próprio da pergunta (fa), sem falar em 10 aulas nem em semana
+    const fa = AULA ? (q.fa || {}) : {};
+    el('pergunta').textContent = fa.p || (AULA ? q.p.replace('da Semana do Barbeiro', 'da aula') : q.p); el('ajuda').innerHTML = fa.a ?? q.a ?? '';
     el('erro').textContent = '';
     el('opts').innerHTML = '';
     if (q.tipo === 'local') {
@@ -160,7 +165,8 @@ window.gtag=window.gtag||function(){dataLayer.push(arguments);};</script>
       };
       return;
     }
-    q.o.forEach(([v, txt]) => {
+    q.o.forEach(([v, txt0]) => {
+      const txt = (AULA && q.fa?.o?.[v]) || txt0;
       const b = document.createElement('button'); b.className = 'opt'; b.type = 'button'; b.textContent = txt;
       b.onclick = () => { b.classList.add('on'); responder(q, v); };
       el('opts').appendChild(b);
