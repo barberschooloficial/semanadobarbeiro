@@ -579,6 +579,20 @@
     body.adm #lista .aluno .selos { grid-column: 3; grid-row: 1; }
   }
 
+  /* Comparar funis */
+  .cf-tab { width: 100%; border-collapse: collapse; }
+  .cf-tab th, .cf-tab td { padding: 10px 12px; border-bottom: 1px solid var(--linha); text-align: right; font-variant-numeric: tabular-nums; }
+  .cf-tab th:first-child, .cf-tab td:first-child { text-align: left; color: var(--tinta-2); font-weight: 600; }
+  .cf-tab thead th { font: 400 1.25rem var(--f-display); text-transform: uppercase; letter-spacing: .02em; color: var(--tinta); }
+  .cf-tab thead th small { display: block; font: 600 .72rem var(--f-texto); color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .cf-tab tr.grupo td { background: var(--papel-2); font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-top: 8px; padding-bottom: 8px; }
+  .cf-tab td.melhor { color: var(--ok); font-weight: 800; }
+  .cf-tab td.melhor::after { content: ' ▲'; font-size: .7em; }
+  .cf-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .cf-resumo .card { margin: 0; }
+  .cf-resumo b { font: 400 1.6rem var(--f-display); display: block; }
+  .selo.fu-aula { background: #e8e0f5; color: #4b2f7a; }
+
   /* Alunos: destaque para a equipe de vendas */
   @media (min-width: 760px) { body.adm .filtros.filtros-alunos { grid-template-columns: repeat(4, minmax(0, 1fr)); } body.adm .filtros.filtros-alunos > div:first-child { grid-column: span 2; } }
   .nome-cel { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -644,6 +658,8 @@
       <button role="tab" data-aba="trafego" data-rot="Tráfego e campanhas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg><span>Tráfego e campanhas</span></button>
       <button role="tab" data-aba="site" data-rot="Site e app" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span>Site e app</span></button>
       <button role="tab" data-aba="enquete" data-rot="Enquete" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Enquete</span></button>
+      <button role="tab" data-aba="aula" data-rot="Aula grátis" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/></svg><span>Aula grátis</span></button>
+      <button role="tab" data-aba="funis" data-rot="Comparar funis" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7l-1.5 6H4.5Z"/><path d="M14 4h7l-1.5 6h-4Z"/><path d="M6.5 10v10"/><path d="M17.5 10v10"/><path d="M4 20h5"/><path d="M15 20h5"/></svg><span>Comparar funis</span></button>
       <span class="nav-grupo">Pessoas</span>
       <button role="tab" data-aba="alunos" data-rot="Alunos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Alunos</span></button>
       <button role="tab" data-aba="sdr" data-rot="Pipeline SDR" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/></svg><span>Pipeline SDR</span></button>
@@ -754,6 +770,36 @@
       <div class="enq-grid" id="enqGrid"></div>
     </section>
 
+    <section data-painel="aula" hidden>
+      <div class="filtros" style="grid-template-columns:minmax(0,220px) 1fr;align-items:end">
+        <div><label for="aDias">Período</label><select id="aDias"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="0">Desde o início</option></select></div>
+        <p class="small muted" style="margin:0">Funil separado da Semana: cadastro em <b>/aula</b> → enquete → 1 aula em <b>/assistir</b> (contador de urgência e prazo para assistir) → oferta do curso → se recusar, a Semana do Barbeiro (10 aulas). Esses cadastros não entram nas turmas nem nos números da Visão geral.</p>
+      </div>
+      <div class="kpi-topo" id="aKpis"></div>
+      <div class="gv-grid">
+        <div class="card funil-card" style="margin:0"><div class="funil-cab"><h3>Funil da Aula Grátis</h3><span class="small muted" id="aSub"></span></div><div class="funil" id="aFunil"></div></div>
+        <div class="gv-lado">
+          <div class="card"><div class="funil-cab"><h3>Links e ofertas</h3><span class="small muted">Configurações → Funil Aula Grátis</span></div><div id="aCfg"></div></div>
+          <div class="card"><div class="funil-cab"><h3>Cadastros por dia</h3></div><div id="aDiasLista"></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="funil-cab"><h3>Anúncios deste funil (Meta Ads)</h3><span class="small muted" id="aMetaSub"></span></div>
+        <div class="extras" id="aMetaKpis" style="margin-top:10px;padding-top:10px" hidden></div>
+        <div id="aMetaMsg" class="small muted"></div>
+        <div class="rolagem"><table id="aMetaTab"></table></div>
+      </div>
+    </section>
+
+    <section data-painel="funis" hidden>
+      <div class="filtros" style="grid-template-columns:minmax(0,220px) 1fr;align-items:end">
+        <div><label for="cfDias">Período</label><select id="cfDias"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="0">Desde o início</option></select></div>
+        <p class="small muted" style="margin:0">Os dois funis no mesmo período, contando os cadastros feitos nele. O gasto do Meta Ads vai para cada funil pelo nome da campanha (texto da Aula Grátis nas Configurações) ou pela utm_campaign dos cadastros. Receita do curso estimada pelo preço da oferta de cada funil.</p>
+      </div>
+      <div class="cf-resumo" id="cfResumo"></div>
+      <div class="card"><div class="rolagem"><table class="cf-tab" id="cfTab"></table></div><p class="small muted" id="cfMeta" style="margin:10px 0 0"></p></div>
+    </section>
+
     <section data-painel="alunos" hidden>
       <div class="filtros filtros-alunos">
         <div><label for="busca">Buscar</label><input id="busca" type="search" placeholder="Nome, WhatsApp ou e-mail"></div>
@@ -777,6 +823,9 @@
           <option value="">Todos</option>
           <option value="curso">Viu a oferta do curso</option><option value="sem_curso">Não viu a oferta do curso</option>
           <option value="cert">Viu a oferta do certificado</option><option value="sem_cert">Não viu a oferta do certificado</option>
+        </select></div>
+        <div><label for="fFunil">Funil</label><select id="fFunil">
+          <option value="">Todos</option><option value="semana">Semana do Barbeiro</option><option value="aula">Aula Grátis (todos)</option><option value="aula_semana">Aula Grátis: comprou a Semana</option><option value="aula_nada">Aula Grátis: não comprou</option>
         </select></div>
         <div><label for="fDestaque">Destaque</label><select id="fDestaque">
           <option value="">Todos</option><option value="sim">★ Só destacados</option><option value="nao">Sem destaque</option>
@@ -1108,6 +1157,8 @@
     document.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === nome)));
     document.querySelectorAll('[data-painel]').forEach(p => { p.hidden = p.dataset.painel !== nome; });
     if (nome === 'enquete') carregarEnquete();
+    if (nome === 'aula') carregarAula();
+    if (nome === 'funis') carregarFunis();
     if (nome === 'alunos') carregarAlunos();
     if (nome === 'sdr') carregarSdr();
     if (nome === 'disparos') carregarDisparos();
@@ -1233,10 +1284,10 @@
       const roasTot = mt.spend ? (d.extras?.receita || 0) / mt.spend : null;
       $('metaAdsSub').textContent = `${ma.conta?.nome || ma.conta?.id || ''} · ${ma.periodo?.since || ''} a ${ma.periodo?.until || ''}`;
       $('metaAdsKpis').hidden = false;
-      $('metaAdsKpis').innerHTML = `<div><b style="font-size:1.3rem">${brlA(mt.spend)}</b><span>Investido</span></div><div><b style="font-size:1.3rem">${(mt.impressions || 0).toLocaleString('pt-BR')}</b><span>Impressões</span></div><div><b style="font-size:1.3rem">${(mt.clicks || 0).toLocaleString('pt-BR')}</b><span>Cliques (${(mt.ctr || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%)</span></div><div><b style="font-size:1.3rem">${mt.leads_meta || 0}</b><span>Leads Meta${mt.cpl_meta ? ` · CPL ${brlA(mt.cpl_meta)}` : ''}</span></div><div><b style="font-size:1.3rem">${roasTot != null ? roasTot.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + 'x' : '—'}</b><span>ROAS estimado</span></div>`;
+      $('metaAdsKpis').innerHTML = `<div><b style="font-size:1.3rem">${brlA(mt.spend)}</b><span>Investido na Semana${ma.totais_aula?.spend ? ` · + ${brlA(ma.totais_aula.spend)} na Aula Grátis` : ''}</span></div><div><b style="font-size:1.3rem">${(mt.impressions || 0).toLocaleString('pt-BR')}</b><span>Impressões</span></div><div><b style="font-size:1.3rem">${(mt.clicks || 0).toLocaleString('pt-BR')}</b><span>Cliques (${(mt.ctr || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%)</span></div><div><b style="font-size:1.3rem">${mt.leads_meta || 0}</b><span>Leads Meta${mt.cpl_meta ? ` · CPL ${brlA(mt.cpl_meta)}` : ''}</span></div><div><b style="font-size:1.3rem">${roasTot != null ? roasTot.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + 'x' : '—'}</b><span>ROAS estimado</span></div>`;
       $('metaAdsMsg').innerHTML = ma.erros?.length ? `<span class="erro" style="margin:0 0 8px;display:block">Alguma conta falhou: ${esc(ma.erros.map(e => `${e.conta}: ${e.erro}`).join(' | '))}</span>` : '';
-      $('tMetaAds').innerHTML = '<tr><th>Conta</th><th>Campanha (Meta)</th><th>Status</th><th class="n">Investido</th><th class="n">Impressões</th><th class="n">Cliques</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">Leads</th><th class="n">CPL</th></tr>' +
-        ((ma.campanhas || []).map(c => `<tr><td><small class="muted">${esc(c.conta_nome || c.conta_id || '')}</small></td><td>${esc(c.nome)}</td><td><span class="selo ${c.status === 'ACTIVE' ? 'ok' : ''}">${esc(c.status)}</span></td><td class="n">${brlA(c.spend)}</td><td class="n">${c.impressions.toLocaleString('pt-BR')}</td><td class="n">${c.clicks.toLocaleString('pt-BR')}</td><td class="n">${c.ctr.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</td><td class="n">${brlA(c.cpc)}</td><td class="n">${c.leads_meta}</td><td class="n">${c.cpl_meta != null ? brlA(c.cpl_meta) : '—'}</td></tr>`).join('') || '<tr><td class="muted" colspan="10">Nenhuma campanha com gasto nesse período</td></tr>');
+      $('tMetaAds').innerHTML = '<tr><th>Conta</th><th>Campanha (Meta)</th><th>Funil</th><th>Status</th><th class="n">Investido</th><th class="n">Impressões</th><th class="n">Cliques</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">Leads</th><th class="n">CPL</th></tr>' +
+        ((ma.campanhas || []).map(c => `<tr><td><small class="muted">${esc(c.conta_nome || c.conta_id || '')}</small></td><td>${esc(c.nome)}</td><td><span class="selo${c.funil === 'aula' ? ' fu-aula' : ''}">${c.funil === 'aula' ? 'Aula Grátis' : 'Semana'}</span></td><td><span class="selo ${c.status === 'ACTIVE' ? 'ok' : ''}">${esc(c.status)}</span></td><td class="n">${brlA(c.spend)}</td><td class="n">${c.impressions.toLocaleString('pt-BR')}</td><td class="n">${c.clicks.toLocaleString('pt-BR')}</td><td class="n">${c.ctr.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</td><td class="n">${brlA(c.cpc)}</td><td class="n">${c.leads_meta}</td><td class="n">${c.cpl_meta != null ? brlA(c.cpl_meta) : '—'}</td></tr>`).join('') || '<tr><td class="muted" colspan="11">Nenhuma campanha com gasto nesse período</td></tr>');
     }
 
     const FS = d.fluxo_site || [], fTopo = Math.max(...FS.map(e => e.v), 1);
@@ -1289,6 +1340,8 @@
     trafego: ['Tráfego e campanhas', 'De onde vêm as pessoas e quanto custa cada cadastro'],
     site: ['Site e app', 'Onde os visitantes avançam, param ou erram'],
     enquete: ['Enquete', 'Respostas do quiz, por lançamento'],
+    aula: ['Aula grátis', 'Funil de 1 aula grátis com oferta do curso e da Semana do Barbeiro'],
+    funis: ['Comparar funis', 'Semana do Barbeiro × Aula Grátis: qual traz mais cadastro, venda e retorno por real investido'],
     alunos: ['Alunos', 'Busca, filtros, ficha de cada pessoa e exportação'],
     sdr: ['Pipeline SDR', 'Controle o funil dos leads, registre anotações e dispare mensagens personalizadas por etapa'],
     leads: ['Leads', 'Listas importadas e blocos de envio'],
@@ -1536,12 +1589,110 @@
     $('eqLeg').hidden = !B;
     $('eqLeg').innerHTML = B ? `<span><i style="background:var(--bronze)"></i>${esc(nomeT(A))}</span><span><i style="background:#3a3128"></i>${esc(nomeT(B))}</span><span class="muted">pp = diferença em pontos percentuais</span>` : '';
   }
+  // ---------- Aula grátis ----------
+  async function carregarAula() {
+    $('aFunil').innerHTML = '<p class="muted">Carregando...</p>';
+    let d;
+    try { d = await api('funil_aula', `&dias=${encodeURIComponent($('aDias').value)}`); } catch (e) { $('aFunil').innerHTML = `<p class="erro">${esc(e.message)}</p>`; return; }
+    const E = d.etapas, topo = Math.max(...E.map(e => e.v), 1), v = (ini) => (E.find(e => e.nome.startsWith(ini)) || {}).v || 0;
+    const pc = (a, b) => b ? `${f1(a / b * 100)}%` : '—';
+    const cad = v('Cadastraram'), ass = v('Assistiram'), cur = d.receita.vendas_curso, sem = d.receita.vendas_semana;
+    $('aKpis').innerHTML = [
+      ['Cadastros', cad.toLocaleString('pt-BR'), `${pc(cad, v('Visitaram'))} das visitas`],
+      ['Assistiram', ass.toLocaleString('pt-BR'), `${pc(ass, cad)} dos cadastros`],
+      ['Curso', cur.toLocaleString('pt-BR'), `${pc(cur, ass)} de quem assistiu`],
+      ['Semana R$ ' + d.config.semana_preco, sem.toLocaleString('pt-BR'), `${pc(sem, v('Recusaram'))} de quem recusou o curso`],
+      ['Receita da Semana', brlA(d.receita.semana), 'pagamentos confirmados'],
+      ['Receita do curso', brlA(d.receita.curso_estimada), `estimada a ${brlA(d.config.curso_por)}`],
+    ].map(([k, b, e]) => `<div class="kt" style="cursor:default"><small>${esc(k)}</small><b>${esc(b)}</b><em>${esc(e)}</em></div>`).join('');
+    $('aSub').textContent = $('aDias').selectedOptions[0].textContent;
+    $('aFunil').innerHTML = E.map((e, i) => {
+      const ant = i ? E[i - 1].v : null, temIds = e.ids && e.ids.length;
+      return `<div class="etapa${temIds ? ' clicavel' : ''}"${temIds ? ` data-aidx="${i}" role="button" tabindex="0"` : ''}><div class="etapa-nome">${esc(e.nome)}<small>${i ? `${ant ? f1(e.v / ant * 100) + '%' : '—'} da anterior` : 'topo do funil'}${temIds ? ` · <b>Ver ${e.ids.length} →</b>` : ''}</small></div>
+        <div class="etapa-barra"><span style="width:${Math.max(e.v / topo * 100, 0)}%">${e.v.toLocaleString('pt-BR')}</span></div></div>`;
+    }).join('');
+    $('aFunil').querySelectorAll('[data-aidx]').forEach(el => el.onclick = () => { const e = E[Number(el.dataset.aidx)]; if (e?.ids?.length) irAlunos({ ids: new Set(e.ids), idsTitulo: 'Aula grátis: ' + e.nome }); });
+    const c = d.config, base = location.origin.replace('//app.', '//');
+    $('aCfg').innerHTML = `<dl class="dl">
+      <dt>Página de cadastro</dt><dd><a href="${base}/aula" target="_blank" rel="noopener">${esc(base.replace(/^https?:\/\//, ''))}/aula</a></dd>
+      <dt>Vídeo</dt><dd>${c.video ? 'Link do painel' : 'Aula 1 da Semana (nenhum link no painel)'}</dd>
+      <dt>Prazos</dt><dd>${c.urgencia_min} min de urgência · ${c.horas} h para assistir</dd>
+      <dt>Oferta 1</dt><dd>Curso de ${brlA(c.curso_de)} por ${brlA(c.curso_por)}${c.curso_link ? '' : ' · <b class="erro">falta o link da Hotmart</b>'}</dd>
+      <dt>Oferta 2</dt><dd>Semana do Barbeiro (10 aulas) por ${brlA(c.semana_preco)}</dd>
+    </dl><button class="btn sm ghost" type="button" id="aIrCfg" style="margin-top:10px">Mudar nas Configurações →</button>`;
+    $('aIrCfg').onclick = () => abrirAba('config');
+    const dias = Object.entries(d.por_dia).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
+    const tr = d.trafego || {};
+    if (!tr.configurado) { $('aMetaKpis').hidden = true; $('aMetaSub').textContent = 'Não configurado'; $('aMetaMsg').textContent = tr.motivo || 'Meta Ads não configurado na Vercel.'; $('aMetaTab').innerHTML = ''; }
+    else if (tr.erro) { $('aMetaKpis').hidden = true; $('aMetaSub').textContent = ''; $('aMetaMsg').innerHTML = `<span class="erro" style="margin:0">Erro ao consultar Meta Ads: ${esc(tr.erro)}</span>`; $('aMetaTab').innerHTML = ''; }
+    else {
+      $('aMetaSub').textContent = tr.periodo ? `${tr.periodo.since} a ${tr.periodo.until}` : '';
+      $('aMetaKpis').hidden = false;
+      $('aMetaKpis').innerHTML = `<div><b style="font-size:1.3rem">${brlA(tr.gasto)}</b><span>Investido</span></div><div><b style="font-size:1.3rem">${tr.cpl != null ? brlA(tr.cpl) : '—'}</b><span>Custo por cadastro</span></div><div><b style="font-size:1.3rem">${tr.roas != null ? tr.roas.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + 'x' : '—'}</b><span>ROAS</span></div><div><b style="font-size:1.3rem">${(tr.cliques || 0).toLocaleString('pt-BR')}</b><span>Cliques</span></div>`;
+      $('aMetaMsg').textContent = tr.campanhas.length ? '' : 'Nenhuma campanha deste funil com gasto no período. Coloque "Aula Grátis" no nome da campanha ou use utm_campaign nos links de /aula.';
+      $('aMetaTab').innerHTML = tr.campanhas.length ? '<tr><th>Campanha (Meta)</th><th>Status</th><th class="n">Investido</th><th class="n">Cliques</th><th class="n">Cadastros</th><th class="n">Custo por cadastro</th></tr>' + tr.campanhas.map(c => `<tr><td>${esc(c.nome)}</td><td><span class="selo ${c.status === 'ACTIVE' ? 'ok' : ''}">${esc(c.status || '')}</span></td><td class="n">${brlA(c.gasto)}</td><td class="n">${(c.cliques || 0).toLocaleString('pt-BR')}</td><td class="n">${c.cadastros}</td><td class="n">${c.cpl != null ? brlA(c.cpl) : '—'}</td></tr>`).join('') : '';
+    }
+    $('aDiasLista').innerHTML = dias.length ? `<table>${dias.map(([k, n]) => `<tr><td>${k.slice(8, 10)}/${k.slice(5, 7)}</td><td class="n">${n}</td></tr>`).join('')}</table>` : '<p class="muted small" style="margin:0">Nenhum cadastro no período.</p>';
+  }
+  $('aDias').onchange = carregarAula;
+
+  // ---------- Comparar funis ----------
+  async function carregarFunis() {
+    $('cfTab').innerHTML = '<tr><td class="muted">Carregando...</td></tr>'; $('cfResumo').innerHTML = '';
+    let d;
+    try { d = await api('funis', `&dias=${encodeURIComponent($('cfDias').value)}`); } catch (e) { $('cfTab').innerHTML = `<tr><td class="erro">${esc(e.message)}</td></tr>`; return; }
+    const [S, A] = d.funis, semGasto = !d.meta.configurado || d.meta.erro;
+    const pc = (x) => x == null ? '—' : `${f1(x * 100)}%`;
+    const rx = (x) => x == null ? '—' : `${x.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}x`;
+    const nm = (x) => (x || 0).toLocaleString('pt-BR');
+    const br = (x) => x == null ? '—' : brlA(x);
+    // [rótulo, valor, formato, maior é melhor?]
+    const linhas = [
+      ['Entrada'],
+      ['Visitas na página', 'visitas', nm, true],
+      ['Cadastros', 'cadastros', nm, true],
+      ['Visita → cadastro', 'taxa_cadastro', pc, true],
+      ['Engajamento'],
+      [(f) => f.rotulo_engajou, 'engajaram', nm, true],
+      ['% dos cadastros', 'taxa_engajou', pc, true],
+      ['Vendas'],
+      ['Vendas por produto', (f) => f.vendas.map(([n, q]) => `${n}: ${nm(q)}`).join(' · '), (x) => esc(x), null],
+      ['Compraram algo', 'compradores', nm, true],
+      ['% dos cadastros que compraram', 'taxa_compra', pc, true],
+      ['Dinheiro'],
+      ['Receita', 'receita', br, true],
+      ['Receita por cadastro', 'receita_por_cadastro', br, true],
+      ...(semGasto ? [] : [['Investido no Meta Ads', 'gasto', br, null], ['Custo por cadastro', 'cpl', br, false], ['ROAS (receita ÷ investido)', 'roas', rx, true], ['Resultado (receita − investido)', 'resultado', br, true]]),
+    ];
+    const val = (f, k) => typeof k === 'function' ? k(f) : f[k];
+    $('cfTab').innerHTML = `<thead><tr><th></th><th>${esc(S.nome)}<small>${esc(S.pagina)}</small></th><th>${esc(A.nome)}<small>${esc(A.pagina)}</small></th></tr></thead><tbody>` + linhas.map(l => {
+      if (l.length === 1) return `<tr class="grupo"><td colspan="3">${esc(l[0])}</td></tr>`;
+      const [rot, k, fmt, maior] = l, a = val(S, k), b = val(A, k);
+      const nomeS = typeof rot === 'function' ? rot(S) : rot, nomeA = typeof rot === 'function' ? rot(A) : rot;
+      const ganha = maior == null || a == null || b == null || a === b ? null : (maior ? (a > b ? 0 : 1) : (a < b ? 0 : 1));
+      const rotulo = nomeS === nomeA ? esc(nomeS) : `${esc(nomeS)} <span class="muted">/ ${esc(nomeA)}</span>`;
+      return `<tr><td>${rotulo}</td><td${ganha === 0 ? ' class="melhor"' : ''}>${fmt(a)}</td><td${ganha === 1 ? ' class="melhor"' : ''}>${fmt(b)}</td></tr>`;
+    }).join('') + '</tbody>';
+    const melhorEm = (k, maior = true) => { const a = S[k], b = A[k]; if (a == null || b == null || a === b) return '—'; return (maior ? a > b : a < b) ? S.nome : A.nome; };
+    $('cfResumo').innerHTML = [
+      ['Mais cadastros', melhorEm('cadastros')],
+      ['Converte mais em venda', melhorEm('taxa_compra')],
+      ['Mais receita por cadastro', melhorEm('receita_por_cadastro')],
+      semGasto ? ['Melhor retorno do anúncio', 'Meta Ads sem dados'] : ['Melhor retorno do anúncio', melhorEm('roas')],
+    ].map(([t, v]) => `<div class="card"><span class="rotulo">${esc(t)}</span><b>${esc(v)}</b></div>`).join('');
+    const cs = d.meta.campanhas || [];
+    $('cfMeta').innerHTML = !d.meta.configurado ? esc(d.meta.motivo || 'Meta Ads não configurado: sem gasto, custo por cadastro e ROAS.')
+      : d.meta.erro ? `<span class="erro">Erro ao consultar Meta Ads: ${esc(d.meta.erro)}</span>`
+      : cs.length ? 'Campanhas no período: ' + cs.map(c => `${esc(c.nome)} <span class="selo${c.funil === 'aula' ? ' fu-aula' : ''}">${c.funil === 'aula' ? 'Aula Grátis' : 'Semana'}</span> ${brlA(c.gasto)}`).join(' · ') : 'Nenhuma campanha com gasto no período.';
+  }
+  $('cfDias').onchange = carregarFunis;
+
   // ---------- alunos ----------
-  const F0 = { busca: '', turma: '', perfil: '', sit: '', aulas: '', oferta: '', destaque: '', resp: null, ids: null, idsTitulo: '', limite: 60 };
+  const F0 = { busca: '', turma: '', perfil: '', sit: '', aulas: '', oferta: '', destaque: '', funil: '', resp: null, ids: null, idsTitulo: '', limite: 60 };
   const F = { ...F0 };
   function irAlunos(o) {
     Object.assign(F, F0, o);
-    $('busca').value = F.busca; $('fSit').value = F.sit; $('fAulas').value = F.aulas; $('fOferta').value = F.oferta; $('fDestaque').value = F.destaque;
+    $('busca').value = F.busca; $('fSit').value = F.sit; $('fAulas').value = F.aulas; $('fOferta').value = F.oferta; $('fDestaque').value = F.destaque; $('fFunil').value = F.funil;
     abrirAba('alunos');
   }
   async function carregarAlunos(forcar) {
@@ -1550,7 +1701,7 @@
       cache.alunos = await api('alunos');
       const sel = $('fPerfil'); sel.length = 1;
       Object.entries(cache.alunos.perfis).forEach(([v, t]) => sel.add(new Option(t, v)));
-      const st = $('fTurma'); st.length = 1; [...new Set(cache.alunos.alunos.map(a => a.turma))].sort().reverse().forEach(t => st.add(new Option(`Turma ${t.slice(8, 10)}/${t.slice(5, 7)}`, t)));
+      const st = $('fTurma'); st.length = 1; [...new Set(cache.alunos.alunos.map(a => a.turma).filter(Boolean))].sort().reverse().forEach(t => st.add(new Option(`Turma ${t.slice(8, 10)}/${t.slice(5, 7)}`, t)));
     }
     $('fPerfil').value = F.perfil; $('fTurma').value = F.turma;
     renderAlunos();
@@ -1572,6 +1723,10 @@
       if (F.oferta === 'cert' && !a.viu_cert) return false;
       if (F.oferta === 'sem_cert' && a.viu_cert) return false;
       if (F.destaque === 'sim' && !a.destaque) return false;
+      if (F.funil === 'semana' && a.funil === 'aula') return false;
+      if (F.funil && F.funil.startsWith('aula') && a.funil !== 'aula') return false;
+      if (F.funil === 'aula_semana' && !a.semana_paga) return false;
+      if (F.funil === 'aula_nada' && (a.semana_paga || a.curso_status === 'pago')) return false;
       if (F.destaque === 'nao' && a.destaque) return false;
       switch (F.sit) {
         case 'quiz': return !!a.quiz_at;
@@ -1606,6 +1761,7 @@
   }
   function selos(a) {
     const s = [];
+    if (a.funil === 'aula') s.push(`<span class="selo${a.semana_paga ? ' ok' : ' br'}">${a.semana_paga ? 'Semana R$ 47' : 'Aula grátis'}</span>`);
     if (a.perfil) s.push(`<span class="selo">${esc(cache.alunos.perfis[a.perfil] || a.perfil)}</span>`);
     s.push(`<span class="selo${a.aulas ? ' br' : ''}">${a.aulas}/10 aulas</span>`);
     if (a.viu_curso && a.curso_status !== 'pago') s.push('<span class="selo">Viu oferta</span>');
@@ -1652,16 +1808,17 @@
   $('fAulas').onchange = (e) => { F.aulas = e.target.value; F.limite = 60; renderAlunos(); };
   $('fOferta').onchange = (e) => { F.oferta = e.target.value; F.limite = 60; renderAlunos(); };
   $('fDestaque').onchange = (e) => { F.destaque = e.target.value; F.limite = 60; renderAlunos(); };
+  $('fFunil').onchange = (e) => { F.funil = e.target.value; F.limite = 60; renderAlunos(); };
   $('mais').onclick = () => { F.limite += 60; renderAlunos(); };
 
   // CSV para disparos (separador ; abre direto no Excel em português)
   $('exportar').onclick = () => {
     const P = cache.alunos.perguntas, perfis = cache.alunos.perfis;
     const st = (v) => ({ pago: 'pago', pendente: 'pendente', cancelado: 'cancelado', reembolsado: 'reembolsado' }[v] || '');
-    const cab = ['nome', 'primeiro_nome', 'whatsapp', 'email', 'uf', 'cidade', 'turma', 'perfil', ...P.map(q => q.k), 'aulas_assistidas', 'viu_oferta_curso', 'viu_oferta_certificado', 'destaque', 'giros_roleta', 'certificado', 'curso', 'barbeearia', 'origem', 'utm_source', 'utm_campaign', 'cadastro', 'ultimo_acesso'];
+    const cab = ['nome', 'primeiro_nome', 'whatsapp', 'email', 'uf', 'cidade', 'turma', 'perfil', ...P.map(q => q.k), 'aulas_assistidas', 'viu_oferta_curso', 'viu_oferta_certificado', 'destaque', 'funil', 'semana_47', 'giros_roleta', 'certificado', 'curso', 'barbeearia', 'origem', 'utm_source', 'utm_campaign', 'cadastro', 'ultimo_acesso'];
     const linhas = filtrados().map(a => [
       a.nome, String(a.nome || '').split(' ')[0], a.whatsapp, a.email, a.uf || '', a.cidade || '', a.turma || '', perfis[a.perfil] || '', ...P.map(q => q.o[a.quiz?.[q.k]] || a.quiz?.[q.k] || ''),
-      a.aulas, a.viu_curso ? 'sim' : 'nao', a.viu_cert ? 'sim' : 'nao', a.destaque ? 'sim' : '', a.giros, st(a.cert_status), st(a.curso_status), st(a.barberhub_status), a.origem || '', a.utm_source || '', a.utm_campaign || '', dataBR(a.created_at), a.last_seen_at ? dataBR(a.last_seen_at) : '',
+      a.aulas, a.viu_curso ? 'sim' : 'nao', a.viu_cert ? 'sim' : 'nao', a.destaque ? 'sim' : '', a.funil === 'aula' ? 'aula_gratis' : 'semana', a.semana_paga ? 'pago' : '', a.giros, st(a.cert_status), st(a.curso_status), st(a.barberhub_status), a.origem || '', a.utm_source || '', a.utm_campaign || '', dataBR(a.created_at), a.last_seen_at ? dataBR(a.last_seen_at) : '',
     ]);
     const q = (v) => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const csv = '﻿' + [cab, ...linhas].map(l => l.map(q).join(';')).join('\r\n');
